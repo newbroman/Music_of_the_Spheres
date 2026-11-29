@@ -2091,6 +2091,8 @@ const WN=[
   bg:['Мелодии и аларми','Бутонът „Мелодия“ до „Запис“ улавя следващите 3, 30 или 60 секунди като мелодия за звънене, известие или аларма за телефона ти.'],
   pt:['Toques e alarmes','O botão Toque de celular, ao lado de Gravar, captura os próximos 3, 30 ou 60 segundos como toque, notificação ou alarme para o seu celular.'],nn:['Ringetonar og alarmar','Ringetone-knappen ved sida av Ta opp fangar dei neste 3, 30 eller 60 sekunda som ringetone, varsel eller alarm til telefonen din.'],nb:['Ringetoner og alarmer','Ringetone-knappen ved siden av Ta opp fanger de neste 3, 30 eller 60 sekundene som ringetone, varsel eller alarm til telefonen din.']}}
 ];
+// (29 Nov) voice commands are hidden (voice.js VC_ON): their What's new item with them
+if(!window.MOTS_VC_ON){const k=WN.findIndex(e=>e.id==='voice');if(k>=0)WN.splice(k,1)}
 /* ---- the sheet's own words ---- */
 const UI={
  en:{app:'Music of the Spheres',wn:'What’s new',since:'New since your last visit',all:'The latest additions to the app',show:'Show me',got:'Got it',more:'Show {n} more',close:'Close',nw:'New'},
@@ -2392,6 +2394,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    The microphone is used only while the button is lit; the words are made by the browser's speech service (in Chrome, Google's). */
 (()=>{
 "use strict";
+// (Martin, 29 Nov 2026: "Let's remove voice control, it's too problematic" — hidden, the code kept) false: no microphone button, no
+// voice panel, no keep-listening, and Help's Voice commands section and its contents line hidden; What's new drops its item (whatsnew.js,
+// window.MOTS_VC_ON). Setting both true brings it all back.
+const VC_ON=false;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MOTS=window.MOTS=window.MOTS||{};
 const LANG=(document.documentElement.lang||'en').slice(0,2);
@@ -2592,12 +2598,13 @@ function light(on){const live=!!rec;document.querySelectorAll('.vcBtn').forEach(
 function micButton(cls){const b=document.createElement('button');b.type='button';b.className='vcBtn'+(cls?' '+cls:'');b.innerHTML=MIC+'<span class="l">'+tx('short')+'</span>';b.title=tx('title');b.setAttribute('aria-label',tx('title'));b.setAttribute('aria-pressed','false');
   b.onclick=e=>{e.preventDefault();e.stopPropagation();openPanel();if(rec&&mode==='tap')stopRec();else if(!rec)start(keepOn?'keep':'tap')};return b}
 // into the site navigation (after the talk), and the "⋯" menu, once the shell has built them
-function mount(){if(!SR)return;let done=true;
+function mount(){if(!SR||!VC_ON)return true;let done=true;
   const strip=document.querySelector('nav.site .strip');if(strip){if(!strip.querySelector('.vcBtn'))strip.appendChild(micButton('navItem'))}else done=false;
   const mm=document.querySelector('.mmenu');if(mm&&!mm.querySelector('.vcBtn'))mm.appendChild(micButton('mItem'));
   return done}
 let tries=0;(function wait(){if(!mount()&&++tries<40)setTimeout(wait,250)})();
-if(keepOn&&SR)setTimeout(()=>{if(keepOn&&!rec)start('keep')},1500);
+if(VC_ON&&keepOn&&SR)setTimeout(()=>{if(keepOn&&!rec)start('keep')},1500);
+if(!VC_ON){const h=document.createElement('style');h.textContent='#voice,#vc-toc,.vcBtn{display:none!important}';document.head.appendChild(h)}
 })();
 
 /* ---------- the way home: the Home button and the star in every music world, deep links that open a world with one big "Tap to play",
