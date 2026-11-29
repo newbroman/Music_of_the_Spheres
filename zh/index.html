@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh">
-<head>
+<head><script>window.MOTS_NAT_LOAD=1;if(window.MotsNative){var b=(location.pathname.match(/^.*?\/Music_of_the_Spheres\//)||['/'])[0];document.write('<script src="'+b+'__native/shell.js"><\/script>');document.write('<script src="'+b+'__native/app.js"><\/script>');document.write('<script src="'+b+'__native/dial.js"><\/script>');}</script>
 <meta charset="utf-8">
 <script data-compat="chrome61">
 /* compat.js: the first script of every built page (injected by compat/transpile.mjs, after the page's own scripts have been transpiled for
@@ -259,7 +259,7 @@ if(cnx)ANp.connect=function(t){var r=cnx.apply(this,arguments);
   P.forEach(function(pr){var s0=pr.start;if(!s0)return;pr.start=function(){try{var m=this.context&&this.context.__mt;if(m)m.starts=(m.starts||0)+1}catch(e){}return s0.apply(this,arguments)}})})();
 function peakOf(m){var b=m.pbuf,pk=0,nan=false;m.probe.getFloatTimeDomainData(b);for(var i=0;i<b.length;i++){var x=b[i];if(x!==x){nan=true;break}if(x<0)x=-x;if(x>pk)pk=x}return {pk:pk,nan:nan}}
 // for 8 s after the sound started: did anything reach the speakers?
-function listen(c){var m=c.__mt;if(!m||m.listening)return;m.listening=true;var max=0,nan=false,n=0;
+function listen(c){var m=c.__mt;if(!m||m.listening||(W.MOTS_NAT_DIAL&&W.MOTS_NAT&&MOTS_NAT.want()))return;m.listening=true;var max=0,nan=false,n=0;
   var iv=setInterval(function(){n++;if(c.state!=='running'||D.hidden||m.appSus){clearInterval(iv);m.listening=false;return}
     if(m.probe){var r=peakOf(m);if(r.nan)nan=true;else if(r.pk>max)max=r.pk}
     if(max>1e-4&&!nan){clearInterval(iv);m.listening=false;ok(c,max);return}
@@ -1580,7 +1580,7 @@ td:last-child{color:var(--vellum-dim);font-size:.95rem}
     try {
       BG.w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),40)"], { type: "text/javascript" })));
       BG.w.onmessage = () => {
-        const now = performance.now(), hid = document.hidden && (BG.on || BG.dk);
+        const now = performance.now(), hid = (document.hidden || window.__motsNatHidden) && (BG.on || BG.dk);
         if (hid) {
           const s = BG.st;
           if (s.lastW) {
@@ -1645,7 +1645,7 @@ td:last-child{color:var(--vellum-dim);font-size:.95rem}
   const BLUR = { q: [], t: 0 };
   const blurred = () => !BG_PHONE && !document.hidden && !document.hasFocus() && !document.documentElement.classList.contains("mots-proj");
   window.requestAnimationFrame = (cb) => {
-    if (document.hidden && (BG.on || BG.dk)) {
+    if ((document.hidden || window.__motsNatHidden) && (BG.on || BG.dk)) {
       BG.q.push(cb);
       bgClock();
       return -1;
@@ -1707,6 +1707,12 @@ td:last-child{color:var(--vellum-dim);font-size:.95rem}
   }
   function bgRoute(hidden) {
     try {
+      if (window.MotsNative) {
+        window.__motsNatPulse = () => { if (!BG.dk || !(document.hidden || window.__motsNatHidden) || !BG.q.length) return; const q = BG.q; BG.q = []; const now = performance.now(); q.forEach((cb) => { try { cb(now); } catch (e) {} }); };
+        if (hidden && !BG.dk) { BG.dk = true; bgClock(); BG.sky = MOTS.skyHidden; MOTS.skyHidden = () => true; }
+        else if (!hidden && BG.dk) { BG.dk = false; MOTS.skyHidden = BG.sky; BG.sky = void 0; const q = BG.q; BG.q = []; q.forEach((cb) => _raf(cb)); }
+        return;
+      }
       if (!ctx || !GUARD || typeof SUR !== "undefined" && SUR.on) return;
       if (!BG_PHONE) {
         if (hidden && !BG.dk) {
@@ -13507,6 +13513,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     }
   }
   function pathPref() {
+    if (window.MOTS_NAT && MOTS_NAT.want()) return "steady";
     let p = null, a = null, bad = null;
     try {
       p = localStorage.getItem("mots.path");
@@ -13527,6 +13534,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     return p === "live" || p === "steady" ? p : "auto";
   }
   function steadyCan() {
+    if (window.MOTS_NAT && MOTS_NAT.want()) return leanPref() && leanCan() && !!(AC && AC.audioWorklet);
     return leanPref() && leanCan() && !!window.Worker && !!window.MessageChannel && !!(AC && AC.audioWorklet);
   }
   if (window.MOTS) {
@@ -13548,6 +13556,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     return null;
   }
   function steadyStart(ac) {
+    if (window.MOTS_NAT && MOTS_NAT.want()) return MOTS_NAT.start(ac, STEADY, hostSaid, leanFail);
     let ring3, w;
     try {
       ring3 = new AudioWorkletNode(ac, "mots-ring", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
@@ -13715,6 +13724,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     STEADY.gD.connect(pre);
     STEADY.rg = AC.createGain();
     STEADY.rg.connect(pre);
+    if (window.MOTS_NAT && MOTS_NAT.want()) { STEADY.ho = false; MOTS_NAT.mirror(STEADY.rg.gain, "rg"); }
     if (STEADY.ho) {
       STEADY.gZ = AC.createGain();
       STEADY.gZ.gain.value = 0;
@@ -13997,7 +14007,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
   const LEANCAP = { min: 8, eco: 14, std: 24, high: 32 };
   function leanCull() {
     if (!LEAN.on) return;
-    const q = window.MOTS && MOTS.quality && MOTS.quality() || "std", hid = !!document.hidden && LOWPOWER;
+    const q = window.MOTS && MOTS.quality && MOTS.quality() || "std", hid = !!document.hidden && LOWPOWER && !(window.MOTS_NAT && MOTS_NAT.want() && STEADY.on);
     const cap = Math.min(LEANCAP[q] || 24, hid ? 6 : 99), thr = hid ? -30 : -42, ptc = document.hidden ? 0.15 : 0.03, key = cap + "|" + thr + "|" + ptc;
     if (key === LEAN.ck) return;
     LEAN.ck = key;
@@ -14690,6 +14700,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     I.g = mkGain(0, v.vol);
     I.g.gain.setTargetAtTime(1, AC.currentTime, fadeIn ? 0.15 : 1e-3);
     if (b.kind === "comet") {
+      if (STEADY.on && window.MOTS_NAT && MOTS_NAT.want() && leanTo(I.g)) { const w = wlNode("comet", { init: [f0, f0 * 2, 1] }, I.g); if (w) { const p = (i) => wlParam(w, i); I.bp1 = { frequency: p(0) }; I.bp2 = { frequency: p(1) }; I.wl = w; I.srcs.push({ stop() { wlStop(w); }, start() {} }); return I; } }
       const fin = mkGain(1);
       noiseBus.connect(fin);
       I.taps.push([noiseBus, fin]);
@@ -15201,6 +15212,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     lim.release.value = 0.08;
     master.connect(lim);
     lim.connect(AC.destination);
+    if (STEADY.on && window.MOTS_NAT && MOTS_NAT.want()) { MOTS_NAT.mirror(pre.gain, "pre"); MOTS_NAT.mirror(dry.gain, "dry"); MOTS_NAT.mirror(wet.gain, "wet"); MOTS_NAT.mirror(master.gain, "master"); }
     if (window.MOTS && MOTS.surround) MOTS.surround.attach({ ctx: AC, master, lim, entry: master, verb: verbIn, trim: 1.7, agcPre: pre, preIn: bus, preRefDb: -26 });
     setVerb();
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 3, AC.sampleRate);
@@ -18632,7 +18644,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     }
     let o = XC.sp[k];
     if (!o) {
-      const p = mkPanner(!LOWPOWER);
+      const p = STEADY.on && LEAN.on && window.MOTS_NAT && MOTS_NAT.want() ? leanPan() : mkPanner(!LOWPOWER);
       o = XC.sp[k] = { p, g: mkGain(XC_MK, p) };
     }
     const w = k === "bell" ? XC.vs && XC.vs.bell : XC_SING[k], d = w && XC.sky && XC.sky.dir[w];
@@ -18650,6 +18662,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
   function xcSing(t, f, len, v, part, vow) {
     if (!AC) return;
     const lite = strokeLite(), q = window.MOTS && MOTS.quality && MOTS.quality() || "std", dest = xcOut(part);
+    if (STEADY.on && window.MOTS_NAT && MOTS_NAT.want()) { const w = strikeNode(dest); if (w && w.native) { const bf = part === "bass" ? 0.92 : 1; strike(dest, [{ g: 1, t, f, len, v, a: v, vr: 4.6 + (part === "up" ? 0.4 : part === "bass" ? -0.3 : 0), F: (XC_VOW[vow] || XC_VOW.a).slice(0, lite || q === "eco" ? 2 : 3).map(([fr, a, bw]) => [fr * bf, a * 2.2, fr / bw]), end: t + len + 0.2 }]); return; } }
     const o = AC.createOscillator();
     o.type = "sawtooth";
     o.frequency.setValueAtTime(f * 0.985, t);
@@ -20178,6 +20191,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     const lite = MIN(), I = { srcs: [] };
     I.g = mkGain(0, v.vol);
     I.g.gain.setTargetAtTime(1, AC.currentTime, kind === "hydraulis" || kind === "organ" ? 0.08 : 0.3);
+    if (STEADY.on && window.MOTS_NAT && MOTS_NAT.want() && leanTo(I.g)) { const w = wlNode("period", MOTS_NAT.periodOpts(kind, f, lite), I.g); if (w) { const p = (i) => wlParam(w, i); I.o1 = { frequency: p(0), detune: w.parameters.get("detune") }; I.o2 = { frequency: p(1), detune: p(2) }; I.lp = { frequency: p(3) }; I.art = { gain: p(4) }; I.vd = { gain: p(5) }; I.kind = kind; I.wl = w; if (kind === "hydraulis" || kind === "organ") I.step = true; I.srcs.push({ stop() { wlStop(w); }, start() {} }); return I; } }
     const o1 = AC.createOscillator(), o2 = lite ? null : AC.createOscillator();
     I.o1 = o1;
     I.o2 = o2 || { frequency: AC.createGain().gain, detune: AC.createGain().gain };
@@ -20851,6 +20865,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
     return STRK.ready;
   }
   function strikeNode(dest) {
+    if (STEADY.on && window.MOTS_NAT && MOTS_NAT.want() && leanTo(dest)) return MOTS_NAT.strike(dest, LEAN, leanKick, leanRevive);
     if (!strikeLoad()) return null;
     let w = STRK.nodes.get(dest);
     if (w) return w;
@@ -20936,12 +20951,13 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
   }
   function bhaOut() {
     if (!BHA.g) {
-      BHA.g = mkGain(1, bus);
+      BHA.g = STEADY.on && LEAN.on && window.MOTS_NAT && MOTS_NAT.want() ? mkGain(1, MOTS_NAT.place(0, leanPan, LEAN)) : mkGain(1, bus);
     }
     return BHA.g;
   }
   function bhaPan(k, x) {
     if (BHA.sp[k]) return BHA.sp[k];
+    if (STEADY.on && LEAN.on && window.MOTS_NAT && MOTS_NAT.want()) return BHA.sp[k] = mkGain(1, MOTS_NAT.place(x, leanPan, LEAN));
     const g = mkGain(1);
     let p = null;
     try {
@@ -21869,6 +21885,7 @@ window.MOTS_CRAFT={list:C,get:id=>BYID[id]||null,is:id=>!!BYID[id],T,pos,where,s
   function egOut(k, x) {
     if (!EG.g) EG.g = mkGain(1, bus);
     if (EG.sp[k]) return EG.sp[k];
+    if (STEADY.on && LEAN.on && window.MOTS_NAT && MOTS_NAT.want()) return EG.sp[k] = mkGain(1, MOTS_NAT.place(x, leanPan, LEAN));
     const g = mkGain(1);
     try {
       const p = AC.createStereoPanner();
