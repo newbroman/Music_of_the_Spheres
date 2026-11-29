@@ -12355,6 +12355,7 @@ MOTS.light={attach,voice,tick,info,near,readout,on:k=>ON[k],set:setOn,T,
     seqSilence(t);
   }
   function seqSilence(t) {
+    const bed = seqBed();
     SEQ_ROWS().forEach((b) => {
       const v = V[b.id];
       if (!v) return;
@@ -12362,7 +12363,7 @@ MOTS.light={attach,voice,tick,info,near,readout,on:k=>ON[k],set:setOn,T,
         if (!I || !I.env) return;
         const g2 = I.env.gain;
         g2.cancelScheduledValues(t);
-        g2.setTargetAtTime(0, t, 0.03);
+        g2.setTargetAtTime(I.type === "string" ? 0 : bed, t, 0.03);
       });
     });
   }
@@ -12445,17 +12446,33 @@ MOTS.light={attach,voice,tick,info,near,readout,on:k=>ON[k],set:setOn,T,
     const vel = (acc ? 1 : 0.7) * MXT.st.seqL, att = Math.max(3e-3, Math.min(v.att || 0.02, sd * 0.4)), G = SEQ.gate;
     const gate = G === "short" ? sd * 0.22 : G === "long" ? sd * 0.98 : sd * 0.55, tau = Math.max(0.02, (v.rel || 0.8) / 6 * (G === "short" ? 0.3 : G === "long" ? 1 : 0.6));
     const envs = [I.env.gain].concat(v.moons.filter((x) => x && x.part && x.part.env).map((x) => x.part.env.gain));
+    const bed = I.type === "string" ? 0 : seqBed();
     envs.forEach((g2) => {
       g2.cancelScheduledValues(t - 6e-3);
-      g2.setTargetAtTime(0, t - 6e-3, 15e-4);
-      g2.setValueAtTime(0, t);
-      g2.linearRampToValueAtTime(vel, t + att);
+      g2.setTargetAtTime(bed, t - 6e-3, 15e-4);
+      g2.setValueAtTime(bed, t);
+      g2.linearRampToValueAtTime(Math.max(vel, bed), t + att);
       if (I.type === "string") g2.setTargetAtTime(0, t + att, Math.max(0.05, gate * 0.6));
-      else g2.setTargetAtTime(0, t + Math.max(att + 5e-3, gate), tau);
+      else g2.setTargetAtTime(bed, t + Math.max(att + 5e-3, gate), tau);
     });
     if (window.MOTS && MOTS.midi && MOTS.midi.on && b.kind === "planet") MOTS.midi.hit(b.id, t, f, Math.min(1, v.lvl * 2 * (acc ? 1.4 : 1)), I.type === "string" ? tau * 3 : gate);
     return f;
   }
+  const seqBed = () => window.SYNMIX && SYNMIX.bed ? SYNMIX.bed() : 0;
+  window.seqBedAll = function() {
+    if (!AC || !SEQ.on) return;
+    const t = AC.currentTime, b = seqBed();
+    SEQ_ROWS().forEach((x) => {
+      const v = V[x.id];
+      if (!v) return;
+      [v.part].concat(v.moons.map((m) => m && m.part)).forEach((I) => {
+        if (!I || !I.env || I.type === "string") return;
+        const g2 = I.env.gain;
+        g2.cancelScheduledValues(t);
+        g2.setTargetAtTime(b, t, 0.08);
+      });
+    });
+  };
   function seqSetOn(on) {
     if (SEQ.on === on) return;
     SEQ.on = on;
@@ -12472,7 +12489,7 @@ MOTS.light={attach,voice,tick,info,near,readout,on:k=>ON[k],set:setOn,T,
           if (!I || !I.env) return;
           const g2 = I.env.gain;
           g2.cancelScheduledValues(t);
-          g2.setTargetAtTime(on || I.type === "string" ? 0 : 1, t, 0.04);
+          g2.setTargetAtTime(on ? I.type === "string" ? 0 : seqBed() : I.type === "string" ? 0 : 1, t, 0.04);
           if (!on && I.type === "string") I.pluckNext = t + 0.1;
         });
       });
@@ -12830,6 +12847,7 @@ MOTS.light={attach,voice,tick,info,near,readout,on:k=>ON[k],set:setOn,T,
       const g2 = SEQ.on ? SEQ_K : st.syn ? st.synL : 0;
       tgt(bus.gain, g2, 0.08);
       if (vsend) tgt(vsend.gain, g2, 0.08);
+      if (SEQ.on && window.seqBedAll) seqBedAll();
       if (sunV && sunV.gate) tgt(sunV.gate.gain, st.syn ? SEQ.on ? st.synL / SEQ_K : 1 : 0, 0.08);
     }
     const lvlOf = (k) => k === "synth" ? st.synL : k === "seq" ? st.seqL : k === "loops" ? LO() ? LO().LP.lvl : 0.8 : BT() ? BT().B.lvl : 0.8;
@@ -12940,7 +12958,8 @@ MOTS.light={attach,voice,tick,info,near,readout,on:k=>ON[k],set:setOn,T,
         return r && r.s && r.s.some(Boolean);
       })) seqApply("sky");
     }
-    return { apply, open, reveal, render, st, wake, seqChanged, seqFillEmpty, setLvl, seqVel: () => st.seqL };
+    const SEQ_BED = 1;
+    return { apply, open, reveal, render, st, wake, seqChanged, seqFillEmpty, setLvl, seqVel: () => st.seqL, bed: () => st.syn ? st.synL * SEQ_BED / SEQ_K : 0 };
   })();
   window.SYNMIX = MXT;
   window.SYNHOOK = {
