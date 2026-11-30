@@ -3312,7 +3312,8 @@ html.mots-proj .xh,html.mots-proj .xh-br{display:none}
 .xh-tab-r i{font-style:normal;color:var(--bronze)}
 .xh-tab-r.new::after{content:"";position:static;width:7px;height:7px;border-radius:50%;background:#f3d9a4;box-shadow:0 0 6px #f3d9a4;animation:xhDot 1.6s ease-in-out infinite}
 html.drw-on.drw-clear .xh,html.drw-on.drw-clear .xh-tab,html.drw-on.drw-clear .xh-tab-r,html.mots-proj .xh-tab-r,html.mots-proj .xh-tab,html.mots-show .xh-tab{display:none!important}
-.lbl.xh-lk{opacity:0;pointer-events:none}`;
+.lbl.xh-lk{opacity:0;pointer-events:none}
+.xh.xh-dest .xh-c{display:none}`;
   document.head.appendChild(css);
   const br=document.createElement('div');br.className='xh-br';br.setAttribute('aria-hidden','true');br.innerHTML='<i></i><i></i><i></i><i></i>';
   const el=document.createElement('div');el.className='xh';el.setAttribute('role','group');
@@ -3396,7 +3397,7 @@ html.drw-on.drw-clear .xh,html.drw-on.drw-clear .xh-tab,html.drw-on.drw-clear .x
     // header), else where it was (docked low); never over the target
     let tmin=8;['.hud.tl','.hud.tr','.drw-topg'].forEach(sel=>{const e=document.querySelector(sel);if(vis(e)){const r=e.getBoundingClientRect();if(r.bottom<H*.45)tmin=Math.max(tmin,r.bottom+6)}});
     const below=H/2+s/2+8,above=H/2-s/2-8-lh;let top,up=false;
-    if(below+lh<=lim)top=below;else if(above>=tmin){top=above;up=true}else if(below+lh<=H-10)top=below;else{top=Math.max(tmin,above);up=true}
+    if(st.dest)top=Math.max(tmin,lim-lh);else if(below+lh<=lim)top=below;else if(above>=tmin){top=above;up=true}else if(below+lh<=H-10)top=below;else{top=Math.max(tmin,above);up=true}
     el.style.top=Math.round(top)+'px';el.classList.toggle('up',up);
     if(!tab.closest('.drw-rail'))tab.style.top=Math.round(lim+10-(tab.offsetHeight||30))+'px'}
   // the body's own name in the sky steps aside while the label names it
@@ -3413,7 +3414,15 @@ html.drw-on.drw-clear .xh,html.drw-on.drw-clear .xh-tab,html.drw-on.drw-clear .x
 
   /* ---- the body under way (or just reached) is not labelled: the arrival frames it, not the label ---- */
   function underWay(){if(ship.ap&&ship.ap.id&&ship.ap.id!=='above')return {k:'s',id:ship.ap.id};
-    const g=ship.gap;if(g){const row=g.bh||g.row||g.gal;if(row)return {k:'g',body:{row}};if(g.id==='home')return {k:'s',id:'sun'}}return null}
+    const g=ship.gap;if(g){const row=g.bh||g.row||g.gal;if(row)return {k:'g',body:{row,kind:g.bh?'bh':g.dso?'dso':g.gal?'galaxy':g.id==='pulsar'?'pulsar':g.id==='radio'?'radio':'star'}};if(g.id==='home')return {k:'s',id:'sun'}}return null}
+  /* (DEST-DOCK, Martin 30 Nov: "on its flight, the destination label should be at the bottom of the screen, not just below the crosshairs")
+     while the ship is under way the label names the destination itself, not whatever passes under the crosshair, and sits docked at the
+     bottom (above the ribbon and readout); no "Fly there" on it, a tap opens the destination's card */
+  function dest(uw,blocked){
+    if(!uw||blocked||!(uw.k==='s'||(window.FLYG&&FLYG.aim))){if(st.dest){st.dest=false;el.classList.remove('xh-dest');st.cur=null;st.sig='';show(false)}return false}
+    if(uw.k==='g'&&!isFar()&&FLYG.gcam){try{const gc=FLYG.gcam;gc.position.set(0,0,0);gc.quaternion.copy(camera.quaternion);if(gc.fov!==camera.fov||gc.aspect!==camera.aspect){gc.fov=camera.fov;gc.aspect=camera.aspect;gc.updateProjectionMatrix()}gc.updateMatrixWorld()}catch(e){}}   // near home the star layer's camera follows the ship's view (as in candidates)
+    const m=measure(uw);if(!st.dest||!same(uw,st.cur)){st.dest=true;st.cur=uw;st.cand=st.chal=null;st.sig='';el.classList.add('xh-dest')}
+    st.miss=0;if(m)render(uw,m);else place(null);show(true);return true}
 
   function tick(){
     if(document.hidden)return;
@@ -3423,7 +3432,9 @@ html.drw-on.drw-clear .xh,html.drw-on.drw-clear .xh-tab,html.drw-on.drw-clear .x
     const blocked=!!(ship.tour&&ship.tour.ride)||(window.MOTS&&MOTS.skyHidden&&MOTS.skyHidden())||document.documentElement.classList.contains('mots-proj')||gy||overlays();
     {if(!tab.closest('.drw-rail')){const rl=document.querySelector('.drw-rail');if(rl){rl.appendChild(tab);tab.style.top='';tab.className='drw-tab xh-tab-r'+(tab.classList.contains('new')?' new':'')}}   // beside the Info and Travel tabs, moving with them
      tab.hidden=!tucked||gy||document.documentElement.classList.contains('mots-proj');if(!tab.hidden&&!st.shown)tab.classList.remove('new');if(!tab.hidden)place(st.cur?measure(st.cur):null)}
-    const uw=underWay();if(uw){if(!same(uw,st.sup))st.supD=0;st.sup=uw;st.supOff=0;st.wasUW=1}
+    const uw=underWay();
+    if(uw){if(!same(uw,st.sup))st.supD=0;st.sup=uw;st.supOff=0;st.wasUW=1}
+    if(dest(uw,blocked))return;
     else if(st.wasUW){st.wasUW=0;st.quiet=now+2500}   // just arrived: a moment's calm before naming anything else
     if(st.quiet&&(now>st.quiet||lookDrag||keys.size))st.quiet=0;
     let b=null;try{b=blocked?null:best(cx,cy)}catch(e){b=null;st.err=String(e&&e.message||e)}
@@ -3441,7 +3452,7 @@ html.drw-on.drw-clear .xh,html.drw-on.drw-clear .xh-tab,html.drw-on.drw-clear .x
     else{st.cand=b.t;st.candSince=now}}
 
   /* ---- fly there, or open its card ---- */
-  function go(){const t=st.cur;if(!t)return false;if(typeof zodLook!=='undefined')zodLook=null;resumeAudio();
+  function go(){const t=st.cur;if(!t)return false;if(st.dest){info();return true}if(typeof zodLook!=='undefined')zodLook=null;resumeAudio();
     if(t.k==='s'){if(window.MOTS&&MOTS.app&&MOTS.app.travel)MOTS.app.travel(t.id);else travelTo(t.id)}
     else{const inf=FLYG.aim.info(t.body);FLYG.travel(inf.spec)}
     st.sup=t;st.supOff=0;st.supD=0;st.cur=null;show(false);return true}
@@ -5471,7 +5482,9 @@ function refreshHear(){const el=$('galHear');if(el&&ST.card&&!cardEl.hidden){con
 function hideCard(){if(!cardEl)return;cardEl.classList.remove('on','tourmin','tourhid');cardEl.hidden=true;ST.card=null}
 function arrive(gp){ST.caps.push(gp.cap);ST.park=gp.anchor?gp:null;arriveShow(gp);if(ST.park)gp.aim=aimQ(gp,null,new THREE.Quaternion(),tiltFrac(),gp.yawF?0:yawFrac());
   // (ORBIT, Martin 6 Nov) a star, a nebula, a galaxy: once the view has settled, the ship goes into orbit round it (the card's button still stops it)
-  if(ST.park&&gp.look)setTimeout(()=>{if(ST.park===gp&&!ST.orbit&&!ship.ap&&!ship.gap&&!keys.size&&!hold&&!ship.cruise)startOrbit(gp)},3500)}
+  // (DEST-DOCK, Martin 30 Nov: "fly there and then orbit whatever object has been selected") the orbit starts whenever the ship is still at
+  // it: a touch on the screen as it arrives (which ends the parking) no longer cancels it; only steering away, thrust or a new course does
+  if(gp.anchor&&gp.look)setTimeout(()=>{if((ST.park===gp||ST.card===gp)&&!ST.orbit&&!ship.ap&&!ship.gap&&!keys.size&&!ship.cruise&&!lookDrag)startOrbit(gp)},3500)}
 function arriveShow(gp){if(gp.bh){bhArrive(gp);return}if(gp.dso){dsCard(gp);speakName(gp);return}
   if(gp.row)ST.visited[gp.row.id!=null?gp.row.id:gp.name]=true;if(gp.id==='gc')ST.visited.gc=true;
   if(gp.gal&&gp.id!=='mag'){card(gp);if(gp.gal.id==='m31')speakAndromeda();else speakName(gp)}
