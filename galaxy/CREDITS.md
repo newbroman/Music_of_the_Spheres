@@ -494,3 +494,9 @@ Python 3.13, numpy 2.5, pandas 3.0, galpy 1.12.0 (Bovy 2015), curl. No Astropy. 
 >
 > Large star pack (optional download): Gaia DR3, ESA/Gaia/DPAC (Gaia Collaboration, Vallenari et al. 2023), with
 > HYG v4.4 names (CC BY-SA 4.0); show the full ESA acknowledgement above with it.
+
+## Exoplanets (exoplanets.json)
+Planets of other stars from the **NASA Exoplanet Archive**, Planetary Systems Composite Parameters table (pscomppars), queried with
+galaxy/build_exoplanets.py (date in the file's meta). Acknowledgement requested by the archive: "This research has made use of the NASA
+Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space
+Administration under the Exoplanet Exploration Program." https://exoplanetarchive.ipac.caltech.edu

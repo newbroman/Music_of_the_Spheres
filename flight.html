@@ -5228,7 +5228,7 @@ async function loadLargeIfChosen(){if(LS.get('mots.galaxyLarge')!=='1')return;co
     if(!buf){const res=await fetch(url);if(!res.ok)return;buf=await res.arrayBuffer();if(cache)try{await cache.put(url,new Response(buf.slice(0),{headers:{'content-type':'application/json'}}))}catch(e){}}
     const json=JSON.parse(new TextDecoder().decode(buf));g.setFetch(u=>Promise.resolve(json));let n=0;try{n=await g.loadLarge(BASE)}finally{g.setFetch(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()}))}
     ST.large=n;buildStars();AS.dirty=true}catch(e){console.warn('flight: large catalogue',e&&e.message||e)}}
-function onReady(){const g=G();buildStars();try{buildHomeSky()}catch(e){console.warn('home sky',e)}buildMilkyWay();buildOort();buildPulsars();buildHelio();
+function onReady(){const g=G();try{exoLoad()}catch(e){}buildStars();try{buildHomeSky()}catch(e){console.warn('home sky',e)}buildMilkyWay();buildOort();buildPulsars();buildHelio();
   const T=g.tables();for(let i=1;i<T.n;i++){const r=T.rows[i];if(r.n)NAMED.push({row:r,el:glbl('s'+i,r.n,'minor',e=>popFromLabel({kind:'star',row:r},e))})}
   glbl('sgra',TX.sgra,'minor',e=>popFromLabel(g.blackhole&&g.blackhole('sgra')?{kind:'bh',row:g.blackhole('sgra')}:{kind:'radio',row:g.radio().find(x=>x.id==='sgra')},e));const vela=g.find('J0835-4510'),crab=g.find('J0534+2200');
   if(vela){const p=g.pulsars().indexOf(vela);ST.velaPos=galToScene(T.PX[p],T.PY[p],T.PZ[p],new THREE.Vector3());ST.velaRow=vela;glbl('vela',TX.vela,'minor',e=>popFromLabel({kind:'pulsar',row:vela},e))}
@@ -5249,12 +5249,14 @@ function goalOf(id){const g=G(),out={id,goal:new THREE.Vector3(),look:new THREE.
   const outward=ship.pos.length()>1e-6?ship.pos.clone().normalize():new THREE.Vector3(0,.3,-1).normalize();
   if(typeof id==='object'&&id.star){const row=id.star;out.id='star';out.row=row;starScene(row,SV);const p=new THREE.Vector3(SV.x,SV.y,SV.z).multiplyScalar(AU_PC);
     // stand where the star's disc spans 2° (28.6 radii: 0.13 AU from a sun, 115 AU from Betelgeuse, 0.02 AU from Proxima), its glare and corona around it
-    const standAU=g.starRadiusAU(row)*STAND_R;let f=p.clone().sub(ship.pos);if(f.lengthSq()<1e-12)f.copy(outward).negate();f.normalize();   // the view axis: along the way we come
+    let standAU=g.starRadiusAU(row)*STAND_R;let f=p.clone().sub(ship.pos);if(f.lengthSq()<1e-12)f.copy(outward).negate();f.normalize();   // the view axis: along the way we come
+    // (EXOPLANETS) at a system that sings: far enough back to see its inner planets' orbits, and 45° above their plane (not edge-on, as from home)
+    const xv=typeof exoView==='function'?exoView(row):null;if(xv){standAU=Math.max(standAU,xv.aIn*(innerHeight>innerWidth?3.4:2.6));f.copy(xv.los).multiplyScalar(.7071).addScaledVector(xv.n,-.7071).normalize()}
     // a companion (α Cen B, Sirius B, Capella's pair; Proxima is too far): come in so it sits to the left of the star, level with it, its label between the two (24° off in landscape, 10° on a phone held upright)
     let comp=null,cd=1e30;for(const r of g.systemOf(row)){if(r===row)continue;starScene(r,SV);const q=new THREE.Vector3(SV.x,SV.y,SV.z).multiplyScalar(AU_PC),dd=q.distanceTo(p);if(dd>standAU*.1&&dd<cd){cd=dd;comp=q}}
     if(comp){const c=comp.sub(p).normalize(),land=innerWidth>innerHeight,al=(land?-24:-10)*Math.PI/180;let w=f.clone().addScaledVector(c,-f.dot(c));if(w.lengthSq()<1e-6)w=new THREE.Vector3().crossVectors(c,UP);w.normalize().negate();
       f.copy(c).multiplyScalar(Math.cos(al)).addScaledVector(w,-Math.sin(al)).normalize();out.up=new THREE.Vector3().crossVectors(w,f).normalize()}
-    out.goal.copy(p).addScaledVector(f,-standAU);out.look.copy(p);out.stand=standAU;out.anchor=p.clone();out.tilt=1;out.name=g.nameOf('star',row,LANG);out.cap=row.n==='Rigil Kentaurus'||row.n==='Toliman'||row.n==='Proxima Centauri'?'acen':row.n==='Sirius'?'sirius':'star';return out}
+    if(xv&&!comp)out.up=xv.n.clone();out.goal.copy(p).addScaledVector(f,-standAU);out.look.copy(p);out.stand=standAU;out.anchor=p.clone();out.tilt=1;out.name=g.nameOf('star',row,LANG);out.cap=row.n==='Rigil Kentaurus'||row.n==='Toliman'||row.n==='Proxima Centauri'?'acen':row.n==='Sirius'?'sirius':'star';return out}
   if(typeof id==='object'&&id.galaxy){const r=id.galaxy,c=GALPOS[r.id]||galToScene(g.galaxyPos(r,{}).x,g.galaxyPos(r,{}).y,g.galaxyPos(r,{}).z,new THREE.Vector3());const p=c.clone().multiplyScalar(AU_PC);
     const big=r.disc&&r.disc.rmax,rh=r.rhpc||((r.rh||5)/60*Math.PI/180*r.d*1000),standPc=big?r.disc.rmax*1000*(r.k==='spiral'?1.7:2.4):Math.max(6*rh,r.k==='compact'?4*rh:0,400);
     const fr=g.galaxyFrame(r,{}),N=galToScene(fr.N.x,fr.N.y,fr.N.z,new THREE.Vector3()),from=ship.pos.clone().sub(p).normalize();if(N.dot(from)<0)N.negate();
@@ -5350,7 +5352,7 @@ function base(ns){const r=ship.pos.length(),d=Math.min(ns.d,ST.nearStarAU,ST.nea
 /* ---------- each frame ---------- */
 let lastCam={far:0},slowT=0,mwScale=1;
 function frame(dt,t,ns){const r=ship.pos.length();ST.r=r;try{homeSkyTick()}catch(e){}
-  scanStars(t);
+  scanStars(t);try{exoStep(dt)}catch(e){}
   if(ship.gap)autopilot(dt);else if(ST.orbit)orbitStep(dt);else{drift(dt);park(dt)}
   bhFrame(dt);
   // the fades: the planetary choir and the painted sky go between 150 and 3,000 AU; the galactic layers come in over the same stretch
@@ -5381,7 +5383,7 @@ function thresholds(r){const out=k=>{if(!ST.seen[k]){ST.seen[k]=true;caption(k)}
 function render(){const r=ST.r;camera.updateMatrixWorld();
   if(ST.ready&&ST.gf>0){gcam.quaternion.copy(camera.quaternion);gcam.position.set(ship.pos.x/AU_PC,ship.pos.y/AU_PC,ship.pos.z/AU_PC);
     if(gcam.aspect!==camera.aspect){gcam.aspect=camera.aspect;gcam.updateProjectionMatrix()}gcam.updateMatrixWorld();
-    renderer.autoClear=true;renderer.render(gscene,gcam);renderer.autoClear=false;nearRender();bhRender();renderer.clearDepth()}
+    renderer.autoClear=true;renderer.render(gscene,gcam);renderer.autoClear=false;nearRender();bhRender();exoRender();renderer.clearDepth()}
   else renderer.autoClear=true;
   if(r<SOLAR_MAX_AU){const far=r>6000?r*3:2e4;if(Math.abs(far-lastCam.far)>lastCam.far*.2){lastCam.far=far;camera.far=far;camera.updateProjectionMatrix()}renderer.render(scene,camera)}
   renderer.autoClear=true}
@@ -5471,7 +5473,7 @@ function hearLine(gp){const S2=TX.st,row=gp.row;if(gp.bh)return bhHearLine(gp.bh
   return S2.hear[OPT.mode]||S2.hear.tone}
 function card(gp){if(!cardEl||!gp)return;if(gp.dso){dsCard(gp);return}ST.card=gp;cardEl.classList.remove('bhcard');const S2=TX.st,cap=gp.cap!=='star'&&gp.cap!=='gal'?(TX.cap[gp.cap]||TL.cap[gp.cap]||''):'',isStar=!!(gp.row&&gp.row.T!=null&&gp.row.P0==null&&!gp.gal&&gp.id!=='gc');
   const nm=gp.id==='vela'||gp.id==='gc'?TX[gp.id]:gp.name;cardEl.innerHTML=`<div class="gch"><b>${ESC(nm)}</b><button class="gx" data-a="x" aria-label="${ESC(S2.close)}">×</button></div>`+(cap?`<div class="gcp">${cap}</div>`:'')+
-    `<div class="gcf">${starFacts(gp).join(' · ')}</div><div class="gcl" id="galHear">${hearLine(gp)}</div>`+(isStar?`<button class="gcvt" data-a="voice" aria-expanded="false">${ESC(TV.voice)} ▾</button><ul class="gcv" id="galVoice" hidden>${voiceRules(gp.row).map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+
+    `<div class="gcf">${starFacts(gp).join(' · ')}</div>${exoLine(gp)}<div class="gcl" id="galHear">${hearLine(gp)}</div>`+(isStar?`<button class="gcvt" data-a="voice" aria-expanded="false">${ESC(TV.voice)} ▾</button><ul class="gcv" id="galVoice" hidden>${voiceRules(gp.row).map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+
     `<div class="gcb"><button class="chip" data-a="orbit">${ESC(S2.orbit)}</button><button class="chip" data-a="next">${ESC(gp.gal?TL.nextGal:S2.next)}</button>${gp.id!=='gc'?`<button class="chip" data-a="spec">${ESC(TV.spec)}</button>`:''}<button class="chip" data-a="radio">${ESC(TV.radio)}</button><button class="chip" data-a="home">${ESC(S2.home)}</button></div>`;
   famCard(cardEl,gp);   // fly_family.js: its companions, constellation, remnant, group
   cardEl.hidden=false;cardEl.classList.add('on');cardButtons();if(capEl){capEl.classList.remove('on');clearTimeout(caption.h)}}
@@ -7015,7 +7017,96 @@ function dsDrawCursor(c,W,H){if(!(HEAR&&HEAR.kind==='spec'))return;const stripY=
 .lbl.dso{font-family:var(--f-body);font-style:italic;color:#dcb7bf}.lbl.dso-planetary{color:#9fd8cf}.lbl.dso-reflection{color:#aec2f0}.lbl.dso-open,.lbl.dso-globular,.lbl.dso-starcloud{color:#e3d7b8}.lbl.dso-dark{color:#b3a99a}.lbl.dso-remnant{color:#e0a9a0}.lbl.dso.target{color:var(--bronze)}
 @media (max-width:620px),(pointer:coarse) and (orientation:portrait){.gcard .dsdisc{display:none}.gcard .dsfact{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}`;document.head.appendChild(st)}
 
-const api={aim:{measure:aimMeasure,pick:aimPick,info:aimInfo,dist:r=>fmtDist(r),label:aimLabel},base,frame,render,audio,readout,labels,travel:travelG,caption,ST,AS,OPT,GA:()=>GA,TX,TL,gscene,gcam,far:()=>ST.r>FAR_AU,card:()=>cardEl,nextStar,nextGalaxy,orbit:()=>ST.card&&startOrbit(ST.card),
+/* ---- (EXOPLANETS, Martin 30 Nov: "Can we add planets to stars? Or just list how many have been measured?"; his choices: count every
+   system and draw and sing the best-known; the NASA Exoplanet Archive as the source) galaxy/exoplanets.json (galaxy/build_exoplanets.py):
+   - every star in the app's sky with confirmed planets (459 of the archive's 4,865 host stars, 690 of its 6,473 planets; the others are too
+     faint or too far for the app's catalogue) says so on its card: how many, and for each its year (orbital period), its size or mass and the
+     year it was found, with the archive's own page linked;
+   - at the best-known systems (EXO.data.sing: TRAPPIST-1, 55 Cancri, HR 8799, Proxima Centauri, ε Eridani, τ Ceti, 51 Pegasi and others) the
+     planets are drawn on their orbits round the star while the ship is there (parked or in orbit), each with its name, and each sings like
+     the solar system's planets in the Flight: its pitch from its orbital speed by the same rule (rawPitch, the year's angular speed against
+     the Earth's, folded into hearing and put on the scale), louder the larger it is and the nearer the ship, placed left or right by where
+     it is in the view. What the archive does not give is filled and said so on the card: an orbit's tilt is its measured inclination to our
+     line of sight (edge-on, 90°, for a transiting planet without one; 60° otherwise), its turn about that line and the planets' places along
+     their orbits are not known (the app starts them all at the same point at J2000), an unknown eccentricity is a circle, an unknown
+     semi-major axis comes from Kepler's third law with the star's mass. ---- */
+const EXO={data:null,loading:false,sys:null,scene:new THREE.Scene(),tex:null};
+const TE0={
+en:{known:'Known planets: {n}',d:'{n} d',y:'{n} yr',found:'found {y}',more:'+{n} more',sing:'Drawn on their orbits, and singing, while you are here.',
+ guess:'Where the archive is silent (an orbit’s turn on the sky, the planets’ places on their orbits) the drawing is the app’s guess.',src:'NASA Exoplanet Archive',contested:'disputed'}};
+Object.assign(TE0,{pl:{"known": "Znane planety: {n}", "d": "{n} d", "y": "{n} l.", "found": "odkryta {y}", "more": "+{n} więcej", "sing": "Narysowane na swoich orbitach i śpiewają, gdy tu jesteś.", "guess": "Tam, gdzie archiwum milczy (obrót orbity na niebie, położenie planet na orbitach), rysunek jest domysłem aplikacji.", "src": "NASA Exoplanet Archive", "contested": "sporna"},cy:{"known": "Planedau hysbys: {n}", "d": "{n} d", "y": "{n} bl.", "found": "darganfuwyd {y}", "more": "+{n} arall", "sing": "Wedi’u tynnu ar eu orbitau, ac yn canu, tra byddwch chi yma.", "guess": "Lle mae’r archif yn dawel (tro orbit ar yr awyr, lleoedd y planedau ar eu horbitau), dyfaliad yr ap yw’r llun.", "src": "NASA Exoplanet Archive", "contested": "dadleuol"},de:{"known": "Bekannte Planeten: {n}", "d": "{n} T", "y": "{n} J", "found": "entdeckt {y}", "more": "+{n} weitere", "sing": "Auf ihren Bahnen gezeichnet und singend, solange du hier bist.", "guess": "Wo das Archiv schweigt (die Drehung einer Bahn am Himmel, die Positionen der Planeten auf ihren Bahnen), ist die Zeichnung die Schätzung der App.", "src": "NASA Exoplanet Archive", "contested": "umstritten"},es:{"known": "Planetas conocidos: {n}", "d": "{n} d", "y": "{n} años", "found": "descubierto en {y}", "more": "+{n} más", "sing": "Dibujados en sus órbitas y cantando mientras estás aquí.", "guess": "Donde el archivo calla (el giro de una órbita en el cielo, las posiciones de los planetas en sus órbitas), el dibujo es una estimación de la app.", "src": "NASA Exoplanet Archive", "contested": "disputado"},fr:{"known": "Planètes connues : {n}", "d": "{n} j", "y": "{n} ans", "found": "découverte en {y}", "more": "+{n} de plus", "sing": "Dessinées sur leurs orbites, et chantant, tant que vous êtes ici.", "guess": "Là où l’archive est muette (l’orientation d’une orbite sur le ciel, la position des planètes sur leurs orbites), le dessin est une estimation de l’appli.", "src": "NASA Exoplanet Archive", "contested": "contestée"},it:{"known": "Pianeti noti: {n}", "d": "{n} g", "y": "{n} anni", "found": "scoperto nel {y}", "more": "+{n} altri", "sing": "Disegnati sulle loro orbite, e cantano, finché sei qui.", "guess": "Dove l’archivio tace (la rotazione di un’orbita sul cielo, le posizioni dei pianeti sulle orbite), il disegno è una stima dell’app.", "src": "NASA Exoplanet Archive", "contested": "controverso"},zh:{"known": "已知行星：{n}", "d": "{n}天", "y": "{n}年", "found": "{y}年发现", "more": "另有{n}颗", "sing": "你在这里时，行星画在各自的轨道上，并在歌唱。", "guess": "档案没有数据的地方（轨道在天空中的朝向、行星在轨道上的位置），图像是应用的推测。", "src": "NASA Exoplanet Archive", "contested": "存疑"},ja:{"known": "既知の惑星：{n}", "d": "{n}日", "y": "{n}年", "found": "{y}年発見", "more": "他{n}個", "sing": "軌道上に描かれ、あなたがここにいる間、歌っています。", "guess": "アーカイブにデータがない部分（軌道の空での向き、軌道上の惑星の位置）は、アプリの推測で描いています。", "src": "NASA Exoplanet Archive", "contested": "異論あり"},vi:{"known": "Hành tinh đã biết: {n}", "d": "{n} ngày", "y": "{n} năm", "found": "phát hiện {y}", "more": "+{n} nữa", "sing": "Được vẽ trên quỹ đạo của chúng và đang hát khi bạn ở đây.", "guess": "Nơi kho dữ liệu không có thông tin (hướng của quỹ đạo trên bầu trời, vị trí các hành tinh trên quỹ đạo), hình vẽ là phỏng đoán của ứng dụng.", "src": "NASA Exoplanet Archive", "contested": "còn tranh cãi"},bg:{"known": "Известни планети: {n}", "d": "{n} д", "y": "{n} г.", "found": "открита {y}", "more": "+{n} още", "sing": "Нарисувани по орбитите си и пеят, докато си тук.", "guess": "Където архивът мълчи (завъртането на орбитата в небето, положението на планетите по орбитите), чертежът е предположение на приложението.", "src": "NASA Exoplanet Archive", "contested": "спорна"},pt:{"known": "Planetas conhecidos: {n}", "d": "{n} d", "y": "{n} anos", "found": "descoberto em {y}", "more": "+{n} mais", "sing": "Desenhados em suas órbitas e cantando enquanto você está aqui.", "guess": "Onde o arquivo não informa (a orientação de uma órbita no céu, as posições dos planetas nas órbitas), o desenho é uma estimativa do app.", "src": "NASA Exoplanet Archive", "contested": "contestado"},nb:{"known": "Kjente planeter: {n}", "d": "{n} d", "y": "{n} år", "found": "oppdaget {y}", "more": "+{n} til", "sing": "Tegnet på banene sine, og synger, mens du er her.", "guess": "Der arkivet er stumt (banens dreining på himmelen, planetenes plass på banene), er tegningen appens gjetning.", "src": "NASA Exoplanet Archive", "contested": "omstridt"},nn:{"known": "Kjende planetar: {n}", "d": "{n} d", "y": "{n} år", "found": "oppdaga {y}", "more": "+{n} til", "sing": "Teikna på banane sine, og syng, medan du er her.", "guess": "Der arkivet er stumt (banen si dreiing på himmelen, planetane sin plass på banane), er teikninga appen si gjetting.", "src": "NASA Exoplanet Archive", "contested": "omstridd"}});
+const TE=Object.assign({},TE0.en,TE0[LANG]||{});
+function exoLoad(){if(EXO.data||EXO.loading)return;EXO.loading=true;
+  fetch(BASE+'galaxy/exoplanets.json').then(r=>r.ok?r.json():null).then(j=>{if(!j){EXO.loading=false;return}EXO.data=j;EXO.sing=new Set(j.sing.map(String));
+    exoMerge();if(ST.card&&cardEl&&!cardEl.hidden&&ST.card.row&&!ST.card.dso&&!ST.card.gal)card(ST.card)}).catch(()=>{EXO.loading=false})}
+// the singing systems' stars that only the large catalogue holds, put into the sky (G's own merge, which skips any it already has)
+function exoMerge(){const j=EXO.data;if(!j||!j.extra||!j.extra.length||EXO.merged)return;if(!ST.ready){setTimeout(exoMerge,500);return}if(LS.get('mots.galaxyLarge')==='1')return;
+  EXO.merged=true;const g=G(),was=g.large;g.setFetch(u=>Promise.resolve({stars:j.extra}));
+  g.loadLarge(BASE).then(n=>{g.large=was;if(n){buildStars();AS.dirty=true}}).catch(e=>console.warn('flight: exoplanet hosts',e&&e.message||e))
+    .finally(()=>g.setFetch(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})))}
+function exoOf(row){if(!row||row.id==null)return null;exoLoad();return EXO.data?EXO.data.hosts[String(row.id)]||null:null}
+const exoN=(v,d)=>fmtN(v,v<10?d:v<100?Math.max(0,d-1):0);
+// one planet, briefly: its name, its year, its size (or mass), the year it was found
+function exoItem(p){const [nm,P,a,R,M,e,i,yr,meth,cv]=p,bits=[];
+  if(P!=null)bits.push(P<1000?uf(TE.d,{n:exoN(P,P<10?2:1)}):uf(TE.y,{n:exoN(P/365.25,1)}));
+  if(R!=null)bits.push(exoN(R,1)+' R⊕');else if(M!=null)bits.push(exoN(M,M<10?1:0)+' M⊕');
+  if(yr)bits.push(uf(TE.found,{y:yr}));
+  return `<b>${ESC(nm)}</b> ${ESC(bits.join(' · '))}${cv?' ('+ESC(TE.contested)+')':''}`}
+function exoLine(gp){const x=gp&&!gp.gal&&!gp.dso&&exoOf(gp.row);if(!x)return '';const show=x.p.slice(0,6),url='https://exoplanetarchive.ipac.caltech.edu/overview/'+encodeURIComponent(x.h);
+  return `<div class="gcx"><div class="gcxh">🪐 ${ESC(uf(TE.known,{n:x.p.length}))} · <a href="${ESC(url)}" target="_blank" rel="noopener">${ESC(TE.src)} ↗</a></div><ul>`+
+    show.map(p=>`<li>${exoItem(p)}</li>`).join('')+(x.p.length>show.length?`<li>${ESC(uf(TE.more,{n:x.p.length-show.length}))}</li>`:'')+`</ul>`+
+    (EXO.sing&&EXO.sing.has(String(gp.row.id))?`<div class="gcxn">${ESC(TE.sing)} ${ESC(TE.guess)}</div>`:'')+`</div>`}
+{const st=document.createElement('style');st.textContent=`
+.gcx{margin:.45rem 0 .2rem;font-size:.82rem;line-height:1.35}.gcx .gcxh{color:var(--bronze,#c9984f)}.gcx .gcxh a{color:inherit}
+.gcx ul{margin:.2rem 0 0;padding:0 0 0 1.1rem}.gcx li{margin:.05rem 0}.gcx li b{font-weight:600}.gcx .gcxn{opacity:.75;font-size:.74rem;margin-top:.25rem}
+.lbl.exo{font-size:11px;opacity:.85;color:#cfe6ff}`;document.head.appendChild(st)}
+// ---- the system drawn and heard ----
+const EXV=new THREE.Vector3(),EXW=new THREE.Vector3();
+function exoTex(){if(EXO.tex)return EXO.tex;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.9)');g.addColorStop(.6,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+  EXO.tex=new THREE.CanvasTexture(c);return EXO.tex}
+// the orbit's frame: its normal at inclination i from our line of sight to the star (the turn about that line unknown: 0)
+function exoFrame0(row,i){starScene(row,EXV);const los=EXV.clone().normalize();const up=new THREE.Vector3(ST.upGal.x,ST.upGal.y,ST.upGal.z);
+  let ax=new THREE.Vector3().crossVectors(los,up);if(ax.lengthSq()<1e-9)ax.set(1,0,0);ax.normalize();
+  const n=los.clone().applyAxisAngle(ax,i*Math.PI/180).normalize(),u=new THREE.Vector3().crossVectors(n,ax).normalize(),v=new THREE.Vector3().crossVectors(n,u).normalize();return {n,u,v}}
+function exoBuild(gp){exoClear();const row=gp.row,x=exoOf(row);if(!x)return;const g=G(),Ms=row.mass||1,sys={row,gp,pl:[],grp:new THREE.Group(),lbl:[]};
+  for(const p of x.p){let [nm,P,a,R,M,e,inc,yr,meth]=p;if(P==null&&a==null)continue;
+    if(a==null)a=Math.cbrt(Ms*Math.pow(P/365.25,2));if(P==null)P=365.25*Math.sqrt(a*a*a/Ms);e=e==null?0:Math.min(e,.95);
+    const i=inc!=null?inc:meth==='tr'?90:60,F=exoFrame0(row,i),b=a*Math.sqrt(1-e*e),pts=[];
+    for(let k=0;k<=128;k++){const E=k/128*2*Math.PI;pts.push(F.u.clone().multiplyScalar(a*(Math.cos(E)-e)).add(F.v.clone().multiplyScalar(b*Math.sin(E))))}
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7fa8d8,transparent:true,opacity:.45,depthWrite:false}));line.frustumCulled=false;sys.grp.add(line);
+    const big=R!=null?R:M!=null?Math.pow(M,.4):1,col=big>6?0xe8c89a:big>2.5?0x9fc4e8:0xc9d3dc;
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:exoTex(),color:col,transparent:true,depthWrite:false,sizeAttenuation:false}));const px=clamp(4+3*Math.log2(1+big),5,16);s.userData.px=px;s.frustumCulled=false;sys.grp.add(s);
+    const el=glbl('exo_'+row.id+'_'+nm,ESC(nm),'minor exo');el.title=x.h+' '+nm;sys.lbl.push(el);
+    sys.pl.push({nm,P,a,b,e,F,s,el,big,f:quantize(rawPitch(OM_EARTH*365.256/P))})}
+  if(!sys.pl.length)return;EXO.scene.add(sys.grp);EXO.sys=sys;exoVoices(true)}
+function exoClear(){const s=EXO.sys;if(!s)return;exoVoices(false);EXO.scene.remove(s.grp);s.grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});s.lbl.forEach(el=>el.remove());EXO.sys=null}
+// each frame: is the ship at a singing system? then place the planets (mean motion from J2000, Kepler's equation), their names and voices
+function exoStep(dt){const gp=(ST.orbit&&ST.orbit.gp)||ST.park||(ST.card&&cardEl&&!cardEl.hidden?ST.card:null),row=gp&&!gp.gal&&!gp.dso&&!gp.bh&&gp.row;
+  const here=!!(row&&EXO.sing&&EXO.sing.has(String(row.id))&&gp.anchor&&ST.gf>0&&!ship.gap&&ship.pos.distanceTo(gp.anchor)<gp.stand*60);
+  if(here&&(!EXO.sys||EXO.sys.row!==row))exoBuild(gp);else if(!here&&EXO.sys)exoClear();
+  const s=EXO.sys;if(!s)return;if(AC&&audioOn&&s.pl.some(p=>!p.v))exoVoices(true);starScene(s.row,EXV);EXV.multiplyScalar(AU_PC).sub(ship.pos);s.grp.position.copy(EXV);
+  const cam=nearCam(),H=renderer.domElement.clientHeight||innerHeight,t=(S.jd-2451545)/1;
+  for(const p of s.pl){const Mn=2*Math.PI*((t/p.P)%1);let E=Mn;for(let k=0;k<6;k++)E=E-(E-p.e*Math.sin(E)-Mn)/(1-p.e*Math.cos(E));
+    p.s.position.copy(p.F.u).multiplyScalar(p.a*(Math.cos(E)-p.e)).addScaledVector(p.F.v,p.b*Math.sin(E));const sc=p.s.userData.px/H;p.s.scale.set(sc,sc,1);
+    EXW.copy(p.s.position).add(EXV);placeG(p.el,EXW.x,EXW.y,EXW.z,true,cam,8);
+    if(p.v){const d=EXW.length(),vis=EXW.clone().applyQuaternion(cam.quaternion.clone().invert()),pan=clamp(vis.x/Math.max(Math.hypot(vis.x,vis.z),1e-12),-1,1)*.85;
+      const vol=.05*clamp(Math.log2(1+p.big)/3,.35,1)*clamp(gp.stand*2/Math.max(d,1e-9),.12,1);tgt(p.v.g.gain,vol,.2);if(p.v.pn)tgt(p.v.pn.pan,pan,.15)}}}
+// the voices: a soft sine with a fifth above, each planet's own pitch; in the galaxy's bus, faded in on arrival and out on leaving
+function exoVoices(on){const s=EXO.sys;if(!s)return;if(typeof audioOn!=='undefined'&&!audioOn&&on)return;if(!AC)return;if(on&&!GA)audioInit();if(!GA)return;const t=AC.currentTime;
+  for(const p of s.pl){if(on&&!p.v){const g=mkGain(0,GA.bus),pn=AC.createStereoPanner?AC.createStereoPanner():null,lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
+      if(pn){lp.connect(pn);pn.connect(g)}else lp.connect(g);const o1=AC.createOscillator(),o2=AC.createOscillator(),g2=mkGain(.18,lp);o1.type='sine';o2.type='triangle';o1.frequency.value=p.f;o2.frequency.value=p.f*1.5;
+      o1.connect(lp);o2.connect(g2);o1.start(t);o2.start(t);p.v={g,pn,o:[o1,o2]}}
+    else if(!on&&p.v){const v=p.v;p.v=null;tgt(v.g.gain,0,.3);setTimeout(()=>{try{v.o.forEach(o=>o.stop());v.g.disconnect()}catch(e){}},1500)}}}
+// (for goalOf) a singing system's inner extent (the largest semi-major axis within 3 AU, or the innermost beyond), our line of sight to it and
+// its first planet's orbit normal, so the ship arrives where the orbits can be seen
+function exoView(row){if(!row||!EXO.sing||!EXO.sing.has(String(row.id)))return null;const x=exoOf(row);if(!x)return null;const Ms=row.mass||1;
+  const as=x.p.map(p=>p[2]!=null?p[2]:p[1]!=null?Math.cbrt(Ms*Math.pow(p[1]/365.25,2)):null).filter(a=>a!=null);if(!as.length)return null;
+  const inn=as.filter(a=>a<=3),aIn=inn.length?Math.max(...inn):Math.min(...as),p0=x.p[0],F=exoFrame0(row,p0[6]!=null?p0[6]:p0[8]==='tr'?90:60);
+  starScene(row,EXV);return {aIn,n:F.n,los:EXV.clone().normalize()}}
+function exoRender(){if(!EXO.sys||!ST.ready||ST.gf<=0)return;renderer.render(EXO.scene,nearCam())}
+
+const api={jumpTo:id=>jumpTo(id),exo:()=>({data:!!EXO.data,sys:EXO.sys?{host:EXO.sys.row.n||EXO.sys.row.id,n:EXO.sys.pl.length,voices:EXO.sys.pl.filter(p=>p.v).length,f:EXO.sys.pl.map(p=>Math.round(p.f)),labels:EXO.sys.lbl.filter(e=>!e.hidden).map(e=>e.textContent),grp:EXO.sys.grp.position.toArray().map(v=>+v.toPrecision(4)),kids:EXO.scene.children.length,pl:EXO.sys.pl.map(p=>{const w=p.s.position.clone().add(EXO.sys.grp.position),q=w.clone().project(nearCam());return {a:p.a,pos:p.s.position.toArray().map(v=>+v.toPrecision(3)),d:+w.length().toPrecision(3),scr:q.toArray().map(v=>+v.toFixed(2)),sc:+p.s.scale.x.toPrecision(3)}})}:null}),aim:{measure:aimMeasure,pick:aimPick,info:aimInfo,dist:r=>fmtDist(r),label:aimLabel},base,frame,render,audio,readout,labels,travel:travelG,caption,ST,AS,OPT,GA:()=>GA,TX,TL,gscene,gcam,far:()=>ST.r>FAR_AU,card:()=>cardEl,nextStar,nextGalaxy,orbit:()=>ST.card&&startOrbit(ST.card),
   search:(q,n)=>G().search(q,{n:n||9}),pick:(r,jump)=>pick(r,jump),searchFor,SR,galPos:id=>GALPOS[id],
   setOpt:(k,v)=>{OPT[k]=v;saveOpt();if(GA){tgt(GA.starG.gain,OPT.vol,.1);tgt(GA.chordG.gain,OPT.dmVol,.1)}refreshHear()},
   warp:x=>{ST.warp=x},adapt:b=>{ST.adapt=b},jump:id=>{const gp=goalOf(id);if(!gp)return;ship.gap=null;ship.ap=null;ship.drift=null;ship.vel.set(0,0,0);ST.orbit=null;ship.pos.copy(gp.goal);camera.position.copy(ship.pos);aimQ(gp,null,camera.quaternion);ST.lastScan=0;AS.dirty=true},jumpTo,
@@ -7919,7 +8010,7 @@ if(window.MOTS_CRAFT){const MC=window.MOTS_CRAFT,CT=MC.T;MC.mode('fly');
   const seen=at=>at==='free'||at==='l2';
   const vis=id=>{const p=P[id];return !!p&&seen(p.at)};
   window.CRAFT3={
-    update(){MC.list.forEach(c=>{const o=OBJ[c.id],p=P[c.id];if(!p)return;o.prev.copy(o.pos);o.pos.set(p.x,p.z,-p.y);o.grp.position.copy(o.pos);o.grp.visible=seen(p.at)});
+    update(){MC.list.forEach(c=>{const o=OBJ[c.id],p=P[c.id];if(!p)return;o.prev.copy(o.pos);o.pos.set(p.x,p.z,-p.y);o.grp.position.copy(o.pos);o.grp.visible=seen(p.at)&&window.MOTS_RIDE_EYE!==c.id});
       // the craft you are flying to, or keeping station beside, sings to you whatever its distance
       const t=ship.ap&&MC.is(ship.ap.id)?ship.ap.id:ship.ride&&MC.is(ship.ride)?ship.ride:null;if(t!==CRAFT3.tgt){if(CRAFT3.tgt&&MC.hearing()===CRAFT3.tgt)MC.hear(null);if(t)MC.hear(t);CRAFT3.tgt=t}},
     tgt:null,
@@ -7954,8 +8045,26 @@ if(window.MOTS_CRAFT){const MC=window.MOTS_CRAFT,CT=MC.T;MC.mode('fly');
    Past the heliopause the date runs on to the present day and stops there: the ship stays with the craft, at real time, hearing its voice.
    Any control ends the ride where it is, as for every tour. Nothing here is invented: the dates, the paths and the distances come from the
    app's tables; the cards' sentences are the well-known findings of each flyby. ---- */
-const RIDE_DEF={voyager1:{fly:[['jupiter','1979-03-05'],['saturn','1980-11-12','titan',-1]],pbd:'1990-02-14T04:48',tx:{launch:'launch1',jupiter:'jup1',saturn:'sat1',pbd:'pbd1',hp:'hp1'}},
-  voyager2:{fly:[['jupiter','1979-07-09'],['saturn','1981-08-26'],['uranus','1986-01-24'],['neptune','1989-08-25','triton',1]],tx:{launch:'launch2',jupiter:'jup2',saturn:'sat2',uranus:'ura2',neptune:'nep2',hp:'hp2'}}};
+const RIDE_DEF={voyager1:{fly:[['jupiter','1979-03-05'],['saturn','1980-11-12','titan',-1]],pbd:'1990-02-14T04:48',tx:{launch:'launch1',jupiter:'jup1',saturn:'sat1',pbd:'pbd1',hp:'hp1'},
+    photo:[['em','1977-09-18T12:00','earth'],['grs','1979-02-25T12:00','jupiter'],['io','1979-03-08T12:00','jupiter','io'],['sc','1980-11-16T12:00','saturn']]},
+  voyager2:{fly:[['jupiter','1979-07-09'],['saturn','1981-08-26'],['uranus','1986-01-24','miranda',-1],['neptune','1989-08-25','triton',1]],tx:{launch:'launch2',jupiter:'jup2',saturn:'sat2',uranus:'ura2',neptune:'nep2',hp:'hp2'},
+    photo:[['gds','1989-08-22T15:22','neptune']],links:{uranus:'https://photojournal.jpl.nasa.gov/catalog/PIA00140'}}};
+/* ---- (VOYAGER-EYE, Martin 30 Nov: "could we actually travel from Voyager's point of view, where its cameras were pointing?"; his choices:
+   the craft's eye with a switch, and the famous photos on their dates)
+   - the craft's eye (the default; the 👁 button on the ride's pill switches to the view from behind the craft and back, remembered in
+     mots.ride.eye): the view rides on the craft itself, the craft's light, ring and name put away, and looks where its cameras were turned:
+     the Earth at the start, each planet as it comes, the moon of a close pass, the photos below on their days, the Earth again for the Pale
+     Blue Dot. Its real pointing (thousands of commands) is not in the app: these are the targets of record. Near a planet the view still
+     hangs back a little, as the planets are drawn larger than life and would fill it;
+   - the photos (NASA/JPL Photojournal and NSSDC, checked 30 Nov): Voyager 1's Earth and Moon in one frame (18 Sep 1977, 11.66 million km),
+     the Great Red Spot (25 Feb 1979), Io looking back from 4.5 million km (8 Mar 1979, the frame in which Linda Morabito found the first
+     eruption seen beyond the Earth), crescent Saturn looking back from 5.3 million km (16 Nov 1980); Voyager 2's Miranda (24 Jan 1986, from
+     about 31,000 km, an hour before Uranus: the Uranus stop looks at it first) and the Great Dark Spot (22 Aug 1989, 16-day turn). Each
+     slows the ride (RV_PHOTO), turns the view to it (RIDE_PH_W days either side) and has a card linking to NASA's picture. ---- */
+const RV_PHOTO=.12,RIDE_PH_W=1.2,RIDE_EYE_D=2e-6,
+  PH_URL={em:'https://photojournal.jpl.nasa.gov/catalog/PIA00013',grs:'https://photojournal.jpl.nasa.gov/catalog/PIA00014',io:'https://photojournal.jpl.nasa.gov/catalog/PIA00379',
+    sc:'https://photojournal.jpl.nasa.gov/catalog/PIA01969',gds:'https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/vg2_1131446.html'};
+function rideEye(){try{return localStorage.getItem('mots.ride.eye')!=='0'}catch(e){return true}}
 // the pace (days of the sky's time per second): fastest between the planets (RV_MAX) and beyond them (RV_OUT); near an event it slows in
 // proportion to how far off it is (RV_K per second), down to RV_FLY at a closest approach, RV_HP at the heliopause, RV_LAUNCH at the start
 const RV_MAX=200,RV_OUT=400,RV_K=.25,RV_FLY=1/24,RV_HP=4,RV_LAUNCH=.25,RV_END=.5,RIDE_CARD=12000,RIDE_D0=.003;
@@ -8147,6 +8256,7 @@ const RIDE_NM={jupiter:{en:'Jupiter',pl:'Jowisz',cy:'Iau',es:'Júpiter',it:'Giov
   uranus:{en:'Uranus',pl:'Uran',cy:'Wranws',es:'Urano',it:'Urano',zh:'天王星',ja:'天王星',vi:'Sao Thiên Vương',bg:'Уран',pt:'Urano'},
   neptune:{en:'Neptune',pl:'Neptun',cy:'Neifion',de:'Neptun',es:'Neptuno',it:'Nettuno',zh:'海王星',ja:'海王星',vi:'Sao Hải Vương',bg:'Нептун',pt:'Netuno',nb:'Neptun',nn:'Neptun'},
   titan:{en:'Titan',pl:'Tytan',es:'Titán',it:'Titano',zh:'土卫六',ja:'タイタン',bg:'Титан',pt:'Titã'},
+  miranda:{en:'Miranda',zh:'天卫五',ja:'ミランダ',bg:'Миранда',pl:'Miranda'},
   triton:{en:'Triton',pl:'Tryton',es:'Tritón',it:'Tritone',zh:'海卫一',ja:'トリトン',bg:'Тритон',pt:'Tritão'}};
 // (VOYAGER-END) the Pale Blue Dot card, the Golden Record line and Carter's message, in the page's language
 const RIDE_TX2={
@@ -8164,7 +8274,22 @@ bg:{"pbdH": "Бледата синя точка", "pbd1": "На около 6 м�
 pt:{"pbdH": "O pálido ponto azul", "pbd1": "A cerca de 6 bilhões de km de casa, a {c} vira suas câmeras para trás para fazer, por sugestão de Carl Sagan, um retrato dos planetas. Numa das imagens a Terra é um grão, menos de um pixel, numa faixa de luz solar espalhada. Estão entre as últimas fotos que ela tirou.", "pbdL": "As palavras de Carl Sagan sobre ela (The Planetary Society)", "gold": "Ela leva o Disco de Ouro: sons e saudações da Terra e uma mensagem do presidente Jimmy Carter, lida aqui pelo narrador do app.", "hear": "Ouvir a mensagem de Carter", "stopM": "Parar a mensagem", "grS": "Os sons do disco (NASA)", "grG": "As saudações (NASA)"},
 nb:{"pbdH": "Den lyseblå prikken", "pbd1": "Rundt 6 milliarder km hjemmefra snur {c} kameraene bakover for å ta et portrett av planetene, etter forslag fra Carl Sagan. På ett bilde er Jorden et lite fnugg, mindre enn en piksel, i en stripe av spredt sollys. Det er blant de siste bildene sonden tok.", "pbdL": "Carl Sagans ord om bildet (The Planetary Society)", "gold": "Sonden har med seg Gullplaten: lyder og hilsener fra Jorden og en melding fra president Jimmy Carter, her lest av appens forteller.", "hear": "Hør Carters melding", "stopM": "Stopp meldingen", "grS": "Lydene på platen (NASA)", "grG": "Hilsenene (NASA)"},
 nn:{"pbdH": "Den lyseblå prikken", "pbd1": "Rundt 6 milliardar km heimanfrå snur {c} kameraa bakover for å ta eit portrett av planetane, etter framlegg frå Carl Sagan. På eitt bilete er Jorda eit lite fnugg, mindre enn ein piksel, i ei stripe av spreidd sollys. Det er blant dei siste bileta sonden tok.", "pbdL": "Orda til Carl Sagan om biletet (The Planetary Society)", "gold": "Sonden har med seg Gullplata: lydar og helsingar frå Jorda og ei melding frå president Jimmy Carter, her lesen av forteljaren i appen.", "hear": "Høyr meldinga frå Carter", "stopM": "Stopp meldinga", "grS": "Lydane på plata (NASA)", "grG": "Helsingane (NASA)"}};
-const RT=Object.assign({},RIDE_TX.en,RIDE_TX2.en,RIDE_TX[RIDE_L]||{},RIDE_TX2[RIDE_L]||{}),rnm=id=>{const n=RIDE_NM[id];return n?(n[RIDE_L]||n.en):id};
+// (VOYAGER-EYE) the eye button, the photos' cards, and the Jupiter (Voyager 1) and Uranus cards rewritten for them (/*RIDE_TX3*/ filled from the translations)
+const RIDE_TX3={en:{"eyeOn": "Ride on board: see what its cameras saw", "eyeOff": "Back to the view from behind the craft", "photoL": "NASA’s picture", "emH": "Earth and Moon", "emT": "Thirteen days out, 11.66 million km from home, {c} turned its camera back: the first picture of the Earth and the Moon together in one frame, two crescents.", "grsH": "The Great Red Spot", "grsT": "A week before its closest approach, {c} photographed Jupiter’s Great Red Spot, a storm larger than the Earth, and the swirling clouds around it.", "ioH": "Io’s volcanoes", "ioT": "Three days past Jupiter, {c} looked back at Io from 4.5 million km. In this picture the navigation engineer Linda Morabito found a plume rising from Io: the first eruption seen on another world.", "scH": "Saturn from behind", "scT": "Four days past Saturn, {c} looked back from 5.3 million km: a crescent Saturn, its rings lit from behind and their shadow across the clouds, a view no one can have from the Earth.", "gdsH": "The Great Dark Spot", "gdsT": "Three days before Neptune, {c} watched the Great Dark Spot, a storm the size of the Earth that turned once in about 16 days, with white clouds above it.", "jup1": "Closest to Jupiter: the first close look at its great moons, and a faint ring that no one had expected.", "ura2": "Closest to Uranus, the only visit so far. An hour before, {c} passed Miranda, a small moon of cliffs and grooves; it found new moons and rings, and a world tipped on its side."},
+pl:{"eyeOn": "Na pokładzie: zobacz, co widziały kamery", "eyeOff": "Z powrotem do widoku zza sondy", "photoL": "Zdjęcie NASA", "emH": "Ziemia i Księżyc", "emT": "Trzynaście dni po starcie, 11,66 mln km od domu, {c} obrócił kamerę wstecz: pierwsze zdjęcie Ziemi i Księżyca razem na jednym kadrze, dwa sierpy.", "grsH": "Wielka Czerwona Plama", "grsT": "Tydzień przed największym zbliżeniem {c} sfotografował Wielką Czerwoną Plamę na Jowiszu, burzę większą od Ziemi, i wirujące wokół niej chmury.", "ioH": "Wulkany Io", "ioT": "Trzy dni po minięciu Jowisza {c} spojrzał wstecz na Io z odległości 4,5 mln km. Na tym zdjęciu inżynier nawigator Linda Morabito dostrzegła pióropusz unoszący się nad Io: pierwszą erupcję widzianą na innym świecie.", "scH": "Saturn od tyłu", "scT": "Cztery dni po minięciu Saturna {c} spojrzał wstecz z odległości 5,3 mln km: sierp Saturna, jego pierścienie oświetlone od tyłu i ich cień na chmurach, widok niedostępny z Ziemi.", "gdsH": "Wielka Ciemna Plama", "gdsT": "Trzy dni przed Neptunem {c} obserwował Wielką Ciemną Plamę, burzę wielkości Ziemi, która obracała się raz na około 16 dni, z białymi chmurami nad nią.", "jup1": "Najbliżej Jowisza: pierwsze spojrzenie z bliska na jego wielkie księżyce i słaby pierścień, którego nikt się nie spodziewał.", "ura2": "Najbliżej Urana, jedyna jak dotąd wizyta. Godzinę wcześniej {c} minął Mirandę, mały księżyc klifów i rowów; odkrył nowe księżyce i pierścienie oraz świat przewrócony na bok."},
+cy:{"eyeOn": "Ar fwrdd: gweld beth welodd ei gamerâu", "eyeOff": "Yn ôl i’r olygfa o’r tu ôl i’r llong", "photoL": "Llun NASA", "emH": "Y Ddaear a’r Lleuad", "emT": "Tri diwrnod ar ddeg ar ôl y lansio, 11.66 miliwn km o gartref, trodd {c} ei gamera yn ôl: y llun cyntaf o’r Ddaear a’r Lleuad gyda’i gilydd mewn un ffrâm, dau gilgant.", "grsH": "Y Smotyn Coch Mawr", "grsT": "Wythnos cyn y dynesiad agosaf, tynnodd {c} lun o Smotyn Coch Mawr Iau, storm fwy na’r Ddaear, a’r cymylau chwyrlïol o’i gwmpas.", "ioH": "Llosgfynyddoedd Io", "ioT": "Tridiau ar ôl pasio Iau, edrychodd {c} yn ôl ar Io o 4.5 miliwn km. Yn y llun hwn gwelodd y peiriannydd mordwyo Linda Morabito bluen yn codi o Io: y ffrwydrad cyntaf a welwyd ar fyd arall.", "scH": "Sadwrn o’r tu ôl", "scT": "Pedwar diwrnod ar ôl pasio Sadwrn, edrychodd {c} yn ôl o 5.3 miliwn km: Sadwrn fel cilgant, ei fodrwyau wedi’u goleuo o’r tu ôl a’u cysgod ar draws y cymylau, golygfa na all neb ei chael o’r Ddaear.", "gdsH": "Y Smotyn Tywyll Mawr", "gdsT": "Tridiau cyn cyrraedd Neifion, gwyliodd {c} y Smotyn Tywyll Mawr, storm o faint y Ddaear a droai unwaith mewn tua 16 diwrnod, gyda chymylau gwyn uwch ei phen.", "jup1": "Agosaf at Iau: yr olwg agos gyntaf ar ei lleuadau mawr, a modrwy wan nad oedd neb wedi’i disgwyl.", "ura2": "Agosaf at Wranws, yr unig ymweliad hyd yma. Awr ynghynt, pasiodd {c} Miranda, lleuad fach o glogwyni a rhychau; daeth o hyd i leuadau a modrwyau newydd, a byd wedi troi ar ei ochr."},
+de:{"eyeOn": "An Bord mitfliegen: sehen, was die Kameras sahen", "eyeOff": "Zurück zur Sicht von hinter der Sonde", "photoL": "Bild der NASA", "emH": "Erde und Mond", "emT": "Dreizehn Tage nach dem Start, 11,66 Millionen km von zu Hause, richtete {c} seine Kamera zurück: das erste Bild von Erde und Mond zusammen in einem Bild, zwei Sicheln.", "grsH": "Der Große Rote Fleck", "grsT": "Eine Woche vor der größten Annäherung fotografierte {c} den Großen Roten Fleck des Jupiter, einen Sturm, größer als die Erde, und die wirbelnden Wolken um ihn.", "ioH": "Die Vulkane von Io", "ioT": "Drei Tage nach Jupiter blickte {c} aus 4,5 Millionen km auf Io zurück. Auf diesem Bild entdeckte die Navigationsingenieurin Linda Morabito eine Fahne, die sich über Io erhob: den ersten Ausbruch auf einer anderen Welt.", "scH": "Saturn von hinten", "scT": "Vier Tage nach Saturn blickte {c} aus 5,3 Millionen km zurück: ein sichelförmiger Saturn, seine Ringe von hinten beleuchtet und ihr Schatten auf den Wolken, eine Ansicht, die man von der Erde aus nie haben kann.", "gdsH": "Der Große Dunkle Fleck", "gdsT": "Drei Tage vor Neptun beobachtete {c} den Großen Dunklen Fleck, einen Sturm von der Größe der Erde, der sich etwa alle 16 Tage einmal drehte, mit weißen Wolken darüber.", "jup1": "Jupiter am nächsten: der erste nahe Blick auf seine großen Monde und ein schwacher Ring, den niemand erwartet hatte.", "ura2": "Uranus am nächsten, der bisher einzige Besuch. Eine Stunde zuvor flog {c} an Miranda vorbei, einem kleinen Mond voller Klippen und Furchen; er entdeckte neue Monde und Ringe und eine Welt, die auf der Seite liegt."},
+es:{"eyeOn": "A bordo: mira lo que vieron sus cámaras", "eyeOff": "Volver a la vista desde detrás de la nave", "photoL": "Imagen de la NASA", "emH": "La Tierra y la Luna", "emT": "A trece días del lanzamiento, a 11,66 millones de km de casa, la {c} volvió su cámara hacia atrás: la primera imagen de la Tierra y la Luna juntas en un mismo encuadre, dos crecientes.", "grsH": "La Gran Mancha Roja", "grsT": "Una semana antes de su máximo acercamiento, la {c} fotografió la Gran Mancha Roja de Júpiter, una tormenta mayor que la Tierra, y las nubes arremolinadas a su alrededor.", "ioH": "Los volcanes de Ío", "ioT": "Tres días después de pasar Júpiter, la {c} miró atrás hacia Ío desde 4,5 millones de km. En esta imagen la ingeniera de navegación Linda Morabito encontró una columna que se elevaba de Ío: la primera erupción vista en otro mundo.", "scH": "Saturno desde atrás", "scT": "Cuatro días después de pasar Saturno, la {c} miró atrás desde 5,3 millones de km: un Saturno en creciente, sus anillos iluminados por detrás y su sombra sobre las nubes, una vista que nadie puede tener desde la Tierra.", "gdsH": "La Gran Mancha Oscura", "gdsT": "Tres días antes de Neptuno, la {c} observó la Gran Mancha Oscura, una tormenta del tamaño de la Tierra que giraba una vez en unos 16 días, con nubes blancas encima.", "jup1": "Lo más cerca de Júpiter: la primera mirada de cerca a sus grandes lunas, y un anillo tenue que nadie esperaba.", "ura2": "Lo más cerca de Urano, la única visita hasta hoy. Una hora antes, la {c} pasó junto a Miranda, una luna pequeña de acantilados y surcos; descubrió lunas y anillos nuevos, y un mundo tumbado de lado."},
+fr:{"eyeOn": "À bord : voir ce qu’ont vu ses caméras", "eyeOff": "Retour à la vue depuis l’arrière du vaisseau", "photoL": "Image de la NASA", "emH": "La Terre et la Lune", "emT": "À treize jours du départ, à 11,66 millions de km de chez elle, {c} retourne sa caméra : la première image de la Terre et de la Lune ensemble dans un même cadre, deux croissants.", "grsH": "La Grande Tache rouge", "grsT": "Une semaine avant son approche maximale, {c} photographie la Grande Tache rouge de Jupiter, une tempête plus grande que la Terre, et les nuages tourbillonnants qui l’entourent.", "ioH": "Les volcans d’Io", "ioT": "Trois jours après Jupiter, {c} regarde Io en arrière, à 4,5 millions de km. Sur cette image, l’ingénieure de navigation Linda Morabito repère un panache qui s’élève d’Io : la première éruption vue sur un autre monde.", "scH": "Saturne vue de dos", "scT": "Quatre jours après Saturne, {c} regarde en arrière depuis 5,3 millions de km : un Saturne en croissant, ses anneaux éclairés par derrière et leur ombre sur les nuages, une vue que personne ne peut avoir depuis la Terre.", "gdsH": "La Grande Tache sombre", "gdsT": "Trois jours avant Neptune, {c} observe la Grande Tache sombre, une tempête grande comme la Terre qui faisait un tour en 16 jours environ, avec des nuages blancs au-dessus.", "jup1": "Au plus près de Jupiter : le premier regard de près sur ses grandes lunes, et un anneau ténu que personne n’attendait.", "ura2": "Au plus près d’Uranus, seule visite à ce jour. Une heure plus tôt, {c} a croisé Miranda, une petite lune de falaises et de sillons ; elle a découvert de nouvelles lunes et de nouveaux anneaux, et un monde couché sur le côté."},
+it:{"eyeOn": "A bordo: guarda ciò che vedevano le sue telecamere", "eyeOff": "Torna alla vista da dietro l’astronave", "photoL": "Immagine della NASA", "emH": "La Terra e la Luna", "emT": "A tredici giorni dal lancio, a 11,66 milioni di km da casa, {c} rivolse indietro la telecamera: la prima immagine della Terra e della Luna insieme nella stessa inquadratura, due falci.", "grsH": "La Grande Macchia Rossa", "grsT": "Una settimana prima del massimo avvicinamento, {c} fotografò la Grande Macchia Rossa di Giove, una tempesta più grande della Terra, e le nuvole che vorticano intorno.", "ioH": "I vulcani di Io", "ioT": "Tre giorni dopo Giove, {c} guardò indietro verso Io da 4,5 milioni di km. In questa immagine l’ingegnera di navigazione Linda Morabito scoprì una colonna che si alzava da Io: la prima eruzione vista su un altro mondo.", "scH": "Saturno visto da dietro", "scT": "Quattro giorni dopo Saturno, {c} guardò indietro da 5,3 milioni di km: un Saturno a falce, i suoi anelli illuminati da dietro e la loro ombra sulle nuvole, una vista che dalla Terra nessuno può avere.", "gdsH": "La Grande Macchia Scura", "gdsT": "Tre giorni prima di Nettuno, {c} osservò la Grande Macchia Scura, una tempesta grande come la Terra che compiva un giro in circa 16 giorni, con nuvole bianche sopra.", "jup1": "Il punto più vicino a Giove: il primo sguardo da vicino alle sue grandi lune, e un anello debole che nessuno si aspettava.", "ura2": "Il punto più vicino a Urano, l’unica visita finora. Un’ora prima, {c} passò accanto a Miranda, una piccola luna di scarpate e solchi; scoprì nuove lune e nuovi anelli, e un mondo coricato su un fianco."},
+zh:{"eyeOn": "登船同行：看它的相机看到了什么", "eyeOff": "回到飞船后方的视角", "photoL": "NASA 的照片", "emH": "地球与月球", "emT": "发射十三天后，在距家1166万公里处，{c}把相机转了回来：这是第一张地球和月球同框的照片，两弯月牙。", "grsH": "大红斑", "grsT": "最接近前一周，{c}拍下了木星的大红斑，一场比地球还大的风暴，以及它周围翻卷的云。", "ioH": "木卫一的火山", "ioT": "飞过木星三天后，{c}从450万公里外回望木卫一。导航工程师Linda Morabito在这张照片里发现木卫一上升起一道羽流：这是在另一个世界上首次看到的喷发。", "scH": "从背后看土星", "scT": "飞过土星四天后，{c}从530万公里外回望：月牙形的土星，光环被背后的阳光照亮，阴影投在云层上，这是在地球上谁也看不到的景象。", "gdsH": "大黑斑", "gdsT": "抵达海王星前三天，{c}观察了大黑斑，一场与地球一样大的风暴，大约16天转一圈，上方有白云。", "jup1": "最接近木星：首次近距离观察它的大卫星，还发现了一条谁也没想到的暗淡光环。", "ura2": "最接近天王星，迄今唯一的一次造访。一小时前，{c}掠过天卫五，一颗布满悬崖和沟槽的小卫星；它发现了新的卫星和光环，还有一个侧躺着的世界。"},
+ja:{"eyeOn": "船に乗って、カメラが見たものを見る", "eyeOff": "探査機の後ろからの眺めに戻る", "photoL": "NASAの写真", "emH": "地球と月", "emT": "出発から13日、故郷から1166万km。{c}はカメラを振り返らせ、地球と月を一枚に収めた初めての写真を撮りました。二つの三日月です。", "grsH": "大赤斑", "grsT": "最接近の1週間前、{c}は木星の大赤斑を撮影しました。地球より大きな嵐と、そのまわりに渦巻く雲です。", "ioH": "イオの火山", "ioT": "木星を過ぎて3日後、{c}は450万km離れたところからイオを振り返りました。この写真で航法技術者のLinda Morabitoは、イオから立ちのぼる噴煙を見つけました。ほかの天体で初めて見つかった噴火です。", "scH": "後ろから見た土星", "scT": "土星を過ぎて4日後、{c}は530万km離れたところから振り返りました。三日月形の土星、後ろから照らされた環、雲に落ちる環の影。地球からは誰にも見られない眺めです。", "gdsH": "大暗斑", "gdsT": "海王星の3日前、{c}は大暗斑を観測しました。地球ほどの大きさの嵐で、約16日で一回転し、上には白い雲がかかっていました。", "jup1": "木星に最接近。大きな衛星を初めて間近に見て、だれも予想しなかったかすかな環も見つけました。", "ura2": "天王星に最接近。今のところ唯一の訪問です。1時間前、{c}は崖と溝だらけの小さな衛星ミランダのそばを通過し、新しい衛星と環、そして横倒しの世界を見つけました。"},
+vi:{"eyeOn": "Lên tàu: xem camera của nó đã thấy gì", "eyeOff": "Quay lại góc nhìn từ phía sau con tàu", "photoL": "Ảnh của NASA", "emH": "Trái Đất và Mặt Trăng", "emT": "Mười ba ngày sau khi phóng, cách nhà 11,66 triệu km, {c} quay camera lại: bức ảnh đầu tiên chụp Trái Đất và Mặt Trăng cùng trong một khung hình, hai vầng trăng khuyết.", "grsH": "Vết Đỏ Lớn", "grsT": "Một tuần trước khi tiến gần nhất, {c} chụp Vết Đỏ Lớn của Sao Mộc, một cơn bão lớn hơn cả Trái Đất, cùng những đám mây xoáy quanh nó.", "ioH": "Núi lửa trên Io", "ioT": "Ba ngày sau khi qua Sao Mộc, {c} ngoái nhìn Io từ cách 4,5 triệu km. Trong bức ảnh này, kỹ sư dẫn đường Linda Morabito thấy một cột khói bốc lên từ Io: vụ phun trào đầu tiên được thấy trên một thế giới khác.", "scH": "Sao Thổ nhìn từ phía sau", "scT": "Bốn ngày sau khi qua Sao Thổ, {c} ngoái nhìn từ cách 5,3 triệu km: một Sao Thổ hình lưỡi liềm, các vành đai được chiếu sáng từ phía sau và bóng của chúng đổ lên các đám mây, một cảnh mà không ai có thể thấy từ Trái Đất.", "gdsH": "Vết Đen Lớn", "gdsT": "Ba ngày trước khi tới Sao Hải Vương, {c} quan sát Vết Đen Lớn, một cơn bão cỡ Trái Đất quay một vòng trong khoảng 16 ngày, với những đám mây trắng phía trên.", "jup1": "Gần Sao Mộc nhất: lần đầu nhìn gần các mặt trăng lớn của nó, cùng một vành đai mờ mà không ai ngờ tới.", "ura2": "Gần Sao Thiên Vương nhất, chuyến thăm duy nhất cho đến nay. Một giờ trước đó, {c} bay qua Miranda, một mặt trăng nhỏ đầy vách đá và rãnh; nó tìm thấy những mặt trăng và vành đai mới, và một thế giới nằm nghiêng."},
+bg:{"eyeOn": "На борда: виж какво са виждали камерите му", "eyeOff": "Обратно към гледката зад апарата", "photoL": "Снимка на NASA", "emH": "Земята и Луната", "emT": "Тринайсет дни след изстрелването, на 11,66 милиона км от дома, {c} обърна камерата назад: първата снимка на Земята и Луната заедно в един кадър, два сърпа.", "grsH": "Голямото червено петно", "grsT": "Седмица преди най-близкото приближаване {c} засне Голямото червено петно на Юпитер, буря, по-голяма от Земята, и вихрещите се облаци около него.", "ioH": "Вулканите на Йо", "ioT": "Три дни след Юпитер {c} погледна назад към Йо от 4,5 милиона км. На тази снимка навигационният инженер Linda Morabito откри струя, издигаща се от Йо: първото изригване, видяно на друг свят.", "scH": "Сатурн отзад", "scT": "Четири дни след Сатурн {c} погледна назад от 5,3 милиона км: Сатурн като сърп, пръстените му осветени отзад и сянката им върху облаците, гледка, която никой не може да види от Земята.", "gdsH": "Голямото тъмно петно", "gdsT": "Три дни преди Нептун {c} наблюдава Голямото тъмно петно, буря с размерите на Земята, която се завъртваше веднъж за около 16 дни, с бели облаци над нея.", "jup1": "Най-близо до Юпитер: първият поглед отблизо към големите му луни и слабият пръстен, който никой не бе очаквал.", "ura2": "Най-близо до Уран, единственото посещение досега. Час по-рано {c} мина край Миранда, малка луна от скали и бразди; откри нови луни и пръстени и свят, легнал на една страна."},
+pt:{"eyeOn": "A bordo: veja o que as câmeras viram", "eyeOff": "Voltar à vista de trás da nave", "photoL": "Imagem da NASA", "emH": "A Terra e a Lua", "emT": "Treze dias após o lançamento, a 11,66 milhões de km de casa, a {c} virou a câmera para trás: a primeira imagem da Terra e da Lua juntas num mesmo quadro, dois crescentes.", "grsH": "A Grande Mancha Vermelha", "grsT": "Uma semana antes da máxima aproximação, a {c} fotografou a Grande Mancha Vermelha de Júpiter, uma tempestade maior que a Terra, e as nuvens em redemoinho ao redor dela.", "ioH": "Os vulcões de Io", "ioT": "Três dias depois de passar por Júpiter, a {c} olhou para trás, para Io, a 4,5 milhões de km. Nesta imagem a engenheira de navegação Linda Morabito encontrou uma pluma subindo de Io: a primeira erupção vista em outro mundo.", "scH": "Saturno por trás", "scT": "Quatro dias depois de passar por Saturno, a {c} olhou para trás a 5,3 milhões de km: um Saturno em crescente, seus anéis iluminados por trás e a sombra deles sobre as nuvens, uma vista que ninguém pode ter da Terra.", "gdsH": "A Grande Mancha Escura", "gdsT": "Três dias antes de Netuno, a {c} observou a Grande Mancha Escura, uma tempestade do tamanho da Terra que girava uma vez em cerca de 16 dias, com nuvens brancas por cima.", "jup1": "O mais perto de Júpiter: o primeiro olhar de perto para suas grandes luas e um anel tênue que ninguém esperava.", "ura2": "O mais perto de Urano, a única visita até hoje. Uma hora antes, a {c} passou por Miranda, uma pequena lua de penhascos e sulcos; descobriu novas luas e anéis, e um mundo deitado de lado."},
+nb:{"eyeOn": "Om bord: se hva kameraene så", "eyeOff": "Tilbake til utsikten bak fartøyet", "photoL": "NASAs bilde", "emH": "Jorden og Månen", "emT": "Tretten dager ute, 11,66 millioner km hjemmefra, snudde {c} kameraet tilbake: det første bildet av Jorden og Månen sammen i samme ramme, to tynne sigder.", "grsH": "Den store røde flekken", "grsT": "En uke før nærmeste passering tok {c} bilde av Jupiters store røde flekk, en storm større enn Jorden, og de virvlende skyene rundt den.", "ioH": "Vulkanene på Io", "ioT": "Tre dager etter Jupiter så {c} tilbake på Io fra 4,5 millioner km. På dette bildet fant navigasjonsingeniøren Linda Morabito en fane som steg opp fra Io: det første utbruddet sett på en annen verden.", "scH": "Saturn bakfra", "scT": "Fire dager etter Saturn så {c} tilbake fra 5,3 millioner km: en Saturn som en sigd, ringene lyst opp bakfra og skyggen deres over skyene, en utsikt ingen kan ha fra Jorden.", "gdsH": "Den store mørke flekken", "gdsT": "Tre dager før Neptun fulgte {c} den store mørke flekken, en storm på størrelse med Jorden som snurret rundt én gang på omtrent 16 dager, med hvite skyer over.", "jup1": "Nærmest Jupiter: det første nære blikket på de store månene, og en svak ring ingen hadde ventet.", "ura2": "Nærmest Uranus, det eneste besøket så langt. En time før passerte {c} Miranda, en liten måne av stup og furer, og fant nye måner og ringer, og en verden som ligger på siden."},
+nn:{"eyeOn": "Om bord: sjå kva kameraa såg", "eyeOff": "Tilbake til utsikta bak fartøyet", "photoL": "Biletet frå NASA", "emH": "Jorda og Månen", "emT": "Tretten dagar ute, 11,66 millionar km heimanfrå, snudde {c} kameraet tilbake: det første biletet av Jorda og Månen saman i same ramme, to tynne sigdar.", "grsH": "Den store raude flekken", "grsT": "Ei veke før næraste passering tok {c} bilete av den store raude flekken på Jupiter, ein storm større enn Jorda, og dei virvlande skyene rundt han.", "ioH": "Vulkanane på Io", "ioT": "Tre dagar etter Jupiter såg {c} tilbake på Io frå 4,5 millionar km. På dette biletet fann navigasjonsingeniøren Linda Morabito ei fane som steig opp frå Io: det første utbrotet sett på ei anna verd.", "scH": "Saturn bakfrå", "scT": "Fire dagar etter Saturn såg {c} tilbake frå 5,3 millionar km: ein Saturn som ein sigd, ringane lyste opp bakfrå og skuggen deira over skyene, ei utsikt ingen kan ha frå Jorda.", "gdsH": "Den store mørke flekken", "gdsT": "Tre dagar før Neptun følgde {c} den store mørke flekken, ein storm på storleik med Jorda som snurra rundt éin gong på omtrent 16 dagar, med kvite skyer over.", "jup1": "Nærast Jupiter: det første nære blikket på dei store månane, og ein svak ring ingen hadde venta.", "ura2": "Nærast Uranus, det einaste besøket så langt. Ein time før passerte {c} Miranda, ei lita måne av stup og furer, og fann nye månar og ringar, og ei verd som ligg på sida."}};
+const RT=Object.assign({},RIDE_TX.en,RIDE_TX2.en,RIDE_TX3.en,RIDE_TX[RIDE_L]||{},RIDE_TX2[RIDE_L]||{},RIDE_TX3[RIDE_L]||{}),rnm=id=>{const n=RIDE_NM[id];return n?(n[RIDE_L]||n.en):id};
 const rfill=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
 let RDF=null;
 // a date in the page's language (British order in English, as the rest of the Flight)
@@ -8190,14 +8315,18 @@ function rideList(k){const c=window.MOTS_CRAFT&&MOTS_CRAFT.get('sc_'+k),D=RIDE_D
   L.push({id:c.id,kind:'launch',jd:c.jl,head:RT.launch,txt:tx(D.tx.launch)});
   for(const [p,d,moon,side] of D.fly){const ca=rideCA(c,p,d);let mid=null;
     if(moon){const j=byId[p].moons.findIndex(m=>m.k===moon);if(j>=0)mid=p+':'+j}
-    L.push({id:p,kind:'fly',jd:ca.jd,day0:rjd(d),date:d,dist:ca.dist,free:ca.free,freeDist:ca.freeDist,moon:mid,moonName:moon?rnm(moon):null,side,head:rnm(p)+(moon?' · '+rnm(moon):''),txt:tx(D.tx[p])})}
+    L.push({id:p,kind:'fly',jd:ca.jd,day0:rjd(d),date:d,dist:ca.dist,free:ca.free,freeDist:ca.freeDist,moon:mid,moonName:moon?rnm(moon):null,side,head:rnm(p)+(moon?' · '+rnm(moon):''),txt:tx(D.tx[p]),links:D.links&&D.links[p]?[[D.links[p],RT.photoL]]:null})}
+  // (VOYAGER-EYE) the photos of record, on their days
+  for(const [k,d,p,moon] of D.photo||[]){let id=p;if(moon){const j=byId[p].moons.findIndex(m=>m.k===moon);if(j>=0)id=p+':'+j}
+    L.push({id,kind:'photo',ph:k,jd:Date.parse(d+':00Z')/864e5+2440587.5,head:RT[k+'H'],txt:tx(k+'T'),links:[[PH_URL[k],RT.photoL]]})}
   // (VOYAGER-END) the Pale Blue Dot, between the last planet and the heliopause
   if(D.pbd){const j=Date.parse(D.pbd+':00Z')/864e5+2440587.5;L.push({id:c.id,kind:'pbd',jd:j,head:RT.pbdH,txt:tx(D.tx.pbd),links:[[PBD_URL,RT.pbdL]]})}
   const hp=c.ph.find(x=>x[1]==='interstellar');if(hp)L.push({id:c.id,kind:'hp',jd:hp[0],head:RT.hp,txt:tx(D.tx.hp)});
   const jEnd=Date.now()/864e5+2440587.5;L.push({id:c.id,kind:'now',jd:jEnd,head:RT.now,txt:''});
+  L.sort((a,b)=>a.kind==='launch'?-1:b.kind==='launch'?1:a.kind==='now'?1:b.kind==='now'?-1:a.jd-b.jd);
   L.forEach((x,i)=>{x.k=i+1;x.n=L.length;x.c=c.nm;x.name=x.head+' · '+dstr(x.jd);x.dstr=dstr(x.jd)});
   const R={c,L,jEnd,lastFly:Math.max(...L.filter(x=>x.kind==='fly').map(x=>x.jd)),
-    ev:L.filter(x=>x.kind!=='now').map(x=>({jd:x.jd,v:x.kind==='fly'?RV_FLY:x.kind==='hp'?RV_HP:x.kind==='pbd'?RV_PBD:RV_LAUNCH}))};
+    ev:L.filter(x=>x.kind!=='now').map(x=>({jd:x.jd,v:x.kind==='fly'?RV_FLY:x.kind==='hp'?RV_HP:x.kind==='pbd'?RV_PBD:x.kind==='photo'?RV_PHOTO:RV_LAUNCH}))};
   // how long the ride takes, and when each stop comes (the show's clock)
   let jd=c.jl,t=0,i=1;L[0].t=0;while(jd<jEnd&&t<3600){const v=rideV(R,jd);jd+=v*.05;t+=.05;while(i<L.length&&jd>=(L[i].kind==='fly'?Math.max(L[i].jd-.15,L[i].day0):L[i].jd)){L[i].t=t;i++}}
   R.total=t;L.total=t;return R}
@@ -8220,6 +8349,7 @@ function rideNext(t){t.i++;t.it=t.list[t.i];t.phase='go';t.since=performance.now
 // once past the last planet ahead along its way out
 function rideFocus(t,jd){const R=t.ride,L=R.L;if(jd<R.c.jl+12)return 'earth';
   for(const x of L)if(x.kind==='pbd'&&Math.abs(jd-x.jd)<RIDE_PBD_W)return 'earth';   // (VOYAGER-END) looking back home
+  for(const x of L)if(x.kind==='photo'&&Math.abs(jd-x.jd)<RIDE_PH_W)return x.id;   // (VOYAGER-EYE) a photo of record
   for(const x of L){if(x.kind!=='fly')continue;if(jd<x.jd+1.5){if(x.moon&&(x.side<0?jd>x.jd-2&&jd<x.jd-.3:jd>x.jd+.3))return x.moon;return x.id}}
   return null}
 // each frame: the sky's date along the craft's path at the ride's pace, the ship beside the craft, looking ahead (fly3d.js flight)
@@ -8234,16 +8364,19 @@ function rideSwing(d,w,dt){const a=Math.acos(Math.max(-1,Math.min(1,d.dot(w))));
 function rideFrame(dt,snap){const t=ship.tour,R=t.ride;
   // (never past today: the frame's step is at most 0.1 s, so the pace is held to what is left of the way in that time)
   if(t.paused)S.speed=0;else if(t.phase!=='end')S.speed=Math.min(rideV(R,S.jd)*(t.mult||1),Math.max(0,R.jEnd-S.jd)/.1);
-  const C=OBJ[R.c.id].pos.clone(),f=rideFocus(t,S.jd);let L=null,pr=null;
-  if(f){const T=targetInfo(f);if(T&&T.pos&&isFinite(T.pos.x))L=T.pos}
+  const C=OBJ[R.c.id].pos.clone(),f=rideFocus(t,S.jd);let L=null,pr=null,FR=0;
+  if(f){const T=targetInfo(f);if(T&&T.pos&&isFinite(T.pos.x)){L=T.pos;FR=T.r||0}}
   const want=L?L.clone().sub(C):C.clone();if(!(want.lengthSq()>0))want.set(0,0,-1);want.normalize();
   if(!t.dir||snap)t.dir=want.clone();else if(t.dir.dot(want)<0)rideSwing(t.dir,want,dt);
   else{t.dir.lerp(want,1-Math.exp(-dt*1.6));if(!(t.dir.lengthSq()>1e-12))t.dir.copy(want);t.dir.normalize()}
   // close to a planet the ship hangs back, so the planet's larger-than-life globe is a disc on the screen with room for the card beside it
-  const near=t.list.find(x=>x.kind==='fly'&&Math.abs(S.jd-x.jd)<6);let D=RIDE_D0;
+  const eye=rideEye();window.MOTS_RIDE_EYE=eye?R.c.id:null;   // (VOYAGER-EYE) fly_craft.js puts the craft's light away
+  const near=t.list.find(x=>x.kind==='fly'&&Math.abs(S.jd-x.jd)<6);let D=eye?RIDE_EYE_D:RIDE_D0;
   if(near){const o=OBJ[near.id],dp=C.distanceTo(o.pos);D=Math.max(D,o.r*4.5-dp)}
+  // (VOYAGER-EYE) and back from whatever the view is on (a planet drawn larger than life would fill a phone's screen at a photo days away)
+  if(L&&FR>0&&f!=='earth')D=Math.max(D,FR*4.5-C.distanceTo(L));
   t.dd=snap?D:t.dd+(D-t.dd)*(1-Math.exp(-dt*2));
-  ship.pos.copy(C).addScaledVector(t.dir,-t.dd).addScaledVector(UPY,t.dd*.12);ship.vel.set(0,0,0);ship.ride=R.c.id;
+  ship.pos.copy(C).addScaledVector(t.dir,-t.dd).addScaledVector(UPY,eye?0:t.dd*.12);ship.vel.set(0,0,0);ship.ride=R.c.id;
   RM.lookAt(ship.pos,ship.pos.clone().add(t.dir),UPY);RQ.setFromRotationMatrix(RM);if(snap)camera.quaternion.copy(RQ);else camera.quaternion.slerp(RQ,1-Math.exp(-dt*3))}
 // every 200 ms (fly3d.js tourTick): the stops, their cards, and the end
 function rideTick(t,now){const R=t.ride,it=t.it;rideCtlSync();rideCardClear(t);if(!it)return;
@@ -8258,7 +8391,7 @@ function rideTick(t,now){const R=t.ride,it=t.it;rideCtlSync();rideCardClear(t);i
 // ⏮ ⏭: the previous or next stop (the date goes to a month before it, so the craft is seen coming up to it)
 function rideStep(t,d){const j=t.i+d;if(j<1||j>=t.list.length)return false;const it=t.list[j];rideCarter(false);
   S.jd=Math.max(t.ride.c.jl,it.kind==='now'?it.jd-60:it.jd-30);t.i=j-1;rideCardHide();rideNext(t);return true}
-function rideFinish(t,why){rideCardHide(why==='done');rideCtlShow(false);rideMarkHide();
+function rideFinish(t,why){rideCardHide(why==='done');rideCtlShow(false);rideMarkHide();window.MOTS_RIDE_EYE=null;
   if(why==='done'){S.jd=Math.max(S.jd,t.ride.jEnd);setTime(1/86400);ship.ride=t.ride.c.id;toast(rfill(RT.end,{c:t.ride.c.nm}))}
   else{setTime(1);rideCarter(false)}}
 /* ---- (RIDE-FIX, Martin 26 Nov, on his phone) the middle of the view stays clear while riding:
@@ -8293,6 +8426,8 @@ const RIDE_FOLD=6000,RSPT={'-3':'⅛','-2':'¼','-1':'½','0':'1','1':'2','2':'4
 #rideCtl[hidden]{display:none}
 #rideCtl .rpp{appearance:none;width:28px;height:28px;min-width:0;min-height:0;border-radius:50%;border:1px solid var(--bronze,#c9984f);background:rgba(201,152,79,.14);color:#f3d9a4;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
 #rideCtl .rpp.on{background:var(--bronze,#c9984f);color:#14110A}
+#rideCtl .rey{appearance:none;width:28px;height:28px;min-width:0;min-height:0;border-radius:50%;border:1px solid var(--bronze,#c9984f);background:transparent;color:#f3d9a4;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;opacity:.75}
+#rideCtl .rey.on{background:rgba(201,152,79,.28);opacity:1}
 #rideCtl .rsp{width:52px;height:28px;min-height:0;accent-color:var(--bronze,#c9984f);margin:0;padding:0;flex:none}
 #rideCtl .rsv{min-width:20px;font:11px/1 var(--f-mono,monospace);font-variant-numeric:tabular-nums;color:#f3d9a4;text-align:left;flex:none}
 html.mots-proj #rideCtl,html.mots-proj #rideCtl *,html.mots-proj #rideCard:not([hidden]),html.mots-proj #rideCard:not([hidden]) *{visibility:visible!important}
@@ -8339,7 +8474,7 @@ function rideFold(f,fresh){if(!rideEl)return;clearTimeout(rideFoldT);const has=!
 function rideDock(t,now){if(!rideEl||rideEl.hidden)return;const W=innerWidth,b=rideBand(0,W),w=Math.min(b.right-b.left-12,24*16),x=b.left+(b.right-b.left-w)/2;
   rideEl.style.setProperty('transform','none','important');rideEl.style.setProperty('left',Math.round(x)+'px','important');rideEl.style.setProperty('width',Math.round(w)+'px','important');rideEl.style.setProperty('bottom','auto','important');
   const h=rideEl.offsetHeight,cv=renderer.domElement.getBoundingClientRect();
-  const ds=(t?rideIds(t).concat(t.ride.c.id):[]).map(rideDisc).filter(Boolean).map(c=>({x:c.x+cv.left,y:c.y+cv.top,r:c.r}));
+  const ds=(t?rideIds(t).concat(rideEye()?[]:[t.ride.c.id]):[]).map(rideDisc).filter(Boolean).map(c=>({x:c.x+cv.left,y:c.y+cv.top,r:c.r}));
   let side=rideEl.dataset.side||'';
   if(ds.length){const hi=Math.min(...ds.map(c=>c.y-c.r)),lo=Math.max(...ds.map(c=>c.y+c.r)),up=hi-b.top,dn=b.bot-lo;
     const want=dn>up?'bot':'top';if(!side||(want!==side&&Math.abs(dn-up)>40))side=want}
@@ -8357,14 +8492,17 @@ function rideCardHide(keep){if(rideEl&&!keep){rideEl.hidden=true;clearTimeout(ri
 // ❚❚ / ▶ and the speed: at the bottom left edge, clear of the thrust buttons and the strip
 let rideCtl=null;
 function rideCtlBuild(){if(rideCtl)return rideCtl;const d=document.createElement('div');d.id='rideCtl';d.hidden=true;d.setAttribute('role','group');d.setAttribute('aria-label',RT.speed);
-  d.innerHTML=`<button type="button" class="rpp"></button><input type="range" class="rsp" min="-3" max="3" step="1" value="0" aria-label="${esc3(RT.speed)}" title="${esc3(RT.speed)}"><output class="rsv">×1</output>`;
+  d.innerHTML=`<button type="button" class="rey"></button><button type="button" class="rpp"></button><input type="range" class="rsp" min="-3" max="3" step="1" value="0" aria-label="${esc3(RT.speed)}" title="${esc3(RT.speed)}"><output class="rsv">×1</output>`;
   const stop=e=>e.stopPropagation();['pointerdown','pointerup','touchstart','mousedown','click','wheel'].forEach(k=>d.addEventListener(k,stop,{passive:k==='wheel'||k==='touchstart'}));
   d.addEventListener('keydown',e=>{e.stopPropagation()});
+  d.querySelector('.rey').onclick=()=>{const t=ship.tour;if(!t||!t.ride)return;try{localStorage.setItem('mots.ride.eye',rideEye()?'0':'1')}catch(e){}rideCtlSync()};
   d.querySelector('.rpp').onclick=()=>{const t=ship.tour;if(!t||!t.ride)return;resumeAudio();t.paused=!t.paused;rideCtlSync()};
   d.querySelector('.rsp').oninput=e=>{const t=ship.tour;if(!t||!t.ride)return;t.mult=Math.pow(2,+e.target.value);rideCtlSync()};
   document.body.appendChild(d);rideCtl=d;return d}
 function rideCtlShow(on){const d=rideCtlBuild();d.hidden=!on;if(on){d.querySelector('.rsp').value='0';rideCtlSync()}}
-function rideCtlSync(){const d=rideCtl,t=ship.tour;if(!d||d.hidden||!t||!t.ride)return;const b=d.querySelector('.rpp'),p=!!t.paused,l=p?RT.play:RT.pause;
+function rideCtlSync(){const d=rideCtl,t=ship.tour;if(!d||d.hidden||!t||!t.ride)return;
+  {const y=d.querySelector('.rey'),on=rideEye(),l=on?RT.eyeOff:RT.eyeOn;if(y.title!==l){y.textContent='👁';y.title=l;y.setAttribute('aria-label',l);y.setAttribute('aria-pressed',String(on));y.classList.toggle('on',on)}}
+  const b=d.querySelector('.rpp'),p=!!t.paused,l=p?RT.play:RT.pause;
   const g=p?'▶︎':'❚❚';if(b.textContent!==g){b.textContent=g;b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',p);b.setAttribute('aria-pressed',String(p))}
   const e=Math.round(Math.log2(t.mult||1)),inp=d.querySelector('.rsp');if(document.activeElement!==inp&&+inp.value!==e)inp.value=String(e);
   d.querySelector('.rsv').textContent='×'+RSPT[String(Math.max(-3,Math.min(3,e)))];
@@ -8396,9 +8534,11 @@ function rideLabels(){const t=ship.tour;if(!t||!t.ride){rideMarkHide();rideDot(n
   const ids=rideIds(t),ds=[];for(const id of ids){const c=rideDisc(id);if(c&&c.tr>=20){ds.push(c);if(LBL[id])LBL[id].hidden=true}}
   const onDisc=(x0,y0,x1,y1,m)=>ds.some(c=>{const nx=Math.max(x0,Math.min(c.x,x1)),ny=Math.max(y0,Math.min(c.y,y1));return Math.hypot(nx-c.x,ny-c.y)<c.r+m});
   const cid=t.ride.c.id,own=LBL[cid];
+  if(rideEye()){rideMk.hidden=true;rideAr.hidden=true;if(own)own.hidden=true}
   for(const id in LBL){if(id===cid)continue;const e=LBL[id];if(e.hidden||e._x==null||!ds.length)continue;const w=e._w||(e._w=e.offsetWidth)||60,x0=e._x+10;
     if(onDisc(x0,e._y-9,x0+w,e._y+9,4))e.hidden=true}
   // the ring, and the name beside it
+  if(rideEye())return;
   const cs=rideCraftScr(cid),cv=renderer.domElement.getBoundingClientRect();
   if(cs&&cs.on){const inDisc=ds.some(c=>Math.hypot(cs.x-c.x,cs.y-c.y)<c.r);rideAr.hidden=true;rideMk.hidden=false;
     rideMk.style.transform=`translate3d(${cs.x.toFixed(1)}px,${cs.y.toFixed(1)}px,0)`;rideMk.style.opacity=inDisc?'.75':'1';rideMk.dataset.dim=inDisc?'1':'';
@@ -8413,7 +8553,7 @@ function rideLabels(){const t=ship.tour;if(!t||!t.ride){rideMarkHide();rideDot(n
       rideAr.hidden=false;rideAr.style.transform=`translate3d(${(cx+ux*k).toFixed(1)}px,${(cy+uy*k).toFixed(1)}px,0) rotate(${(Math.atan2(uy,ux)*180/Math.PI).toFixed(1)}deg)`}
     else rideAr.hidden=true}}
 // where the stop under way is on the screen (the planet; otherwise the craft), for tests and the show
-function rideScreen(t){const it=t&&t.it;if(!it)return null;return onScreen(it.kind==='fly'?it.id:t.ride.c.id)}
+function rideScreen(t){const it=t&&t.it;if(!it)return null;return onScreen(it.kind==='fly'||it.kind==='photo'?it.id:t.ride.c.id)}
 /* ---- (VOYAGER-END) Carter's message: the app's own recording (voice/<lang>/carter_msg.mp3), straight to the output, the music lowered under
    it (as the Flight's other spoken lines); once by itself at today (unless the Flight's speech is switched off), and from the card's button ---- */
 const RC={on:false,src:null,n:0,buf:null},
