@@ -454,6 +454,22 @@ const s=document.createElement('style');s.id='motsPulseCss';s.textContent=css;(d
 (()=>{
 "use strict";
 const WN=[
+// (ARITHMOS, Martin 2 Dec) Show me: Arithmos at its harmonics (hidden at Beginner, where the page is not offered)
+ {id:'arithmos',d:'2026-12-02',s:'◦',go:{p:'arithmos.html',h:'harm'},t:{
+ en:["Arithmos, and the dish", "Hear the harmonic series, Pythagoras’s ratios and the golden ratio, from the Earth’s note in a thinker’s heaven, and watch their waves cross in a dish: squares, hexagons, Penrose-like patterns that never repeat, and fractals."],
+ pl:["Arithmos i misa", "Posłuchaj szeregu harmonicznego, proporcji Pitagorasa i złotej proporcji, zaczynając od nuty Ziemi w niebie wybranego myśliciela, i zobacz, jak ich fale krzyżują się w misie: kwadraty, sześciokąty, niepowtarzalne wzory jak u Penrose’a i fraktale."],
+ cy:["Arithmos, a’r ddysgl", "Gwrandewch ar y gyfres harmonig, cymarebau Pythagoras a’r gymhareb euraidd, gan ddechrau o nodyn y Ddaear yn nefoedd meddyliwr, a gwyliwch eu tonnau’n croesi mewn dysgl: sgwariau, hecsagonau, patrymau tebyg i Penrose nad ydynt byth yn ailadrodd, a ffractalau."],
+ de:["Arithmos und die Schale", "Höre die Obertonreihe, die Verhältnisse des Pythagoras und den Goldenen Schnitt, ausgehend vom Ton der Erde im Himmel eines Denkers, und sieh ihre Wellen sich in einer Schale kreuzen: Quadrate, Sechsecke, Penrose-artige Muster, die sich nie wiederholen, und Fraktale."],
+ es:["Arithmos y el cuenco", "Escucha la serie armónica, las proporciones de Pitágoras y la proporción áurea, a partir de la nota de la Tierra en el cielo de un pensador, y mira cómo sus ondas se cruzan en un cuenco: cuadrados, hexágonos, patrones al estilo de Penrose que nunca se repiten y fractales."],
+ fr:["Arithmos et la coupelle", "Écoutez la série harmonique, les rapports de Pythagore et le nombre d’or, à partir de la note de la Terre dans le ciel d’un penseur, et regardez leurs ondes se croiser dans une coupelle : carrés, hexagones, motifs à la Penrose qui ne se répètent jamais, et fractales."],
+ it:["Arithmos e il piatto", "Ascolta la serie armonica, i rapporti di Pitagora e la sezione aurea, a partire dalla nota della Terra nel cielo di un pensatore, e guarda le loro onde incrociarsi in un piatto: quadrati, esagoni, motivi alla Penrose che non si ripetono mai e frattali."],
+ zh:["数（Arithmos）与水盘", "从某位思想家的天穹中地球的音高出发，聆听泛音列、毕达哥拉斯比例和黄金比例，并看它们的波在水盘中交汇：正方形、六边形、永不重复的彭罗斯式图案，以及分形。"],
+ ja:["アリトモスと水盤", "ある思想家の天界における地球の音から、倍音列、ピタゴラスの比、黄金比を聴き、その波が水盤で交わる様子を見られます。正方形、六角形、ペンローズのように決して繰り返さない模様、そしてフラクタル。"],
+ vi:["Arithmos và đĩa nước", "Nghe chuỗi họa âm, các tỉ lệ của Pythagoras và tỉ lệ vàng, bắt đầu từ nốt của Trái Đất trong bầu trời của một nhà tư tưởng, và xem sóng của chúng giao nhau trong một đĩa nước: hình vuông, lục giác, những hoa văn kiểu Penrose không bao giờ lặp lại, và fractal."],
+ bg:["Аритмос и купата", "Чуйте хармоничния ред, съотношенията на Питагор и златното сечение, започвайки от тона на Земята в небето на един мислител, и вижте как вълните им се пресичат в купа: квадрати, шестоъгълници, неповтарящи се шарки като на Пенроуз и фрактали."],
+ pt:["Arithmos e o prato", "Ouça a série harmônica, as razões de Pitágoras e a proporção áurea, a partir da nota da Terra no céu de um pensador, e veja as ondas se cruzarem num prato: quadrados, hexágonos, padrões à la Penrose que nunca se repetem e fractais."],
+ nb:["Arithmos og skålen", "Hør overtonerekken, Pythagoras’ forhold og det gylne snitt, med utgangspunkt i jordens tone i himmelen til en tenker, og se bølgene krysse hverandre i en skål: kvadrater, sekskanter, Penrose-aktige mønstre som aldri gjentar seg, og fraktaler."],
+ nn:["Arithmos og skåla", "Høyr overtonerekkja, forholda til Pythagoras og det gylne snittet, med utgangspunkt i tonen til jorda i himmelen til ein tenkar, og sjå bølgjene kryssa kvarandre i ei skål: kvadrat, sekskantar, Penrose-aktige mønster som aldri gjentek seg, og fraktalar."]}},
 // (VOYAGER-END, Martin 28 Nov) Show me: the Voyager 1 ride, started with the Flight's Tap to play (home_link.js tour=)
  {id:'voyagerend',d:'2026-11-28',s:'◦',go:{p:'flight.html',h:'tour=ride:voyager1'},t:{
   en:["Voyager: the Pale Blue Dot and Carter’s message", "Ride with Voyager 1 and, on 14 February 1990, the view turns back to find the Earth, less than a pixel across, as the craft took its last pictures. At the end of either Voyager ride, President Carter’s message from the Golden Record plays, read by the app’s narrator."],
@@ -1367,6 +1383,8 @@ const WN=[
   bg:['Мелодии и аларми','Бутонът „Мелодия“ до „Запис“ улавя следващите 3, 30 или 60 секунди като мелодия за звънене, известие или аларма за телефона ти.'],
   pt:['Toques e alarmes','O botão Toque de celular, ao lado de Gravar, captura os próximos 3, 30 ou 60 segundos como toque, notificação ou alarme para o seu celular.'],nn:['Ringetonar og alarmar','Ringetone-knappen ved sida av Ta opp fangar dei neste 3, 30 eller 60 sekunda som ringetone, varsel eller alarm til telefonen din.'],nb:['Ringetoner og alarmer','Ringetone-knappen ved siden av Ta opp fanger de neste 3, 30 eller 60 sekundene som ringetone, varsel eller alarm til telefonen din.']}}
 ];
+// (ARITHMOS) not at Beginner, where Arithmos is not offered
+if(document.documentElement.classList.contains('lv-beginner')){const k=WN.findIndex(e=>e.id==='arithmos');if(k>=0)WN.splice(k,1)}
 // (29 Nov) voice commands are hidden (voice.js VC_ON): their What's new item with them
 if(!window.MOTS_VC_ON){const k=WN.findIndex(e=>e.id==='voice');if(k>=0)WN.splice(k,1)}
 /* ---- the sheet's own words ---- */
@@ -2462,3 +2480,4 @@ html.beg-off,html.beg-off body{overflow:hidden!important}`;
 if(file==='help')ready(()=>{const box=document.querySelector('#pages .cards');if(!box)return;
   box.querySelectorAll('.card').forEach(c=>{if(c.id==='wx-card'||c.querySelector('a[href*="flight.html"],a[href*="synth.html"],a[href*="meditate.html"],a[href*="weather.html"]'))c.hidden=true})});
 })();
+
