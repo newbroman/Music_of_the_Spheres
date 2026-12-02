@@ -11615,10 +11615,47 @@ function rtShow(blob,secs,kind){
     p.appendChild(a);
     box.appendChild(p);
   }
+  const XEQ = { an: null, buf: null, g: 0.6, avg: 0, hist: [], t: 0, id: null };
+  function xeqGain(th) {
+    if (!(th.xm || th.xc)) {
+      XEQ.id = null;
+      return 1;
+    }
+    if (XEQ.id !== S.thinker) {
+      XEQ.id = S.thinker;
+      XEQ.g = 0.6;
+      XEQ.avg = 0;
+      XEQ.hist = [];
+    }
+    if (!XEQ.an) {
+      try {
+        XEQ.an = AC.createAnalyser();
+        XEQ.an.fftSize = 2048;
+        bus.connect(XEQ.an);
+        XEQ.buf = new Float32Array(2048);
+      } catch (e2) {
+        return XEQ.g;
+      }
+    }
+    const now = performance.now(), dt = Math.min(0.5, (now - (XEQ.t || now)) / 1e3);
+    XEQ.t = now;
+    XEQ.an.getFloatTimeDomainData(XEQ.buf);
+    let q = 0;
+    for (let i = 0; i < XEQ.buf.length; i++) q += XEQ.buf[i] * XEQ.buf[i];
+    XEQ.hist.push([now, Math.sqrt(q / XEQ.buf.length)]);
+    while (XEQ.hist.length && now - XEQ.hist[0][0] > 2e3) XEQ.hist.shift();
+    const e = Math.max(...XEQ.hist.map((h) => h[1])), raw = e / Math.max(0.05, bus.gain.value);
+    if (e < 1e-4 || !dt) return XEQ.g;
+    XEQ.avg = XEQ.avg ? XEQ.avg + (raw - XEQ.avg) * (1 - Math.exp(-dt / 20)) : raw;
+    const want = Math.max(0.5, Math.min(1.6, 0.85 * XEQ.avg / raw));
+    XEQ.g += (want - XEQ.g) * (1 - Math.exp(-dt / (want < XEQ.g ? 0.4 : 3)));
+    return XEQ.g;
+  }
+  MOTS.xeq = () => ({ g: XEQ.g, avg: XEQ.avg, on: XEQ.id });
   function thinkerAudio() {
     if (THINK[S.thinker].model === "silence") return;
     MX().sirTick();
-    tgt(bus.gain, hvGain(), 0.35);
+    tgt(bus.gain, hvGain() * xeqGain(THINK[S.thinker]), 0.35);
     const th = THINK[S.thinker], now = AC.currentTime, E = P.earth, model = th.model;
     const tR = performance.now(), dtR = Math.min(document.hidden ? 1.5 : 0.25, (tR - (SIR.lastT || tR)) / 1e3);
     SIR.lastT = tR;
