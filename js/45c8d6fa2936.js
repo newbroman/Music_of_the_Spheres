@@ -1,7 +1,7 @@
 
 /* ---------- dish: the interference pattern of the tones that are sounding (Martin 2 Dec: "the dish", Arithmos and a view on the dial) ----------
-   Each tone is a standing wave crossing a round dish, its wavelength set by its pitch (relative to the lowest tone, or to a given base), its brightness
-   by its loudness, and its slow swell by its pitch too, so tones in simple ratios fall back into step together. "Symmetry": one direction per tone,
+   Each tone is a standing wave crossing a round dish, its wavelength set by its pitch (relative to the lowest tone, or to a given base), its strength
+   by its loudness; the picture is the pattern averaged over time (3 Dec), still while the pitches hold. "Symmetry": one direction per tone,
    or every tone laid across the dish from d directions (2d-fold symmetry): 4-fold squares and 6-fold hexagons tile; 8, 10 (Penrose) and 12-fold
    are quasicrystals, as in Faraday's ripples on a liquid shaken at two frequencies. A picture computed from the tones' numbers, not a fluid model.
    cos(k(x·c+y·s)) = cos(kxc)cos(kys) − sin(kxc)sin(kys): per component four 1-D tables, so a frame costs components × pixels multiply-adds.
@@ -20,7 +20,7 @@ for(let i=0;i<512;i++){const v=i/255.5-1,e=Math.pow(Math.abs(v),.8);let r,g,b;
   LUT[i*3]=r;LUT[i*3+1]=g;LUT[i*3+2]=b}
 function make(cv,o){
   o=o||{};const W=o.W||160;cv.width=W;cv.height=W;
-  const cx=cv.getContext('2d'),img=cx.createImageData(W,W),px=img.data,acc=new Float32Array(W*W),mask=new Float32Array(W*W);
+  const cx=cv.getContext('2d'),img=cx.createImageData(W,W),px=img.data,acc=new Float32Array(W*W),tmp=new Float32Array(W*W),mask=new Float32Array(W*W);
   for(let y=0;y<W;y++)for(let x=0;x<W;x++){const dx=(x-W/2+.5)/(W/2),dy=(y-W/2+.5)/(W/2),r2=dx*dx+dy*dy;mask[y*W+x]=r2>1?0:r2>.9?(1-r2)*10:1}
   for(let i=3;i<px.length;i+=4)px[i]=255;
   const CX=new Float32Array(W),SX=new Float32Array(W),CY=new Float32Array(W),SY=new Float32Array(W);
@@ -32,23 +32,29 @@ function make(cv,o){
     get frac(){return fr},
     get symmetry(){return d},
     frame(now){
+      // (DISH-STEADY, Martin 3 Dec: "the dish image keeps moving - shouldn't it be stable?") what is drawn is the pattern averaged over time, as sand on
+      // a Chladni plate or the ripples in Faraday's dish settle: waves of one pitch (a tone's directions) add before squaring, waves of different
+      // pitches (other tones, fractal layers) add their energies, since their cross terms average away. Still while the pitches hold.
       acc.fill(0);
       const NL=fr?4:1,T=tones.slice().sort((a,b)=>b.a-a.a).slice(0,Math.max(1,Math.floor(MAXC/((d||1)*NL))));
       if(T.length){
-        const ref=base||Math.min(...T.map(x=>x.f)),rmax=Math.max(...T.map(x=>x.f/ref)),K=Math.min(2*Math.PI*5/W,2*Math.PI/(3.2*rmax)),t=(now-t0)/1000;
-        const kmax=2*Math.PI/3.2;
+        // (DISH-PITCH, Martin 3 Dec: "the base tone doesn't seem to shift the pattern") each pitch its own wavelength on a dish of fixed size, as on a
+        // real plate: 100 Hz spans two fifths of the dish, so an octave up draws the same pattern twice as fine; waves finer than 3.2 px are left out
+        const ref=100,K=2*Math.PI/(W/2.5),kmax=2*Math.PI/3.2;
         T.forEach((tn,i)=>{for(let L=0;L<NL;L++){
           const lam=L?Math.pow(fr,L):1,k=K*tn.f/ref*lam;if(k>kmax)break;
-          const w=tn.a*Math.pow(lam,-.7)*Math.cos(2*Math.PI*.3*(tn.f/ref)*lam*t),n=d||1;
+          const w=tn.a*Math.pow(lam,-.7),n=d||1;if(k>kmax)break;tmp.fill(0);
           for(let j=0;j<n;j++){
             const th=d?j*Math.PI/d:i*Math.PI/T.length,c=Math.cos(th)*k,s=Math.sin(th)*k;
             for(let q=0;q<W;q++){const X=q-W/2+.5;CX[q]=Math.cos(X*c);SX[q]=Math.sin(X*c);CY[q]=Math.cos(X*s);SY[q]=Math.sin(X*s)}
-            for(let y=0,p=0;y<W;y++){const cy=CY[y]*w,sy=SY[y]*w;for(let x=0;x<W;x++,p++)acc[p]+=CX[x]*cy-SX[x]*sy}
-          }}});
+            for(let y=0,p=0;y<W;y++){const cy=CY[y],sy=SY[y];for(let x=0;x<W;x++,p++)tmp[p]+=CX[x]*cy-SX[x]*sy}
+          }
+          const w2=w*w;for(let p=0;p<tmp.length;p++)acc[p]+=w2*tmp[p]*tmp[p];
+        }});
       }
-      let m=0;for(let p=0;p<acc.length;p++){const a=acc[p]<0?-acc[p]:acc[p];if(a>m)m=a}
-      peak=Math.max(m,peak*.97,1e-6);const inv=1/(.8*peak);
-      for(let p=0,o4=0;p<acc.length;p++,o4+=4){let v=acc[p]*inv;v=v>1?1:v<-1?-1:v;const l=((v+1)*255.5|0)*3,f=mask[p];px[o4]=LUT[l]*f;px[o4+1]=LUT[l+1]*f;px[o4+2]=LUT[l+2]*f}
+      let m=0;for(let p=0;p<acc.length;p++){acc[p]=Math.sqrt(acc[p]);if(acc[p]*mask[p]>m)m=acc[p]*mask[p]}
+      peak=Math.max(m,peak*.97,1e-6);const inv=1/(.85*peak);
+      for(let p=0,o4=0;p<acc.length;p++,o4+=4){let v=acc[p]*inv;v=v>1?1:v;const l=((v+1)*255.5|0)*3,f=mask[p];px[o4]=LUT[l]*f;px[o4+1]=LUT[l+1]*f;px[o4+2]=LUT[l+2]*f}
       if(!T.length)for(let p=0,o4=0;p<acc.length;p++,o4+=4){px[o4]=px[o4+1]=px[o4+2]=0}
       cx.putImageData(img,0,0);return T.length}
   };
