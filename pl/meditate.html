@@ -265,7 +265,7 @@ html.mots-proj .hearth{width:min(70vmin,40rem)}
 <div id="dimmer" role="button" tabindex="-1" aria-label="Dotknij, by obudzić ekran"><span id="dimClock"></span><div class="hint">Dotknij, by obudzić ekran</div></div>
 
 <script src="../js/pl/e9b7d850281a.js"></script>
-<script src="../js/479b78692fb4.js"></script>
+<script src="../js/f2e91f2b34e5.js"></script>
 <script src="../js/dba6d05d0593.js"></script>
 <script src="../js/3c51c7e15692.js"></script>
 <script src="../js/30ef98df20f0.js"></script>
@@ -3807,6 +3807,8 @@ html.mots-proj .hearth{width:min(70vmin,40rem)}
       }
       const volT = v.part && (on || aud) ? vol * duck2 * (1 + W2.a) * (1 + 0.25 * (swell[b.id] || 0)) * (aud ? 1 : MX().lvlOf(b.id)) * medBody(v, now) : 0;
       tgt(v.vol.gain, volT, volT > v.vol.gain.value ? MED.volTc : 0.4);
+      v.dL = volT;
+      v.dF = p.f;
       if (window.MOTS && MOTS.light) MOTS.light.tick(b, v, volT, aud);
       if (v.air) tgt(v.air.frequency, aud ? 16e3 : Math.max(1800, 16e3 * Math.pow(1 + (a.d || 0), -0.6)), 0.4);
       if (Hp && (on || aud)) humanTick(Hp.h, p.f, 1, now);
@@ -3871,6 +3873,8 @@ html.mots-proj .hearth{width:min(70vmin,40rem)}
         }
         singAt(sv, mf, now);
         tgt(sv.vol.gain, her ? 0.12 : 0.07 * rel, MED.volTc);
+        sv.dL = (her ? 0.12 : 0.07 * rel) * (aud ? 1 : S.groups.moons.vol * Math.min(1, g));
+        sv.dF = mf;
       });
     });
     POOL.forEach((s, k) => {
@@ -3897,6 +3901,46 @@ html.mots-proj .hearth{width:min(70vmin,40rem)}
     if (sp && sp.L) linesTick(sp, d1, now);
     tgt(sunV.vol.gain, S.drone && S.thinker === "today" && !S.solo.size ? S.audition ? 0.025 : 0.07 * MED.sunK * (sa.self ? 0.7 : Math.max(0.3, 1 - S.dist * 0.6 * Math.min(1, sa.d / 20))) : 0, 0.3);
   }
+  function dishOn() {
+    const b = document.getElementById("begin");
+    return !!AC && AC.state === "running" && !!b && b.getAttribute("aria-pressed") === "true";
+  }
+  function dishTones() {
+    if (!dishOn() || SYS.id) return [];
+    const out = [];
+    if (S.thinker === "today" || isBodyModel()) {
+      BODIES.forEach((b) => {
+        const v = V[b.id];
+        if (!v) return;
+        if (v.part && v.dL > 4e-4 && v.dF > 0) out.push({ f: v.dF, a: v.dL });
+        (b.moons || []).forEach((m) => {
+          const sv = m.sv;
+          if (sv && sv.part && sv.dL > 4e-4 && sv.dF > 0) out.push({ f: sv.dF, a: sv.dL });
+        });
+      });
+    } else {
+      const now = performance.now();
+      Object.keys(SIR.v).forEach((w) => {
+        const v = SIR.v[w];
+        if (!(v && v.fcur > 0)) return;
+        const g = v.vol && v.vol.gain ? v.vol.gain.value : 0, pk = SIR.plk[w] ? Math.exp(-(now - SIR.plk[w]) / 1500) : 0, a = Math.max(g, 0.05 * pk);
+        if (a > 2e-3) out.push({ f: v.fcur, a });
+      });
+    }
+    return out;
+  }
+  function dishEarth() {
+    if (!dishOn()) return null;
+    const nm = TT[S.thinker] && TT[S.thinker].name || S.thinker;
+    if (S.thinker === "today") {
+      const p = P.earth;
+      return p && p.f > 0 ? { hz: p.f, who: nm, id: "today" } : null;
+    }
+    const e = SIR.v.earth;
+    const hz = e && e.fcur > 0 ? e.fcur : THINK[S.thinker] ? baseOf() : 0;
+    return hz > 0 ? { hz, who: nm, id: S.thinker } : null;
+  }
+  window.MOTS_DISHSRC = { tones: dishTones, earth: dishEarth };
   const ASPECTS = [
     { ang: 0, ratio: 1.004, name: "koniunkcja", sym: "☌", orb: 7, iv: "pryma" },
     { ang: 60, ratio: 27 / 16, name: "sekstyl", sym: "⚹", orb: 4, iv: "seksta wielka" },
