@@ -627,6 +627,7 @@ html.mots-proj #sbar,html.mots-show #sbar{display:none}
 <script src="../js/ja/4e9bf37a973e.js"></script>
 <script src="../js/99e0d9f80d39.js"></script>
 <script src="../js/21c737e25b1d.js"></script>
+<script src="../js/661be481e51e.js"></script>
 <script>(() => {
   "use strict";
   const DEG = Math.PI / 180, TAU = Math.PI * 2, J2000 = 2451545;
@@ -4005,6 +4006,28 @@ html.mots-proj #sbar,html.mots-show #sbar{display:none}
     return { apply, open, reveal, render, st, wake, seqChanged, seqFillEmpty, setLvl, seqVel: () => st.seqL, bed: () => st.syn ? st.synL * SEQ_BED / SEQ_K : 0 };
   })();
   window.SYNMIX = MXT;
+  window.SYNTH_TONES = () => {
+    if (!audioOn || !AC || AC.state !== "running" || !Y.playing || GM()) return [];
+    const out = [];
+    VOICED.forEach((b) => {
+      const v = V[b.id];
+      if (!v || !v.part || !(v.f > 0) || !(v.lvl > 5e-4)) return;
+      out.push({ f: v.f, a: v.lvl });
+      (v.moons || []).forEach((mv) => {
+        if (mv && mv.part && mv.f > 0) out.push({ f: mv.f, a: v.lvl * 0.5 * Y.grp.moonsLvl });
+      });
+    });
+    return out;
+  };
+  if (window.MOTS_DISH) {
+    const sk = document.querySelector(".card.sky");
+    if (sk) {
+      const bar = document.createElement("div");
+      bar.className = "skyctl dishbar";
+      sk.appendChild(bar);
+      window.SYNTH_DISH = MOTS_DISH.view({ host: sk.querySelector(".floor"), chips: bar, tones: window.SYNTH_TONES, key: "mots.dish.synth" });
+    }
+  }
   window.SYNHOOK = {
     ac: () => AC,
     out: () => master,
