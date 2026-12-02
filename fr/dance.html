@@ -20004,21 +20004,27 @@ html:not(.mots-sky) #motsSky{display:none}
     lp.type = "lowpass";
     lp.frequency.value = cut || Math.min(900, f * 5);
     lp.connect(g2);
-    const os = [["triangle", 0], ["sine", 4]].map(([ty, c]) => {
+    const og = mkG(0.25, lp), br = AC.createOscillator(), bg = mkG(0.12);
+    br.frequency.value = 0.07 + 0.03 * Math.random();
+    br.connect(bg);
+    bg.connect(g2.gain);
+    br.start(t);
+    const os = [[1, lp], [2, og]].map(([r, d]) => {
       const o = AC.createOscillator();
-      o.type = ty;
-      o.frequency.value = f;
-      o.detune.value = c;
-      o.connect(lp);
+      o.type = "sine";
+      o.frequency.value = f * r;
+      o.connect(d);
       o.start(t);
+      o.r = r;
       return o;
     });
     return { g: g2, os, glide(te, f2) {
-      os.forEach((o) => o.frequency.setTargetAtTime(f2, te, 3));
+      os.forEach((o) => o.frequency.setTargetAtTime(f2 * o.r, te, 3));
     }, stop(te, rel = 3) {
       g2.gain.cancelScheduledValues(te);
       g2.gain.setTargetAtTime(0, te, rel / 3);
       os.forEach((o) => o.stop(te + rel + 0.5));
+      br.stop(te + rel + 0.5);
     } };
   }
   function lnBell(t, f, lvl, id) {
@@ -20074,9 +20080,15 @@ html:not(.mots-sky) #motsSky{display:none}
       N.hold.neptune.glide(t, home * 2 / 3);
       N.home = home;
     }
+    if (pos === 0 && bar % 4 === 0) {
+      const ch = { saturn: [home * 2, 0.09], neptune: [home * 4 / 3, 0.06] };
+      N.choir = N.choir || {};
+      for (const w of ["saturn", "neptune"]) if (m(w)) N.choir[w] = !!sampX("voice_oohs", t, ch[w][0], bd * 4.8, ch[w][1] * lvl, w, { att: bd * 1.2, rel: bd * 1.4, loop: true, lp: 1500, rev: 0.95, vib: [3.6, 25e-4] });
+    }
     if (pos === 0) {
-      N.hold.saturn.g.gain.setTargetAtTime(m("saturn") ? 0.08 * lvl : 0, t, 3);
-      N.hold.neptune.g.gain.setTargetAtTime(m("neptune") ? 0.06 * lvl : 0, t, 3);
+      const ck = (w) => N.choir && N.choir[w];
+      N.hold.saturn.g.gain.setTargetAtTime(m("saturn") && !ck("saturn") ? 0.055 * lvl : 0, t, 3);
+      N.hold.neptune.g.gain.setTargetAtTime(m("neptune") && !ck("neptune") ? 0.04 * lvl : 0, t, 3);
     }
     if (!intro && m("sun")) {
       const f = lnSunF();
