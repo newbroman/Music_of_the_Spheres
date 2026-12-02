@@ -58,6 +58,7 @@
     return /[?&]xmas=1\b/.test(location.search) || m === 11 || m === 0 && n.getDate() <= 6;
   })();
   const WL = HD.WORLDS || ["babylon"];
+  const WORLD = "index.html#" + WL[Math.floor(Math.random() * WL.length)];
   SECS.forEach((s) => s.c.forEach((c) => {
     if (c.u === "index.html#world") c.u = WORLD;
   }));
