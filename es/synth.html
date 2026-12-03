@@ -4005,7 +4005,8 @@ html.mots-proj #sbar,html.mots-show #sbar{display:none}
   })();
   window.SYNMIX = MXT;
   window.SYNTH_TONES = () => {
-    if (!audioOn || !AC || AC.state !== "running" || !Y.playing || GM()) return [];
+    if (!audioOn || !AC || AC.state !== "running" || !Y.playing) return [];
+    if (GM()) return GM().dishTones ? GM().dishTones() : [];
     const out = [];
     VOICED.forEach((b) => {
       const v = V[b.id];
@@ -6474,13 +6475,14 @@ function audioTick(t){const g=G();if(!g||!g.ready||!AU)return;const Y=GS.Y,st=Y.
     if(want&&!SY.SEQ.on)handleTrig(s,t,m);
     let best=null;s.nOn=0;
     for(let k=0;k<s.slots.length;k++){const sl=s.slots[k],on=k<n;sl.on=on;
-      if(!on){tgt(sl.vg.gain,0,.08);continue}
+      if(!on){sl.dA=0;tgt(sl.vg.gain,0,.08);continue}
       fillSlot(sd,s,sl,k,n,g,t);if(sl.hold){sl.hold=false;s.nOn++;tgt(sl.vg.gain,0,.07);continue}
       if(!sl.row&&sd.id!=='rings'&&sd.id!=='arms'){tgt(sl.vg.gain,0,.08);continue}
       s.nOn++;const mv=modsFor(sl);
       let f=sl.f*Math.pow(2,c.oct+(mv.pitch||0));
       const gain=.085*mixK*2.6*(KGAIN[kind]||1)*sl.loud*clamp(1+(mv.level||0),0,2);
       tgt(sl.vg.gain,gain,t<(sl.rise||0)+.8?.3:.1);
+      sl.dF=f;sl.dA=playing?gain*c.lvl:0;   /* GAL-DISH (3 Dec): what the Synth's dish shows */
       if(sd.id==='rings'||sd.id==='arms'||sd.id==='quakes')spreadDir(sl,k,n,c.spread);else panDir(sl,c.spread,mv.pan||0);
       setVoice(sl,f,mv,kind,sd,t);
       if(!best||sl.loud>best.loud)best=sl}
@@ -6818,9 +6820,14 @@ html.gloading .gmode{opacity:.6}
 `;document.head.appendChild(css);
 
 /* ---------- start ---------- */
+/* GAL-DISH (3 Dec, Martin: "doesn't work in Galaxy mode?"): the sounding slots as {f,a} for the dish; pulsar ticks under 20 Hz are rhythm, not pitch */
+function dishTones(){if(!AU)return [];const out=[],Y=GS.Y;for(const sd of STRIPS){const s=AU.strips[sd.id],c=Y.st[sd.id];if(!s||!c||!c.on)continue;
+  if(sd.id==='orbits'){if(s.V&&s.V.f>20&&s.V.lvl>0)out.push({f:s.V.f,a:s.V.lvl});continue}
+  for(const sl of s.slots)if(sl.on&&sl.dA>0&&sl.dF>20&&isFinite(sl.dF))out.push({f:sl.dF,a:sl.dA})}
+  out.sort((x,y)=>y.a-x.a);return out.slice(0,24)}
 window.GSYNTH={active:false,GS,STRIPS,GPRESETS,GT,SRC:GSRC,lfoShape,lfoShapes,modsFor,tick,audioTick,audioInit,strike,stepDur,seqRows,seqPat,renderSeqExtra,renderStrips,syncStrips,toggleSolo,key,renderLaw,renderTun,renderSky,
   meterRows,taste,renderPatchList,syncPatchSel,patchChange,savePatch,delPatch,nameInput,syncURL,shareQuery,readouts,barText,nowPlaying,scoreInfo,draw,skyClick,walk:()=>SY.toast(GT.walkOff),nextPreset,
-  activate,deactivate,applyPreset,setPatch,toPatch,fromPatch,loadLarge,AS,AU:()=>AU,budget,assign,enc,dec,echoes};
+  dishTones,activate,deactivate,applyPreset,setPatch,toPatch,fromPatch,loadLarge,AS,AU:()=>AU,budget,assign,enc,dec,echoes};
 buildSwitch();
 {const gr=$('seqgrid');if(gr){gr.addEventListener('click',()=>{if(GS.active)seqSaveG()});gr.addEventListener('pointerup',()=>{if(GS.active)setTimeout(seqSaveG,500)})}}
 // the galaxy's help paragraph
