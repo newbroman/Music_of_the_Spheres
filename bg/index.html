@@ -2663,10 +2663,22 @@ function rtShow(blob,secs,kind){
     } else for (let i = 0; i < q.length; i++) LEAN.pend.push(q[i]);
   }
   const LEANCAP = { min: 8, eco: 14, std: 24, high: 32 };
+  const NHC = (() => { const N = window.MotsNative, H = { c: 0, u0: -1, ok: 0 };
+    const start = () => { const c = navigator.hardwareConcurrency || 4, m = navigator.deviceMemory || 4; return c >= 8 && m >= 6 ? 16 : c >= 8 ? 12 : c >= 6 ? 9 : 6; };
+    H.cap = () => { if (!H.c) { let k = 0; try { k = +(localStorage.getItem("mots.nat.hidcap") || 0); } catch (e) {} H.c = k >= 3 ? Math.min(k, start() + 4) : start(); } return H.c; };
+    const set = (c, why) => { if (c === H.c) return; H.c = c; H.ok = 0; try { localStorage.setItem("mots.nat.hidcap", String(c)); } catch (e) {}
+      try { N.log("screen off: " + c + " voices (" + why + ")"); } catch (e) {} try { LEAN.ck = ""; leanCull(); } catch (e) {} };
+    if (N && N.info) setInterval(() => { if (!(document.hidden || window.__motsNatHidden) || !STEADY.on) { H.u0 = -1; return; }
+      let i; try { i = JSON.parse(N.info()); } catch (e) { return; } if (!i || !i.on) { H.u0 = -1; return; }
+      const u = i.underruns | 0; if (H.u0 < 0 || u < H.u0) { H.u0 = u; return; } const d = u - H.u0; H.u0 = u; H.cap();
+      if (d > 2 && H.c > 3) set(Math.max(3, H.c - 2), d + " underruns in 2 s");
+      else if (d === 0 && (H.ok += 2) >= 30 && H.c < start() + 4) set(H.c + 1, "30 s without underruns"); }, 2000);
+    window.MOTS_NHC = H; return H; })();
   function leanCull() {
     if (!LEAN.on) return;
     const q = window.MOTS && MOTS.quality && MOTS.quality() || "std", hid = !!document.hidden && LOWPOWER && !(window.MOTS_NAT && MOTS_NAT.want() && STEADY.on);
-    const cap = Math.min(LEANCAP[q] || 24, hid ? 6 : 99), thr = hid ? -30 : -42, ptc = document.hidden ? 0.15 : 0.03, key = cap + "|" + thr + "|" + ptc;
+    const nh = window.MOTS_NAT && MOTS_NAT.want() && STEADY.on && (document.hidden || window.__motsNatHidden) ? NHC.cap() : 0;
+    const cap = Math.min(LEANCAP[q] || 24, hid ? 6 : nh || 99), thr = hid ? -30 : nh ? -36 : -42, ptc = document.hidden ? 0.15 : 0.03, key = cap + "|" + thr + "|" + ptc;
     if (key === LEAN.ck) return;
     LEAN.ck = key;
     LEAN.q.push(12, cap, thr, ptc);
