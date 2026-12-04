@@ -625,7 +625,7 @@ html.mots-proj #sbar,html.mots-show #sbar{display:none}
 <script src="js/en/a5efde791b89.js"></script>
 <script src="js/99e0d9f80d39.js"></script>
 <script src="js/21c737e25b1d.js"></script>
-<script src="js/a4f8653832bc.js"></script>
+<script src="js/7b76b98b1c48.js"></script>
 <script>(() => {
   "use strict";
   const DEG = Math.PI / 180, TAU = Math.PI * 2, J2000 = 2451545;
@@ -4087,7 +4087,71 @@ html.mots-proj #sbar,html.mots-show #sbar{display:none}
       const bar = document.createElement("div");
       bar.className = "skyctl dishbar";
       sk.appendChild(bar);
-      window.SYNTH_DISH = MOTS_DISH.view({ host: sk.querySelector(".floor"), chips: bar, tones: window.SYNTH_TONES, key: "mots.dish.synth" });
+      window.SYNTH_DISH = MOTS_DISH.view({
+        host: sk.querySelector(".floor"),
+        chips: bar,
+        tones: window.SYNTH_TONES,
+        key: "mots.dish.synth",
+        fullView: () => {
+          if (!window.MOTS || !MOTS.fullView) return false;
+          MOTS.fullView({ tap: true });
+          return document.documentElement.classList.contains("mots-proj");
+        }
+      });
+      const D = window.SYNTH_DISH;
+      if (D) {
+        bar.hidden = true;
+        const sync = () => {
+          const sw = document.getElementById("floorSw");
+          if (!sw) return;
+          const db = sw.querySelector('[data-v="dish"]');
+          if (db) db.setAttribute("aria-pressed", String(D.on));
+          if (D.on) sw.querySelectorAll('button:not([data-v="dish"])').forEach((b) => b.setAttribute("aria-pressed", "false"));
+        };
+        const add = () => {
+          const sw = document.getElementById("floorSw");
+          if (!sw || sw.querySelector('[data-v="dish"]')) return !!sw;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.v = "dish";
+          b.textContent = D.label;
+          b.setAttribute("aria-pressed", "false");
+          sw.appendChild(b);
+          b.onclick = () => {
+            if (D.on) return;
+            const sc = sw.querySelector('[data-v="score"]');
+            if (sc && sc.getAttribute("aria-pressed") === "true") {
+              const sk2 = sw.querySelector('[data-v="sky"]');
+              if (sk2) sk2.click();
+            }
+            D.show(true);
+            sync();
+          };
+          sw.querySelectorAll('button:not([data-v="dish"])').forEach((x) => x.addEventListener("click", () => {
+            if (D.on) D.show(false);
+            setTimeout(sync, 0);
+          }, true));
+          sync();
+          return true;
+        };
+        if (!add()) {
+          const iv = setInterval(() => {
+            if (add()) clearInterval(iv);
+          }, 400);
+          setTimeout(() => clearInterval(iv), 2e4);
+        }
+        const H2 = document.documentElement, pj = () => {
+          const on = H2.classList.contains("mots-proj");
+          if (on && D.on && !D.isFull) D.full(true);
+          else if ((!on || !D.on) && D.isFull && !on) D.full(false);
+        };
+        new MutationObserver(pj).observe(H2, { attributes: true, attributeFilter: ["class"] });
+        const so = D.show;
+        D.show = (v) => {
+          so(v);
+          if (v) pj();
+        };
+      }
     }
   }
   window.SYNHOOK = {

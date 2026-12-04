@@ -161,6 +161,7 @@ function view(o){
   const L=(document.documentElement.lang||'en').slice(0,2),T=TXD[L]||TXD.en;if(!o.host||!o.chips)return;
   const st=document.createElement('style');st.textContent=
    '.dishv{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;gap:6px;background:radial-gradient(ellipse at center,#0c0f1f 0%,#05060c 72%);padding:8px}'+
+   'html.mots-proj .dishv.full{z-index:9000!important;visibility:visible!important;grid-template-rows:minmax(0,1fr) auto}html.mots-proj .dishv.full .dishopts{order:2;margin:0 0 70px}html.mots-proj .dishv .dishfull{display:none}'+
    '.dishv.full{position:fixed;inset:0;z-index:9999;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}.dishv .dishfull{min-width:36px}.dishv.full .dishc{height:auto;max-height:none;width:min(calc(100vw - 20px),calc(100dvh - 90px),calc(100vh - 90px))}'+
    '.dishv[hidden]{display:none}.dishv .dishopts{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}'+
    '.dishv .dishc{height:100%;max-height:100%;max-width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px var(--line,#2a2e4b),0 0 0 6px #0b0d19,0 0 0 7px #3a3220}'+
@@ -177,8 +178,10 @@ function view(o){
   const syncE=E=>{E.style(D.styleNow);E.sym(D.symmetry);E.fractal(D.frac)};
   const setFull=v=>{if(v===full)return;full=v;ov.classList.toggle('full',v);fb.setAttribute('aria-pressed',String(v));fb.setAttribute('aria-label',v?T.fullX:T.full);fb.title=v?T.fullX:T.full;
     if(v&&!B)B=make(big,{W:256});if(B)syncE(B);cur=v?B:D;big.hidden=!v;small.hidden=v;
-    try{if(v&&ov.requestFullscreen&&!document.fullscreenElement)ov.requestFullscreen().catch(()=>{});if(!v&&document.fullscreenElement===ov)document.exitFullscreen().catch(()=>{})}catch(e){}};
-  fb.onclick=()=>setFull(!full);
+    /* (DISH-FULL-APP, Martin 4 Dec: in the app the ⛶ did not fill the screen) the whole page goes full screen, as Dance's show does (the app's
+       WebView shows a page, not a single element, full screen), and the fixed layer covers it */
+    const H=document.documentElement;try{if(v&&H.requestFullscreen&&!document.fullscreenElement)H.requestFullscreen().catch(()=>{});if(!v&&document.fullscreenElement===H&&!H.classList.contains('mots-proj'))document.exitFullscreen().catch(()=>{})}catch(e){}};
+  fb.onclick=()=>{if(!full&&o.fullView&&o.fullView())return;setFull(!full)};
   document.addEventListener('fullscreenchange',()=>{if(full&&!document.fullscreenElement)setFull(false)});
   document.addEventListener('keydown',e=>{if(full&&e.key==='Escape')setFull(false)});
   const sel=ov.querySelector('.dishsy'),fsel=ov.querySelector('.dishfr'),ssel=ov.querySelector('.dishst'),q=ov.querySelector('.dishq');sel.innerHTML=symOpts(T,D.symmetry);fsel.innerHTML=frOpts(T,D.frac);ssel.value=D.styleNow;
@@ -190,7 +193,7 @@ function view(o){
   const tick=now=>{raf=requestAnimationFrame(tick);if(now-last<1000/30||document.hidden)return;last=now;let t=[];try{t=o.tones()||[]}catch(e){}cur.set(t,0);q.hidden=!!t.length;cur.frame(now)};
   const show=v=>{if(!v)setFull(false);on=v;ov.hidden=!v;btn.setAttribute('aria-pressed',String(v));LS.set(key,v?'1':'0');if(v&&!raf)raf=requestAnimationFrame(tick);if(!v&&raf){cancelAnimationFrame(raf);raf=0}};
   btn.onclick=()=>show(!on);if(LS.get(key,'0')==='1')show(true);
-  return {show,full:setFull,get on(){return on},get isFull(){return full}}}
+  return {show,full:setFull,label:T.dish,btn,get on(){return on},get isFull(){return full}}}
 
 window.MOTS_DISH={make,dial,view,SYMS,FRACS,TXD,symOpts,frOpts};
 })();
