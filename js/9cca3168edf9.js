@@ -247,7 +247,10 @@ function view(o){
     x.drawImage(S,(S.width-m)/2,(S.height-m)/2,m,m,0,0,px,px);x.restore()};
   const tick=now=>{raf=requestAnimationFrame(tick);if(now-last<1000/30||document.hidden)return;last=now;let t=[];try{t=o.tones()||[]}catch(e){}if(o.ease){try{const e=o.ease();D.smooth(e);if(B)B.smooth(e)}catch(e){}}cur.set(t,0);cur.frame(now);
     /* (DISH-PULSE) a page with a beat (o.pulse(): 0–1) makes the dish brighten and swell a little on each stroke */
-    if(o.pulse){let pv=0;try{pv=Math.max(0,Math.min(1,o.pulse()))}catch(e){}const c=full?big:small;c.style.filter=pv>.02?`brightness(${(1+.55*pv).toFixed(3)})`:'';c.style.transform=pv>.02?`scale(${(1+.025*pv).toFixed(4)})`:''}
+    /* (DISH-BEATBG, Martin 5 Dec: "in the plate view make the background pulse with the beat") the plate stays steady; the space around it
+       glows warm on each stroke and fades between them */
+    if(o.pulse){let pv=0;try{pv=Math.max(0,Math.min(1,o.pulse()))}catch(e){}const q=Math.round(pv*50)/50;if(q!==ov.__pv){ov.__pv=q;
+      const R=Math.round((full?big:small).getBoundingClientRect().width/2),a=Math.min(1,q*1.7);ov.style.background=q>0?`radial-gradient(circle ${R*2.6}px at center,rgba(214,160,84,0) 33%,rgba(245,185,100,${(.95*a).toFixed(3)}) 38.5%,rgba(200,90,170,${(.7*a).toFixed(3)}) 48%,rgba(90,40,150,${(.45*a).toFixed(3)}) 64%,rgba(5,6,12,0) 100%),radial-gradient(ellipse at center,#0c0f1f 0%,#05060c 72%)`:''}}
     if(pOn)drawPl();feel(t,now)};
   const show=v=>{if(!v){setFull(false);try{vStop()}catch(e){}}on=v;ov.hidden=!v;btn.setAttribute('aria-pressed',String(v));LS.set(key,v?'1':'0');if(v&&!raf)raf=requestAnimationFrame(tick);if(!v&&raf){cancelAnimationFrame(raf);raf=0}};
   btn.onclick=()=>show(!on);if(LS.get(key,'0')==='1')show(true);
