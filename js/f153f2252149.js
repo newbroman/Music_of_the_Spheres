@@ -76,7 +76,9 @@ function make(cv,o){
     if(MODEF.size>64)MODEF.clear();MODEF.set(key,F);return F}
   function plateFrame(){
     acc.fill(0);aR.fill(0);aG.fill(0);aB.fill(0);const T=tones.slice().sort((a,b)=>b.a-a.a).slice(0,24);
-    T.forEach(tn=>{const mn=BZ.nearest(Math.min(40,.8*Math.sqrt(tn.f)));addE(modeField(mn[0],mn[1]),tn.a*tn.a,hueRGB(tn.f),true)});
+    /* (DISH-HIGH, Martin 5 Dec: Eno's piano did not change the dish) a pitch above the finest shape (j 40, ~2500 Hz) is taken down by octaves
+       into range, so high notes keep shapes of their own instead of all landing on the same finest one */
+    T.forEach(tn=>{let jf=.8*Math.sqrt(tn.f);while(jf>40)jf/=Math.SQRT2;const mn=BZ.nearest(jf);addE(modeField(mn[0],mn[1]),tn.a*tn.a,hueRGB(tn.f),true)});
     finish(T,.8);
     cx.putImageData(img,0,0);return T.length}
   /* (DISH-COLOUR, Martin 3 Dec: "can you add more colour") each note its own colour, round the colour wheel in the order of fifths (C red, G orange,
@@ -162,7 +164,7 @@ function view(o){
   const st=document.createElement('style');st.textContent=
    '.dishv{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;gap:6px;background:radial-gradient(ellipse at center,#0c0f1f 0%,#05060c 72%);padding:8px}'+
    'html.mots-proj .dishv.full{z-index:9000!important;visibility:visible!important;grid-template-rows:minmax(0,1fr) auto}html.mots-proj .dishv.full .dishopts{order:2;margin:0 0 70px}html.mots-proj .dishv.full *{visibility:visible!important}html.mots-proj .dishv .dishfull{display:none}'+
-   '.dishv .dishpl{position:absolute;pointer-events:none;border-radius:50%;z-index:1}.dishv .dishpl[hidden]{display:none}.dishv .dishplb[aria-pressed=true]{background:#c9984f;color:#10131f;border-color:#f0c77a;font-weight:600}'+'.dishv .dishbuzzlvl{width:5.5rem;accent-color:#c9984f;vertical-align:middle}'+
+   '.dishv .dishpl{position:absolute;pointer-events:none;border-radius:50%;z-index:1}.dishv .dishpl[hidden]{display:none}.dishv .dishplb[aria-pressed=true]{background:#c9984f;color:#10131f;border-color:#f0c77a;font-weight:600}'+'.dishv .dishbuzzw{position:relative;display:inline-block}.dishv .dishbuzzdd{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(12,14,26,.96);border:1px solid #c9984f;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.5);white-space:nowrap}.dishv .dishbuzzdd[hidden]{display:none}.dishv.full .dishbuzzdd{top:auto;bottom:calc(100% + 6px)}'+'.dishv .dishbuzzlvl{width:8rem;accent-color:#c9984f;vertical-align:middle}.dishv .dishbuzzoff{min-width:36px;min-height:36px;border-radius:999px;border:1px solid var(--line,#2a2e4b);background:transparent;color:var(--vellum,#e9e1cc);font:inherit;cursor:pointer}'+'.dishv.nofull .dishfull{display:none!important}'+
    '.dishv .dishbuzz[aria-pressed=true]{background:#c9984f;color:#10131f;border-color:#f0c77a;font-weight:600}'+
    '.dishv.full{position:fixed;inset:0;z-index:9999;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}.dishv .dishfull{min-width:36px}.dishv.full .dishc{height:auto;max-height:none;width:min(calc(100vw - 20px),calc(100dvh - 90px),calc(100vh - 90px))}'+
    '.dishv[hidden]{display:none}.dishv .dishopts{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}'+
@@ -171,7 +173,9 @@ function view(o){
    '.dishv .dishsym[hidden]{display:none}.dishv .dishsym{font:inherit;font-size:.8rem;color:var(--vellum,#e9e1cc);background:rgba(12,14,26,.85);border:1px solid var(--line,#2a2e4b);border-radius:999px;min-height:36px;padding:2px 10px;max-width:11rem}';
   document.head.appendChild(st);
   const ov=document.createElement('div');ov.className='dishv';ov.hidden=true;
-  ov.innerHTML=`<div class="dishopts"><select class="dishsym dishst" aria-label="${T.style}"><option value="plate">${T.plate}</option><option value="waves">${T.waves}</option></select><select class="dishsym dishfr" aria-label="${T.fr}"></select><select class="dishsym dishsy" aria-label="${T.sym}"></select>${(window.MotsShell&&MotsShell.vibrate)||navigator.vibrate?`<button type="button" class="dishsym dishbuzz" aria-pressed="false" title="${T.buzzTip}">📳 ${T.buzz}</button><input type="range" class="dishbuzzlvl" min="1" max="4" step="1" aria-label="${T.buzzLvl}" title="${T.buzzLvl}" hidden>`:''}${o.planets?`<button type="button" class="dishsym dishplb" aria-pressed="false" title="${T.plTip}">🪐 ${T.pl}</button>`:''}<button type="button" class="dishsym dishfull" aria-pressed="false" aria-label="${T.full}" title="${T.full}">⛶</button></div><canvas class="dishc" aria-label="${T.dish}"></canvas><canvas class="dishc dishbig" aria-label="${T.dish}" hidden></canvas><canvas class="dishpl" aria-hidden="true" hidden></canvas>`;
+  ov.innerHTML=`<div class="dishopts"><select class="dishsym dishst" aria-label="${T.style}"><option value="plate">${T.plate}</option><option value="waves">${T.waves}</option></select><select class="dishsym dishfr" aria-label="${T.fr}"></select><select class="dishsym dishsy" aria-label="${T.sym}"></select>${(window.MotsShell&&MotsShell.vibrate)||navigator.vibrate?`<span class="dishbuzzw"><button type="button" class="dishsym dishbuzz" aria-pressed="false" aria-expanded="false" title="${T.buzzTip}">📳 ${T.buzz}</button><span class="dishbuzzdd" hidden><input type="range" class="dishbuzzlvl" min="1" max="4" step="1" aria-label="${T.buzzLvl}" title="${T.buzzLvl}"><button type="button" class="dishbuzzoff" aria-label="${T.buzz} ✕" title="${T.buzz} ✕">✕</button></span></span>`:''}${o.planets?`<button type="button" class="dishsym dishplb" aria-pressed="false" title="${T.plTip}">🪐 ${T.pl}</button>`:''}<button type="button" class="dishsym dishfull" aria-pressed="false" aria-label="${T.full}" title="${T.full}">⛶</button></div><canvas class="dishc" aria-label="${T.dish}"></canvas><canvas class="dishc dishbig" aria-label="${T.dish}" hidden></canvas><canvas class="dishpl" aria-hidden="true" hidden></canvas>`;
+  /* (DISH-ONEFULL, Martin 5 Dec: "two fullscreen buttons in the sky pane, we only need one") where the page has its own full view the dish's ⛶ goes */
+  if(o.fullView)ov.classList.add('nofull');
   o.host.appendChild(ov);
   const D=make(ov.querySelector('canvas'),{W:150});D.sym(+LS.get('mots.dish.sym','0'));D.fractal(+LS.get('mots.dish.fr','0'));D.style(LS.get('mots.dish.style','plate'));
   /* DISH-FULL (Martin 3 Dec: "enlarge it so it becomes full screen"): the ⛶ button lays the dish over the whole screen (the browser's full screen
@@ -207,8 +211,14 @@ function view(o){
   const NV=window.MotsShell&&MotsShell.vibrate?MotsShell:null;
   const vib=(ms,now,amp)=>{if(now<bLast)return;const k=BK[bLv]||3,d=Math.min(400,Math.round(ms*k));bLast=now+Math.max(120,d+40);const a=Math.min(255,Math.round((amp||200)*(.55+.15*bLv)));try{if(NV)NV.vibrate(d,a);else navigator.vibrate(d)}catch(e){}};
   const vStop=()=>{try{if(NV)NV.vibrate(0,0);else if(navigator.vibrate)navigator.vibrate(0)}catch(e){}};
-  const setBuzz=v=>{buzz=!!v&&!!bb;if(bb)bb.setAttribute('aria-pressed',String(buzz));LS.set('mots.dish.buzz',buzz?'1':'0');if(bl)bl.hidden=!buzz;if(bb)bb.textContent=(buzz?'✓ ':'📳 ')+T.buzz;if(!buzz)vStop()};
-  if(bb){bb.onclick=()=>{setBuzz(!buzz);if(buzz){bLast=0;vib(60,performance.now(),255)}};setBuzz(LS.get('mots.dish.buzz','0')==='1')}
+  const setBuzz=v=>{buzz=!!v&&!!bb;if(bb)bb.setAttribute('aria-pressed',String(buzz));LS.set('mots.dish.buzz',buzz?'1':'0');if(!buzz)ddShow(false);if(bb)bb.textContent=(buzz?'✓ ':'📳 ')+T.buzz;if(!buzz)vStop()};
+  /* (DISH-BUZZ-DD, Martin 5 Dec: "the vibrate slider should drop down and auto hide") the strength slider drops down under 📳 with a ✕ that
+     switches vibration off; it closes by itself 4 s after the last touch. 📳 off → on (and opens it); on and closed → opens it; open → off */
+  const dd=ov.querySelector('.dishbuzzdd'),bo=ov.querySelector('.dishbuzzoff');let ddT=0;
+  function ddShow(v){if(!dd)return;dd.hidden=!v;if(bb)bb.setAttribute('aria-expanded',String(!!v));clearTimeout(ddT);if(v)ddT=setTimeout(()=>ddShow(false),4000)}
+  if(dd){['pointerdown','input','keydown'].forEach(e=>dd.addEventListener(e,()=>ddShow(true)))}
+  if(bo)bo.onclick=()=>setBuzz(false);
+  if(bb){bb.onclick=()=>{if(!buzz){setBuzz(true);bLast=0;vib(60,performance.now(),255);ddShow(true)}else if(dd&&dd.hidden)ddShow(true);else setBuzz(false)};setBuzz(LS.get('mots.dish.buzz','0')==='1')}
   const feel=(t,now)=>{if(!buzz||!t.length)return;const ks=t.map(x=>Math.round(12*Math.log2(x.f))).sort((a,b)=>a-b),key=ks.join(',');
     if(key!==bKey){const was=bKey?bKey.split(','):[];const moved=ks.filter(k=>!was.includes(String(k))).length/Math.max(1,ks.length);bKey=key;if(was.length&&moved>0&&now-bCh>400){bCh=now;vib(15+35*moved,now,150+105*moved)}}
     const A=t.reduce((a,x)=>a+x.a,0);bPk=Math.max(A,bPk*.999);const E=A/bPk;
