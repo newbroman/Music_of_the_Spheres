@@ -247,10 +247,10 @@ function view(o){
     x.drawImage(S,(S.width-m)/2,(S.height-m)/2,m,m,0,0,px,px);x.restore()};
   const tick=now=>{raf=requestAnimationFrame(tick);if(now-last<1000/30||document.hidden)return;last=now;let t=[];try{t=o.tones()||[]}catch(e){}if(o.ease){try{const e=o.ease();D.smooth(e);if(B)B.smooth(e)}catch(e){}}cur.set(t,0);cur.frame(now);
     /* (DISH-PULSE) a page with a beat (o.pulse(): 0–1) makes the dish brighten and swell a little on each stroke */
-    /* (DISH-BEATBG, Martin 5 Dec: "in the plate view make the background pulse with the beat") the plate stays steady; the space around it
-       glows warm on each stroke and fades between them */
+    /* (DISH-BEATBG, Martin 5 Dec: "in the plate view make the background pulse with the beat") the plate stays steady; the whole screen
+       around it (Martin: "the dish is a circle that sits in the screen, lets make the screen pulse") lights up on each stroke and fades between them */
     if(o.pulse){let pv=0;try{pv=Math.max(0,Math.min(1,o.pulse()))}catch(e){}const q=Math.round(pv*50)/50;if(q!==ov.__pv){ov.__pv=q;
-      const R=Math.round((full?big:small).getBoundingClientRect().width/2),a=q*q*(3-2*q);ov.style.background=q>0?`radial-gradient(circle ${R*2.6}px at center,rgba(214,160,84,0) 34%,rgba(230,170,90,${(.85*a).toFixed(3)}) 39%,rgba(170,70,160,${(.5*a).toFixed(3)}) 50%,rgba(60,30,110,${(.25*a).toFixed(3)}) 68%,rgba(5,6,12,0) 100%),radial-gradient(ellipse at center,#0c0f1f 0%,#05060c 72%)`:''}}
+      const a=Math.min(1,q*1.7);ov.style.background=q>0?`radial-gradient(ellipse at center,rgba(190,120,190,${(.55*a).toFixed(3)}) 0%,rgba(150,80,170,${(.5*a).toFixed(3)}) 45%,rgba(210,150,80,${(.45*a).toFixed(3)}) 100%),#07080f`:''}}
     if(pOn)drawPl();feel(t,now)};
   const show=v=>{if(!v){setFull(false);try{vStop()}catch(e){}}on=v;ov.hidden=!v;btn.setAttribute('aria-pressed',String(v));LS.set(key,v?'1':'0');if(v&&!raf)raf=requestAnimationFrame(tick);if(!v&&raf){cancelAnimationFrame(raf);raf=0}};
   btn.onclick=()=>show(!on);if(LS.get(key,'0')==='1')show(true);
