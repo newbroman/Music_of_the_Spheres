@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Scene",
-    title: "Live og scene",
-    output: "Utgang",
-    hrtf: "Hodetelefoner",
-    stereo: "Høyttalere",
-    pa: "PA",
+    stage: "Scène",
+    title: "Direct et scène",
+    output: "Sortie",
+    hrtf: "Casque",
+    stereo: "Enceintes",
+    pa: "Sono",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 trenger en utgang med seks kanaler, og denne enheten tilbyr {n}. Koble en datamaskin til en 5.1-mottaker over HDMI (satt til flerkanals PCM), eller bruk et 5.1 USB-lydkort. Telefoner gir nettleseren bare stereo.",
-    test: "Test høyttalerne",
-    outNote: { hrtf: "Full 3D-plassering, for hodetelefoner.", stereo: "Rent venstre og høyre, for et par høyttalere.", pa: "For et PA-anlegg i et rom: stereobildet er smalnet inn slik at folk nær én høyttaler fortsatt hører hver eneste gud.", "5.1": "Ekte surround: hver gud kommer fra sin egen retning rundt i rommet, foran, på sidene eller bak, med bassen i subwooferen. Høyttalere i standard 5.1-oppsett; bruk Test høyttalerne for å sjekke koblingene.", mono: "Alt i begge høyttalere: for et mono PA-anlegg eller en enkelt høyttaler." },
-    midi: "MIDI ut",
-    midiOff: "Av",
-    midiConnect: "Koble til MIDI",
-    midiNone: "Fant ingen MIDI-enheter. Koble til en, og trykk på Koble til igjen.",
-    midiNo: "Denne nettleseren har ikke Web MIDI. Bruk Chrome eller Edge på Android, Windows, Mac eller Linux (ikke iPhone).",
-    midiDenied: "MIDI-tilgangen ble avslått.",
-    clock: "Send MIDI-klokke",
-    midiMap: "Hva som sendes",
-    map: "Hver gud spiller på sin egen MIDI-kanal, med sin virkelige tonehøyde: 1 Helios (Solen), 2 Hermes, 3 Afrodite, 4 Gaia, 5 Ares, 6 Zevs, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupiters måner, 11 alt annet. På et lysbord kan hvilken som helst note på en kanal utløse den gudens cue. Kanal 16 bærer forestillingen: CC 20 seksjonen (intro 0, groove 32, oppbygging 64, drop 96, break 127), CC 21 den samlede lydstyrken, og en note ved hvert seksjonsskifte (36 intro, 37 groove, 38 oppbygging, 39 drop, 40 break). Bordunene på skiven sender også CC 20 på sin egen kanal for lydstyrken sin.",
-    proj: "Projektorvisning",
-    projNote: "Fullskjerm med kontrollene skjult. Trykk på knappen i hjørnet eller trykk Esc for å komme tilbake.",
-    exit: "Avslutt projektorvisning",
-    awake: "Hold skjermen våken",
-    close: "Lukk"
+    s51No: "Le 5.1 demande une sortie à six canaux, et cet appareil en propose {n}. Branchez un ordinateur à un récepteur 5.1 en HDMI (réglé sur PCM multicanal) ou utilisez une carte son USB 5.1. Les téléphones ne donnent au navigateur que de la stéréo.",
+    test: "Tester les enceintes",
+    outNote: { hrtf: "Placement 3D complet, pour le casque.", stereo: "Gauche et droite simples, pour une paire d’enceintes.", pa: "Pour une sono dans une salle : la stéréo est resserrée afin que les personnes proches d’une enceinte entendent chaque dieu.", "5.1": "Vrai surround : chaque dieu vient de sa propre direction autour de la salle, devant, sur les côtés ou derrière, avec les basses dans le caisson. Enceintes selon la disposition 5.1 standard ; utilisez Tester les enceintes pour vérifier le câblage.", mono: "Tout dans les deux enceintes : pour une sono mono, ou une seule enceinte." },
+    midi: "Sortie MIDI",
+    midiOff: "Désactivée",
+    midiConnect: "Connecter le MIDI",
+    midiNone: "Aucun appareil MIDI trouvé. Branchez-en un, puis appuyez de nouveau sur Connecter.",
+    midiNo: "Ce navigateur n’a pas de Web MIDI. Utilisez Chrome ou Edge sur Android, Windows, Mac ou Linux (pas sur iPhone).",
+    midiDenied: "L’autorisation MIDI a été refusée.",
+    clock: "Envoyer l’horloge MIDI",
+    midiMap: "Ce qui est envoyé",
+    map: "Chaque dieu joue sur son propre canal MIDI, avec sa hauteur réelle : 1 Hélios (Soleil), 2 Hermès, 3 Aphrodite, 4 Gaïa, 5 Arès, 6 Zeus, 7 Cronos, 8 Ouranos, 9 Poséidon, 10 lunes de Jupiter, 11 tout le reste. Sur une console lumière, n’importe quelle note d’un canal peut déclencher la scène de ce dieu. Le canal 16 porte le spectacle : CC 20 la section (intro 0, groove 32, montée 64, drop 96, break 127), CC 21 le volume global, et une note à chaque changement de section (36 intro, 37 groove, 38 montée, 39 drop, 40 break). Les bourdons du cadran envoient aussi CC 20 sur leur propre canal pour leur volume.",
+    proj: "Vue projecteur",
+    projNote: "Plein écran, commandes masquées. Touchez le bouton du coin ou appuyez sur Échap pour revenir.",
+    exit: "Quitter la vue projecteur",
+    awake: "Garder l’écran allumé",
+    close: "Fermer"
   };
   const LS = { get: (k) => {
     try {
@@ -1284,13 +1284,23 @@
       if (!v) {
         this.hits = [];
         this.held = {};
+        this.last = null;
       }
     },
+    /* (DISH-GLOW, Martin 5 Dec: in quiet stretches of Eno-like styles the dish went blank) a note lingers after it ends, fading over 4 s,
+       as its echo does, so the pattern dims between notes instead of vanishing */
     tones() {
-      const now = performance.now(), out2 = [];
-      this.hits = this.hits.filter((h) => h.e > now);
-      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      const now = performance.now(), out2 = [], G2 = 4e3;
+      this.hits = this.hits.filter((h) => h.e + G2 > now);
+      for (const h of this.hits) if (h.s <= now) {
+        const a = now < h.e ? h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) : h.a * 0.3 * Math.pow(1 - (now - h.e) / G2, 2);
+        if (a > 3e-3) out2.push({ f: h.f, a });
+      }
       for (const id in this.held) out2.push(this.held[id]);
+      if (out2.length) {
+        this.last = out2.map((x) => ({ f: x.f, a: x.a }));
+        this.lastT = now;
+      } else if (this.last && now - this.lastT < 2e4) return this.last.map((x) => ({ f: x.f, a: x.a * 0.15 }));
       return out2;
     }
   };

@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "舞台",
-    title: "现场与舞台",
-    output: "输出",
-    hrtf: "耳机",
-    stereo: "音箱",
+    stage: "Bühne",
+    title: "Live und Bühne",
+    output: "Ausgabe",
+    hrtf: "Kopfhörer",
+    stereo: "Lautsprecher",
     pa: "PA",
-    mono: "单声道",
+    mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 需要六声道输出，而此设备只提供 {n} 个。请通过 HDMI 将电脑连接到 5.1 功放（设为多声道 PCM），或使用 5.1 USB 声卡。手机只向浏览器提供立体声。",
-    test: "测试音箱",
-    outNote: { hrtf: "完整的三维定位，适用于耳机。", stereo: "简单的左右声道，适用于一对音箱。", pa: "适用于场地中的扩声系统：立体声宽度被收窄，让靠近某一只音箱的人也能听到每一位神祇。", "5.1": "真正的环绕声：每位神祇从房间四周各自的方向传来，前方、两侧或后方，低音则由低音炮发出。音箱按标准 5.1 布局摆放；可用“测试音箱”检查接线。", mono: "所有声音都从两只音箱发出：适用于单声道扩声系统或单只音箱。" },
-    midi: "MIDI 输出",
-    midiOff: "关闭",
-    midiConnect: "连接 MIDI",
-    midiNone: "未找到 MIDI 设备。请插入设备，然后再按一次“连接 MIDI”。",
-    midiNo: "此浏览器不支持 Web MIDI。请在 Android、Windows、Mac 或 Linux 上使用 Chrome 或 Edge（iPhone 不支持）。",
-    midiDenied: "MIDI 权限被拒绝。",
-    clock: "发送 MIDI 时钟",
-    midiMap: "发送内容",
-    map: "每位神祇在各自的 MIDI 通道上以真实音高演奏：1 赫利俄斯（太阳），2 赫尔墨斯，3 阿佛洛狄忒，4 盖亚，5 阿瑞斯，6 宙斯，7 克洛诺斯，8 乌拉诺斯，9 波塞冬，10 木星的卫星，11 其他一切。在灯光控台上，某个通道上的任何音符都可以触发该神祇的灯光场景。第 16 通道承载整场演出：CC 20 表示段落（前奏 0，律动 32，渐强 64，高潮 96，间奏 127），CC 21 表示整体响度，每次段落切换时还会发送一个音符（36 前奏，37 律动，38 渐强，39 高潮，40 间奏）。星盘上的持续音也会在各自的通道上发送 CC 20，表示其响度。",
-    proj: "投影视图",
-    projNote: "全屏显示并隐藏控件。点按角落的按钮或按 Esc 返回。",
-    exit: "退出投影视图",
-    awake: "保持屏幕常亮",
-    close: "关闭"
+    s51No: "5.1 braucht einen Ausgang mit sechs Kanälen, dieses Gerät bietet {n}. Schließe einen Computer per HDMI an einen 5.1-Receiver an (auf Mehrkanal-PCM gestellt) oder nutze eine 5.1-USB-Soundkarte. Smartphones geben dem Browser nur Stereo.",
+    test: "Lautsprecher testen",
+    outNote: { hrtf: "Volle 3D-Platzierung, für Kopfhörer.", stereo: "Schlichtes Links und Rechts, für ein Paar Lautsprecher.", pa: "Für eine PA im Raum: Das Stereobild wird verengt, damit auch Leute nahe an einem Lautsprecher jeden Gott hören.", "5.1": "Echter Surround: Jeder Gott kommt aus seiner eigenen Richtung im Raum, von vorn, von der Seite oder von hinten, der Bass kommt aus dem Subwoofer. Lautsprecher im Standard-5.1-Layout; mit „Lautsprecher testen“ prüfst du die Verkabelung.", mono: "Alles auf beiden Lautsprechern: für eine Mono-PA oder einen einzelnen Lautsprecher." },
+    midi: "MIDI-Ausgang",
+    midiOff: "Aus",
+    midiConnect: "MIDI verbinden",
+    midiNone: "Keine MIDI-Geräte gefunden. Schließe eines an und tippe dann erneut auf „MIDI verbinden“.",
+    midiNo: "Dieser Browser unterstützt kein Web MIDI. Nutze Chrome oder Edge unter Android, Windows, Mac oder Linux (nicht iPhone).",
+    midiDenied: "Die MIDI-Berechtigung wurde verweigert.",
+    clock: "MIDI-Clock senden",
+    midiMap: "Was gesendet wird",
+    map: "Jeder Gott spielt auf seinem eigenen MIDI-Kanal, mit seiner echten Tonhöhe: 1 Helios (Sonne), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupitermonde, 11 alles andere. An einem Lichtpult kann jede Note auf einem Kanal den Cue dieses Gottes auslösen. Kanal 16 trägt die Show: CC 20 den Abschnitt (Intro 0, Groove 32, Aufbau 64, Drop 96, Break 127), CC 21 die Gesamtlautstärke und eine Note bei jedem Abschnittswechsel (36 Intro, 37 Groove, 38 Aufbau, 39 Drop, 40 Break). Bordune auf der Scheibe senden außerdem CC 20 auf ihrem eigenen Kanal für ihre Lautstärke.",
+    proj: "Projektoransicht",
+    projNote: "Vollbild ohne Bedienelemente. Tippe auf die Schaltfläche in der Ecke oder drücke Esc, um zurückzukehren.",
+    exit: "Projektoransicht beenden",
+    awake: "Bildschirm wach halten",
+    close: "Schließen"
   };
   const LS = { get: (k) => {
     try {
@@ -1286,10 +1286,15 @@
         this.held = {};
       }
     },
+    /* (DISH-GLOW, Martin 5 Dec: in quiet stretches of Eno-like styles the dish went blank) a note lingers after it ends, fading over 4 s,
+       as its echo does, so the pattern dims between notes instead of vanishing */
     tones() {
-      const now = performance.now(), out2 = [];
-      this.hits = this.hits.filter((h) => h.e > now);
-      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      const now = performance.now(), out2 = [], G2 = 4e3;
+      this.hits = this.hits.filter((h) => h.e + G2 > now);
+      for (const h of this.hits) if (h.s <= now) {
+        const a = now < h.e ? h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) : h.a * 0.3 * Math.pow(1 - (now - h.e) / G2, 2);
+        if (a > 3e-3) out2.push({ f: h.f, a });
+      }
       for (const id in this.held) out2.push(this.held[id]);
       return out2;
     }

@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Bühne",
-    title: "Live und Bühne",
-    output: "Ausgabe",
-    hrtf: "Kopfhörer",
-    stereo: "Lautsprecher",
+    stage: "ステージ",
+    title: "ライブとステージ",
+    output: "出力",
+    hrtf: "ヘッドホン",
+    stereo: "スピーカー",
     pa: "PA",
-    mono: "Mono",
+    mono: "モノラル",
     "5.1": "5.1",
-    s51No: "5.1 braucht einen Ausgang mit sechs Kanälen, dieses Gerät bietet {n}. Schließe einen Computer per HDMI an einen 5.1-Receiver an (auf Mehrkanal-PCM gestellt) oder nutze eine 5.1-USB-Soundkarte. Smartphones geben dem Browser nur Stereo.",
-    test: "Lautsprecher testen",
-    outNote: { hrtf: "Volle 3D-Platzierung, für Kopfhörer.", stereo: "Schlichtes Links und Rechts, für ein Paar Lautsprecher.", pa: "Für eine PA im Raum: Das Stereobild wird verengt, damit auch Leute nahe an einem Lautsprecher jeden Gott hören.", "5.1": "Echter Surround: Jeder Gott kommt aus seiner eigenen Richtung im Raum, von vorn, von der Seite oder von hinten, der Bass kommt aus dem Subwoofer. Lautsprecher im Standard-5.1-Layout; mit „Lautsprecher testen“ prüfst du die Verkabelung.", mono: "Alles auf beiden Lautsprechern: für eine Mono-PA oder einen einzelnen Lautsprecher." },
-    midi: "MIDI-Ausgang",
-    midiOff: "Aus",
-    midiConnect: "MIDI verbinden",
-    midiNone: "Keine MIDI-Geräte gefunden. Schließe eines an und tippe dann erneut auf „MIDI verbinden“.",
-    midiNo: "Dieser Browser unterstützt kein Web MIDI. Nutze Chrome oder Edge unter Android, Windows, Mac oder Linux (nicht iPhone).",
-    midiDenied: "Die MIDI-Berechtigung wurde verweigert.",
-    clock: "MIDI-Clock senden",
-    midiMap: "Was gesendet wird",
-    map: "Jeder Gott spielt auf seinem eigenen MIDI-Kanal, mit seiner echten Tonhöhe: 1 Helios (Sonne), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupitermonde, 11 alles andere. An einem Lichtpult kann jede Note auf einem Kanal den Cue dieses Gottes auslösen. Kanal 16 trägt die Show: CC 20 den Abschnitt (Intro 0, Groove 32, Aufbau 64, Drop 96, Break 127), CC 21 die Gesamtlautstärke und eine Note bei jedem Abschnittswechsel (36 Intro, 37 Groove, 38 Aufbau, 39 Drop, 40 Break). Bordune auf der Scheibe senden außerdem CC 20 auf ihrem eigenen Kanal für ihre Lautstärke.",
-    proj: "Projektoransicht",
-    projNote: "Vollbild ohne Bedienelemente. Tippe auf die Schaltfläche in der Ecke oder drücke Esc, um zurückzukehren.",
-    exit: "Projektoransicht beenden",
-    awake: "Bildschirm wach halten",
-    close: "Schließen"
+    s51No: "5.1には6チャンネルの出力が必要ですが、このデバイスは{n}チャンネルです。コンピューターをHDMIで5.1レシーバーに接続する (マルチチャンネルPCMに設定) か、5.1対応のUSBサウンドカードを使ってください。スマートフォンのブラウザーはステレオのみです。",
+    test: "スピーカーテスト",
+    outNote: { hrtf: "ヘッドホン向けの完全な3D定位。", stereo: "左右だけのシンプルな定位。スピーカー1組向け。", pa: "会場のPA向け：ステレオの幅を狭め、片方のスピーカーの近くにいる人にもすべての神が聞こえるようにします。", "5.1": "本格的なサラウンド：各神が部屋の前方、側方、後方それぞれの方向から聞こえ、低音はサブウーファーから出ます。スピーカーは標準的な5.1配置にし、「スピーカーテスト」で配線を確認してください。", mono: "すべてを両方のスピーカーから：モノラルのPAや、スピーカー1台向け。" },
+    midi: "MIDI出力",
+    midiOff: "オフ",
+    midiConnect: "MIDIに接続",
+    midiNone: "MIDIデバイスが見つかりません。接続してから、もう一度「MIDIに接続」を押してください。",
+    midiNo: "このブラウザーはWeb MIDIに対応していません。Android、Windows、Mac、LinuxのChromeまたはEdgeを使ってください (iPhoneは不可)。",
+    midiDenied: "MIDIの使用が許可されませんでした。",
+    clock: "MIDIクロックを送信",
+    midiMap: "送信される内容",
+    map: "各神はそれぞれ専用のMIDIチャンネルで、実際の音高のまま演奏します：1 ヘリオス (太陽)、2 ヘルメス、3 アプロディーテー、4 ガイア、5 アレス、6 ゼウス、7 クロノス、8 ウラノス、9 ポセイドン、10 木星の衛星、11 その他すべて。照明卓では、各チャンネルのどのノートでもその神のキューを発動できます。チャンネル16はショー全体を伝えます：CC 20 がセクション (イントロ 0、グルーヴ 32、ビルド 64、ドロップ 96、ブレイク 127)、CC 21 が全体の音量、そしてセクションが変わるたびにノート1つ (36 イントロ、37 グルーヴ、38 ビルド、39 ドロップ、40 ブレイク)。星図上のドローンも、それぞれのチャンネルでCC 20を送って音量を伝えます。",
+    proj: "プロジェクター表示",
+    projNote: "コントロールを隠した全画面表示です。隅のボタンをタップするか、Escを押すと戻ります。",
+    exit: "プロジェクター表示を終了",
+    awake: "画面をオンのままにする",
+    close: "閉じる"
   };
   const LS = { get: (k) => {
     try {
@@ -1284,13 +1284,23 @@
       if (!v) {
         this.hits = [];
         this.held = {};
+        this.last = null;
       }
     },
+    /* (DISH-GLOW, Martin 5 Dec: in quiet stretches of Eno-like styles the dish went blank) a note lingers after it ends, fading over 4 s,
+       as its echo does, so the pattern dims between notes instead of vanishing */
     tones() {
-      const now = performance.now(), out2 = [];
-      this.hits = this.hits.filter((h) => h.e > now);
-      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      const now = performance.now(), out2 = [], G2 = 4e3;
+      this.hits = this.hits.filter((h) => h.e + G2 > now);
+      for (const h of this.hits) if (h.s <= now) {
+        const a = now < h.e ? h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) : h.a * 0.3 * Math.pow(1 - (now - h.e) / G2, 2);
+        if (a > 3e-3) out2.push({ f: h.f, a });
+      }
       for (const id in this.held) out2.push(this.held[id]);
+      if (out2.length) {
+        this.last = out2.map((x) => ({ f: x.f, a: x.a }));
+        this.lastT = now;
+      } else if (this.last && now - this.lastT < 2e4) return this.last.map((x) => ({ f: x.f, a: x.a * 0.15 }));
       return out2;
     }
   };
