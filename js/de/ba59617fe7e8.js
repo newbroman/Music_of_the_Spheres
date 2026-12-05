@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Scena",
-    title: "Na żywo i na scenie",
-    output: "Wyjście",
-    hrtf: "Słuchawki",
-    stereo: "Głośniki",
-    pa: "Nagłośnienie",
+    stage: "Bühne",
+    title: "Live und Bühne",
+    output: "Ausgabe",
+    hrtf: "Kopfhörer",
+    stereo: "Lautsprecher",
+    pa: "PA",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 wymaga wyjścia z sześcioma kanałami, a to urządzenie ma ich {n}. Podłącz komputer do amplitunera 5.1 przez HDMI (ustawionego na wielokanałowy PCM) albo użyj karty dźwiękowej USB 5.1. Telefony dają przeglądarce tylko stereo.",
-    test: "Test głośników",
-    outNote: { "5.1": "Prawdziwy dźwięk przestrzenny: każdy bóg dochodzi ze swojego kierunku w sali, z przodu, z boku lub z tyłu, a bas idzie do subwoofera. Głośniki w standardowym układzie 5.1; przyciskiem „Test głośników” sprawdzisz podłączenie.", hrtf: "Pełne rozmieszczenie 3D, do słuchawek.", stereo: "Zwykłe lewo i prawo, do pary głośników.", pa: "Do nagłośnienia w sali: stereo jest zawężone, by osoby przy jednym głośniku słyszały każdego boga.", mono: "Wszystko w obu głośnikach: do nagłośnienia mono albo jednego głośnika." },
-    midi: "Wyjście MIDI",
-    midiOff: "Wyłączone",
-    midiConnect: "Połącz MIDI",
-    midiNone: "Nie znaleziono urządzeń MIDI. Podłącz je i naciśnij „Połącz” ponownie.",
-    midiNo: "Ta przeglądarka nie obsługuje Web MIDI. Użyj Chrome lub Edge na Androidzie, Windows, Macu albo Linuksie (nie na iPhonie).",
-    midiDenied: "Odmówiono dostępu do MIDI.",
-    clock: "Wysyłaj zegar MIDI",
-    midiMap: "Co jest wysyłane",
-    map: "Każdy bóg gra na własnym kanale MIDI, swoją prawdziwą wysokością: 1 Helios (Słońce), 2 Hermes, 3 Afrodyta, 4 Gaja, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Posejdon, 10 księżyce Jowisza, 11 wszystko inne. Na konsoli oświetleniowej dowolna nuta na kanale może wywołać scenę danego boga. Kanał 16 niesie przebieg występu: CC 20 to część (wstęp 0, groove 32, narastanie 64, drop 96, przerwa 127), CC 21 ogólna głośność, a przy każdej zmianie części wysyłana jest nuta (36 wstęp, 37 groove, 38 narastanie, 39 drop, 40 przerwa). Na tarczy burdony wysyłają też CC 20 na własnym kanale jako swoją głośność.",
-    proj: "Widok projektora",
-    projNote: "Pełny ekran bez elementów sterujących. Dotknij przycisku w rogu albo naciśnij Esc, by wrócić.",
-    exit: "Zamknij widok projektora",
-    awake: "Nie wygaszaj ekranu",
-    close: "Zamknij"
+    s51No: "5.1 braucht einen Ausgang mit sechs Kanälen, dieses Gerät bietet {n}. Schließe einen Computer per HDMI an einen 5.1-Receiver an (auf Mehrkanal-PCM gestellt) oder nutze eine 5.1-USB-Soundkarte. Smartphones geben dem Browser nur Stereo.",
+    test: "Lautsprecher testen",
+    outNote: { hrtf: "Volle 3D-Platzierung, für Kopfhörer.", stereo: "Schlichtes Links und Rechts, für ein Paar Lautsprecher.", pa: "Für eine PA im Raum: Das Stereobild wird verengt, damit auch Leute nahe an einem Lautsprecher jeden Gott hören.", "5.1": "Echter Surround: Jeder Gott kommt aus seiner eigenen Richtung im Raum, von vorn, von der Seite oder von hinten, der Bass kommt aus dem Subwoofer. Lautsprecher im Standard-5.1-Layout; mit „Lautsprecher testen“ prüfst du die Verkabelung.", mono: "Alles auf beiden Lautsprechern: für eine Mono-PA oder einen einzelnen Lautsprecher." },
+    midi: "MIDI-Ausgang",
+    midiOff: "Aus",
+    midiConnect: "MIDI verbinden",
+    midiNone: "Keine MIDI-Geräte gefunden. Schließe eines an und tippe dann erneut auf „MIDI verbinden“.",
+    midiNo: "Dieser Browser unterstützt kein Web MIDI. Nutze Chrome oder Edge unter Android, Windows, Mac oder Linux (nicht iPhone).",
+    midiDenied: "Die MIDI-Berechtigung wurde verweigert.",
+    clock: "MIDI-Clock senden",
+    midiMap: "Was gesendet wird",
+    map: "Jeder Gott spielt auf seinem eigenen MIDI-Kanal, mit seiner echten Tonhöhe: 1 Helios (Sonne), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupitermonde, 11 alles andere. An einem Lichtpult kann jede Note auf einem Kanal den Cue dieses Gottes auslösen. Kanal 16 trägt die Show: CC 20 den Abschnitt (Intro 0, Groove 32, Aufbau 64, Drop 96, Break 127), CC 21 die Gesamtlautstärke und eine Note bei jedem Abschnittswechsel (36 Intro, 37 Groove, 38 Aufbau, 39 Drop, 40 Break). Bordune auf der Scheibe senden außerdem CC 20 auf ihrem eigenen Kanal für ihre Lautstärke.",
+    proj: "Projektoransicht",
+    projNote: "Vollbild ohne Bedienelemente. Tippe auf die Schaltfläche in der Ecke oder drücke Esc, um zurückzukehren.",
+    exit: "Projektoransicht beenden",
+    awake: "Bildschirm wach halten",
+    close: "Schließen"
   };
   const LS = { get: (k) => {
     try {
@@ -1268,8 +1268,42 @@
     on: false,
     hits: [],
     held: {},
-    hit(t, f, lvl, len) {
-      if (!this.on || !(f > 0)) return;
+    /* (DISH-PULSE, Martin 5 Dec: "in the house styles the dish should pulse with the music; in the slower dances with no strong rhythm the
+       patterns should merge") the drum strokes (hits with no pitch) are kept too: pulse() is the beat's envelope (each stroke decays in 0.14 s),
+       density() the strokes in the last 4 s, from which the page chooses how fast the dish eases */
+    drums: [],
+    pulse() {
+      const now = performance.now();
+      let p = 0;
+      for (const d of this.drums) {
+        if (d.s > now) continue;
+        const x = d.a * Math.exp(-(now - d.s) / 140);
+        if (x > p) p = x;
+      }
+      return p;
+    },
+    density() {
+      const now = performance.now();
+      let n = 0;
+      for (const d of this.drums) if (d.s <= now && d.s > now - 4e3) n++;
+      return n;
+    },
+    // a note's own flash (a stroke with no pitch within 30 ms of a pitched note of the same voice, either order) is not a drum stroke
+    lp: {},
+    hit(t, f, lvl, len, id) {
+      if (!this.on) return;
+      if (f > 0 && id) {
+        this.lp[id] = t;
+        const s0 = toMs(t);
+        this.drums = this.drums.filter((d) => !(d.id === id && Math.abs(d.s - s0) < 30));
+      }
+      if (!(f > 0)) {
+        if (id && this.lp[id] != null && Math.abs(this.lp[id] - t) < 0.03) return;
+        const s2 = toMs(t);
+        this.drums.push({ s: s2, id, a: Math.max(0.2, Math.min(1, lvl == null ? 0.6 : lvl)) });
+        if (this.drums.length > 96) this.drums.splice(0, 32);
+        return;
+      }
       const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
       this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
       if (this.hits.length > 240) this.hits.splice(0, 60);
@@ -1285,6 +1319,7 @@
         this.hits = [];
         this.held = {};
         this.last = null;
+        this.drums = [];
       }
     },
     /* (DISH-GLOW, Martin 5 Dec: in quiet stretches of Eno-like styles the dish went blank) a note lingers after it ends, fading over 4 s,
@@ -1332,7 +1367,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1384,7 +1419,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {

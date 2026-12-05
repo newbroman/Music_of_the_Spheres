@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Stage",
-    title: "Live and stage",
-    output: "Output",
-    hrtf: "Headphones",
-    stereo: "Speakers",
+    stage: "Scene",
+    title: "Live og scene",
+    output: "Utgang",
+    hrtf: "Hodetelefoner",
+    stereo: "Høyttalere",
     pa: "PA",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 needs an output with six channels, and this device offers {n}. Connect a computer to a 5.1 receiver over HDMI (set to multichannel PCM) or use a 5.1 USB sound card. Phones give the browser stereo only.",
-    test: "Test speakers",
-    outNote: { hrtf: "Full 3D placement, for headphones.", stereo: "Plain left and right, for a pair of speakers.", pa: "For a PA in a room: the stereo is narrowed so people near one speaker still hear every god.", "5.1": "True surround: each god comes from its own direction around the room, front, sides or behind, with the bass in the subwoofer. Speakers in the standard 5.1 layout; use Test speakers to check the wiring.", mono: "Everything in both speakers: for a mono PA, or a single speaker." },
-    midi: "MIDI out",
-    midiOff: "Off",
-    midiConnect: "Connect MIDI",
-    midiNone: "No MIDI devices found. Plug one in, then press Connect again.",
-    midiNo: "This browser has no Web MIDI. Use Chrome or Edge on Android, Windows, Mac or Linux (not iPhone).",
-    midiDenied: "MIDI permission was refused.",
-    clock: "Send MIDI clock",
-    midiMap: "What is sent",
-    map: "Each god plays on its own MIDI channel, with its real pitch: 1 Helios (Sun), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 Jupiter’s moons, 11 everything else. On a lighting desk, any note on a channel can fire that god’s cue. Channel 16 carries the show: CC 20 the section (intro 0, groove 32, build 64, drop 96, break 127), CC 21 the overall loudness, and a note at each section change (36 intro, 37 groove, 38 build, 39 drop, 40 break). Drones on the dial also send CC 20 on their own channel for their loudness.",
-    proj: "Projector view",
-    projNote: "Full screen with the controls hidden. Tap the corner button or press Esc to come back.",
-    exit: "Exit projector view",
-    awake: "Keep the screen awake",
-    close: "Close"
+    s51No: "5.1 trenger en utgang med seks kanaler, og denne enheten tilbyr {n}. Koble en datamaskin til en 5.1-mottaker over HDMI (satt til flerkanals PCM), eller bruk et 5.1 USB-lydkort. Telefoner gir nettleseren bare stereo.",
+    test: "Test høyttalerne",
+    outNote: { hrtf: "Full 3D-plassering, for hodetelefoner.", stereo: "Rent venstre og høyre, for et par høyttalere.", pa: "For et PA-anlegg i et rom: stereobildet er smalnet inn slik at folk nær én høyttaler fortsatt hører hver eneste gud.", "5.1": "Ekte surround: hver gud kommer fra sin egen retning rundt i rommet, foran, på sidene eller bak, med bassen i subwooferen. Høyttalere i standard 5.1-oppsett; bruk Test høyttalerne for å sjekke koblingene.", mono: "Alt i begge høyttalere: for et mono PA-anlegg eller en enkelt høyttaler." },
+    midi: "MIDI ut",
+    midiOff: "Av",
+    midiConnect: "Koble til MIDI",
+    midiNone: "Fant ingen MIDI-enheter. Koble til en, og trykk på Koble til igjen.",
+    midiNo: "Denne nettleseren har ikke Web MIDI. Bruk Chrome eller Edge på Android, Windows, Mac eller Linux (ikke iPhone).",
+    midiDenied: "MIDI-tilgangen ble avslått.",
+    clock: "Send MIDI-klokke",
+    midiMap: "Hva som sendes",
+    map: "Hver gud spiller på sin egen MIDI-kanal, med sin virkelige tonehøyde: 1 Helios (Solen), 2 Hermes, 3 Afrodite, 4 Gaia, 5 Ares, 6 Zevs, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupiters måner, 11 alt annet. På et lysbord kan hvilken som helst note på en kanal utløse den gudens cue. Kanal 16 bærer forestillingen: CC 20 seksjonen (intro 0, groove 32, oppbygging 64, drop 96, break 127), CC 21 den samlede lydstyrken, og en note ved hvert seksjonsskifte (36 intro, 37 groove, 38 oppbygging, 39 drop, 40 break). Bordunene på skiven sender også CC 20 på sin egen kanal for lydstyrken sin.",
+    proj: "Projektorvisning",
+    projNote: "Fullskjerm med kontrollene skjult. Trykk på knappen i hjørnet eller trykk Esc for å komme tilbake.",
+    exit: "Avslutt projektorvisning",
+    awake: "Hold skjermen våken",
+    close: "Lukk"
   };
   const LS = { get: (k) => {
     try {
@@ -1268,8 +1268,42 @@
     on: false,
     hits: [],
     held: {},
-    hit(t, f, lvl, len) {
-      if (!this.on || !(f > 0)) return;
+    /* (DISH-PULSE, Martin 5 Dec: "in the house styles the dish should pulse with the music; in the slower dances with no strong rhythm the
+       patterns should merge") the drum strokes (hits with no pitch) are kept too: pulse() is the beat's envelope (each stroke decays in 0.14 s),
+       density() the strokes in the last 4 s, from which the page chooses how fast the dish eases */
+    drums: [],
+    pulse() {
+      const now = performance.now();
+      let p = 0;
+      for (const d of this.drums) {
+        if (d.s > now) continue;
+        const x = d.a * Math.exp(-(now - d.s) / 140);
+        if (x > p) p = x;
+      }
+      return p;
+    },
+    density() {
+      const now = performance.now();
+      let n = 0;
+      for (const d of this.drums) if (d.s <= now && d.s > now - 4e3) n++;
+      return n;
+    },
+    // a note's own flash (a stroke with no pitch within 30 ms of a pitched note of the same voice, either order) is not a drum stroke
+    lp: {},
+    hit(t, f, lvl, len, id) {
+      if (!this.on) return;
+      if (f > 0 && id) {
+        this.lp[id] = t;
+        const s0 = toMs(t);
+        this.drums = this.drums.filter((d) => !(d.id === id && Math.abs(d.s - s0) < 30));
+      }
+      if (!(f > 0)) {
+        if (id && this.lp[id] != null && Math.abs(this.lp[id] - t) < 0.03) return;
+        const s2 = toMs(t);
+        this.drums.push({ s: s2, id, a: Math.max(0.2, Math.min(1, lvl == null ? 0.6 : lvl)) });
+        if (this.drums.length > 96) this.drums.splice(0, 32);
+        return;
+      }
       const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
       this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
       if (this.hits.length > 240) this.hits.splice(0, 60);
@@ -1285,6 +1319,7 @@
         this.hits = [];
         this.held = {};
         this.last = null;
+        this.drums = [];
       }
     },
     /* (DISH-GLOW, Martin 5 Dec: in quiet stretches of Eno-like styles the dish went blank) a note lingers after it ends, fading over 4 s,
@@ -1332,7 +1367,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1384,7 +1419,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {

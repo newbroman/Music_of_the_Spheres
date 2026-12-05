@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Escenario",
-    title: "En vivo y en escena",
-    output: "Salida",
-    hrtf: "Auriculares",
-    stereo: "Altavoces",
+    stage: "Sân khấu",
+    title: "Trực tiếp và sân khấu",
+    output: "Đầu ra",
+    hrtf: "Tai nghe",
+    stereo: "Loa",
     pa: "PA",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 necesita una salida con seis canales, y este dispositivo ofrece {n}. Conecta un ordenador a un receptor 5.1 por HDMI (configurado en PCM multicanal) o usa una tarjeta de sonido USB 5.1. Los teléfonos solo ofrecen estéreo al navegador.",
-    test: "Probar altavoces",
-    outNote: { hrtf: "Colocación 3D completa, para auriculares.", stereo: "Izquierda y derecha sin más, para un par de altavoces.", pa: "Para un PA en una sala: el estéreo se estrecha para que quien esté cerca de un altavoz siga oyendo a todos los dioses.", "5.1": "Sonido envolvente real: cada dios llega desde su propia dirección alrededor de la sala, delante, a los lados o detrás, con los graves en el subwoofer. Altavoces en la disposición estándar 5.1; usa Probar altavoces para comprobar el cableado.", mono: "Todo en ambos altavoces: para un PA mono o un solo altavoz." },
-    midi: "Salida MIDI",
-    midiOff: "Desactivada",
-    midiConnect: "Conectar MIDI",
-    midiNone: "No se han encontrado dispositivos MIDI. Conecta uno y vuelve a pulsar Conectar.",
-    midiNo: "Este navegador no tiene Web MIDI. Usa Chrome o Edge en Android, Windows, Mac o Linux (no en iPhone).",
-    midiDenied: "Se ha denegado el permiso MIDI.",
-    clock: "Enviar reloj MIDI",
-    midiMap: "Qué se envía",
-    map: "Cada dios toca en su propio canal MIDI, con su altura real: 1 Helios (Sol), 2 Hermes, 3 Afrodita, 4 Gea, 5 Ares, 6 Zeus, 7 Crono, 8 Urano, 9 Poseidón, 10 las lunas de Júpiter, 11 todo lo demás. En una mesa de iluminación, cualquier nota de un canal puede disparar la señal de ese dios. El canal 16 lleva el espectáculo: CC 20 la sección (intro 0, groove 32, subida 64, drop 96, break 127), CC 21 el volumen general y una nota en cada cambio de sección (36 intro, 37 groove, 38 subida, 39 drop, 40 break). Los bordones del dial también envían CC 20 en su propio canal con su volumen.",
-    proj: "Vista de proyector",
-    projNote: "Pantalla completa con los controles ocultos. Toca el botón de la esquina o pulsa Esc para volver.",
-    exit: "Salir de la vista de proyector",
-    awake: "Mantener la pantalla encendida",
-    close: "Cerrar"
+    s51No: "5.1 cần đầu ra sáu kênh, mà thiết bị này chỉ có {n}. Hãy nối máy tính với đầu thu 5.1 qua HDMI (đặt ở chế độ PCM đa kênh) hoặc dùng card âm thanh USB 5.1. Điện thoại chỉ cho trình duyệt âm thanh stereo.",
+    test: "Thử loa",
+    outNote: { hrtf: "Định vị 3D đầy đủ, cho tai nghe.", stereo: "Trái và phải đơn giản, cho một cặp loa.", pa: "Cho hệ thống PA trong phòng: dải stereo được thu hẹp để người đứng gần một loa vẫn nghe được mọi vị thần.", "5.1": "Âm thanh vòm thực sự: mỗi vị thần đến từ hướng riêng quanh phòng, phía trước, hai bên hoặc phía sau, với tiếng trầm ở loa siêu trầm. Loa đặt theo bố trí 5.1 chuẩn; dùng Thử loa để kiểm tra dây nối.", mono: "Tất cả ra cả hai loa: cho PA mono hoặc một loa duy nhất." },
+    midi: "Đầu ra MIDI",
+    midiOff: "Tắt",
+    midiConnect: "Kết nối MIDI",
+    midiNone: "Không tìm thấy thiết bị MIDI nào. Hãy cắm một thiết bị rồi nhấn Kết nối lần nữa.",
+    midiNo: "Trình duyệt này không có Web MIDI. Hãy dùng Chrome hoặc Edge trên Android, Windows, Mac hoặc Linux (không phải iPhone).",
+    midiDenied: "Quyền MIDI đã bị từ chối.",
+    clock: "Gửi MIDI clock",
+    midiMap: "Những gì được gửi",
+    map: "Mỗi vị thần chơi trên kênh MIDI riêng, với cao độ thực của mình: 1 Helios (Mặt Trời), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 các mặt trăng của sao Mộc, 11 mọi thứ còn lại. Trên bàn điều khiển ánh sáng, bất kỳ nốt nào trên một kênh đều có thể kích hoạt cue của vị thần đó. Kênh 16 mang thông tin chương trình: CC 20 là phân đoạn (mở đầu 0, groove 32, dâng 64, drop 96, ngắt 127), CC 21 là âm lượng tổng, và một nốt ở mỗi lần đổi phân đoạn (36 mở đầu, 37 groove, 38 dâng, 39 drop, 40 ngắt). Các âm nền trên mặt số cũng gửi CC 20 trên kênh riêng cho âm lượng của chúng.",
+    proj: "Chế độ máy chiếu",
+    projNote: "Toàn màn hình, ẩn các nút điều khiển. Chạm vào nút ở góc hoặc nhấn Esc để quay lại.",
+    exit: "Thoát chế độ máy chiếu",
+    awake: "Giữ màn hình luôn sáng",
+    close: "Đóng"
   };
   const LS = { get: (k) => {
     try {
@@ -1268,8 +1268,42 @@
     on: false,
     hits: [],
     held: {},
-    hit(t, f, lvl, len) {
-      if (!this.on || !(f > 0)) return;
+    /* (DISH-PULSE, Martin 5 Dec: "in the house styles the dish should pulse with the music; in the slower dances with no strong rhythm the
+       patterns should merge") the drum strokes (hits with no pitch) are kept too: pulse() is the beat's envelope (each stroke decays in 0.14 s),
+       density() the strokes in the last 4 s, from which the page chooses how fast the dish eases */
+    drums: [],
+    pulse() {
+      const now = performance.now();
+      let p = 0;
+      for (const d of this.drums) {
+        if (d.s > now) continue;
+        const x = d.a * Math.exp(-(now - d.s) / 140);
+        if (x > p) p = x;
+      }
+      return p;
+    },
+    density() {
+      const now = performance.now();
+      let n = 0;
+      for (const d of this.drums) if (d.s <= now && d.s > now - 4e3) n++;
+      return n;
+    },
+    // a note's own flash (a stroke with no pitch within 30 ms of a pitched note of the same voice, either order) is not a drum stroke
+    lp: {},
+    hit(t, f, lvl, len, id) {
+      if (!this.on) return;
+      if (f > 0 && id) {
+        this.lp[id] = t;
+        const s0 = toMs(t);
+        this.drums = this.drums.filter((d) => !(d.id === id && Math.abs(d.s - s0) < 30));
+      }
+      if (!(f > 0)) {
+        if (id && this.lp[id] != null && Math.abs(this.lp[id] - t) < 0.03) return;
+        const s2 = toMs(t);
+        this.drums.push({ s: s2, id, a: Math.max(0.2, Math.min(1, lvl == null ? 0.6 : lvl)) });
+        if (this.drums.length > 96) this.drums.splice(0, 32);
+        return;
+      }
       const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
       this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
       if (this.hits.length > 240) this.hits.splice(0, 60);
@@ -1285,6 +1319,7 @@
         this.hits = [];
         this.held = {};
         this.last = null;
+        this.drums = [];
       }
     },
     /* (DISH-GLOW, Martin 5 Dec: in quiet stretches of Eno-like styles the dish went blank) a note lingers after it ends, fading over 4 s,
@@ -1332,7 +1367,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1384,7 +1419,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {
@@ -1501,7 +1536,7 @@
   }
   const CANVAS = ["orrery", "dial", "scene"].map((i) => document.getElementById(i)).find(Boolean);
   const css = document.createElement("style");
-  css.textContent = "html.mots-proj,html.mots-proj body{overflow:hidden!important}\nhtml.mots-proj body *{visibility:hidden!important}\nhtml.mots-proj #".concat(CANVAS ? CANVAS.id : "none", '{visibility:visible!important;position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;width:100vw!important;height:calc(100vh - var(--capH,0px))!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;aspect-ratio:auto!important;z-index:9000!important;background:#05060c!important}\n#motsProjX{position:fixed;top:max(12px,1.2vh);right:max(12px,1.2vw);z-index:9001;appearance:none;border:1px solid #c9984f;background:rgba(10,12,24,.7);color:#e9e1cc;border-radius:999px;width:clamp(44px,3.2vw,72px);height:clamp(44px,3.2vw,72px);font:clamp(20px,1.5vw,32px)/1 system-ui,sans-serif;cursor:pointer;transition:opacity .6s;display:none}\nhtml.mots-proj #motsProjX{display:block;visibility:visible!important}html.mots-proj.idle #motsProjX{opacity:0}html.mots-proj.idle{cursor:none}\n#motsCap{display:none;position:fixed;left:3vw;bottom:4vh;z-index:9001;max-width:min(70vw,calc(28vw + 400px));padding:1.6vh 2vw 1.8vh;border-left:4px solid #d4a657;border-radius:14px;background:linear-gradient(180deg,rgba(9,11,24,.72),rgba(9,11,24,.88));font-family:"Alegreya Sans",system-ui,sans-serif;color:#f1e6c8;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.6)}\nhtml.mots-proj #labels,html.mots-proj #labels *{visibility:visible!important}\nhtml.mots-proj #labels{z-index:9000!important}\nhtml.mots-proj #motsCap{display:block;visibility:visible!important}\nhtml.mots-proj #motsCap{left:0;right:0;bottom:0;max-width:none;border-radius:0;border-left:0;border-top:3px solid #d4a657;padding:.7vh 2vw .9vh;background:#13162a}\nhtml.mots-proj #motsCap .k{display:none}\nhtml.mots-proj #motsCap h2{display:inline;font-size:clamp(18px,1.7vw,34px);margin-right:.8em}\nhtml.mots-proj #motsCap p{display:inline;font-size:clamp(14px,1.15vw,24px)}\nhtml.mots-proj #motsCap .d{display:inline;margin:0 0 0 .8em;font-size:clamp(13px,1.05vw,22px)}\nhtml.mots-proj #motsCap *{visibility:visible!important}html.mots-show #motsCap{display:none!important}\n#motsCap:empty{display:none!important}\n#motsCap .d{margin-top:.9vh;font-size:clamp(15px,1.45vw,30px);color:#a9c8ee;font-variant-numeric:tabular-nums;letter-spacing:.02em}\n#motsClk{position:fixed;top:max(12px,1.2vh);right:calc(max(12px,1.2vw) + clamp(52px,3.8vw,84px));z-index:9001;display:none;appearance:none;border:1px solid #c9984f;background:rgba(10,12,24,.7);color:#e9e1cc;border-radius:999px;width:clamp(44px,3.2vw,72px);height:clamp(44px,3.2vw,72px);font:clamp(18px,1.3vw,28px)/1 system-ui,sans-serif;cursor:pointer;transition:opacity .4s}\n.motsTp{position:fixed;top:max(12px,1.2vh);z-index:9001;display:none;appearance:none;border:1px solid #c9984f;background:rgba(10,12,24,.7);color:#e9e1cc;border-radius:999px;width:clamp(44px,3.2vw,72px);height:clamp(44px,3.2vw,72px);font:clamp(17px,1.25vw,27px)/1 system-ui,sans-serif;cursor:pointer;transition:opacity .4s;padding:0}\n#motsPP{right:calc(max(12px,1.2vw) + 3*clamp(52px,3.8vw,84px))}#motsStop{right:calc(max(12px,1.2vw) + 2*clamp(52px,3.8vw,84px))}\nhtml.mots-proj .motsTp{display:block;visibility:visible!important}html.mots-proj.idle .motsTp{opacity:0}html.mots-show .motsTp{display:none!important}\nhtml.mots-proj #motsClk{display:block;visibility:visible!important}html.mots-proj.idle #motsClk{opacity:0}#motsClk[aria-pressed=false]{opacity:.55}\n#motsCap .k{font-size:clamp(13px,1.15vw,26px);letter-spacing:.14em;color:#d4a657;margin-bottom:.5vh;font-family:"GFS Didot",Georgia,serif}\n#motsCap h2{margin:0;font:400 clamp(28px,3.4vw,72px)/1.1 "GFS Didot",Georgia,serif;color:#f1e6c8;text-wrap:balance}\n#motsCap p{margin:.6vh 0 0;font-size:clamp(16px,1.6vw,34px);line-height:1.35;color:#dcd3bc}\n#stPanel{--u:clamp(15px,10px + .4vw,26px);position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(32em,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#13162a;color:#e9e1cc;border:1px solid #c9984f;border-radius:12px;padding:1em 1.1em;font:var(--u)/1.45 "Alegreya Sans",system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}\n#stPanel h2{font:400 1.5em/1.2 "GFS Didot",Georgia,serif;margin:0 0 .5em;color:#e9d093}#stPanel h3{font:600 .78em/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#aea791;margin:1em 0 .4em}\n#stPanel .seg{display:flex;flex-wrap:wrap;border:1px solid #3a4068;border-radius:8px;overflow:hidden}#stPanel .seg button{flex:1 1 auto;appearance:none;border:0;border-right:1px solid #3a4068;background:transparent;color:#e9e1cc;padding:.6em .7em;font:inherit;cursor:pointer;min-height:44px}\n#stPanel .seg button:last-child{border-right:0}#stPanel .seg button[aria-pressed="true"]{background:#2a2414;color:#e9d093}\n#stPanel .b{appearance:none;border:1px solid #c9984f;background:transparent;color:#e9d093;border-radius:999px;padding:.6em 1.1em;font:inherit;cursor:pointer;min-height:44px}\n#stPanel .b:hover{background:rgba(201,152,79,.12)}\n#stPanel select{width:100%;margin-top:6px;background:#0c0e1c;color:#e9e1cc;border:1px solid #3a4068;border-radius:8px;padding:.5em;font:inherit;min-height:44px}\n#stPanel .n{color:#aea791;font-size:.93em;margin:6px 0 0}#stPanel label{display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer;min-height:44px}#stPanel label input{width:1.1em;height:1.1em;accent-color:#c9984f}#stPanel details{margin-top:8px;color:#aea791;font-size:.93em}#stPanel summary{cursor:pointer;color:#e9e1cc;min-height:44px;display:flex;align-items:center;gap:.5em;list-style:none}#stPanel summary::-webkit-details-marker{display:none}#stPanel summary::before{content:"▸";color:#c9984f;font-size:.9em;flex:0 0 auto;transition:transform .2s}#stPanel details[open]>summary::before{transform:rotate(90deg)}#stPanel details>p{margin:.4em 0 0 1.3em}@media (prefers-reduced-motion:reduce){#stPanel summary::before{transition:none}}\n#stPanel .row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:1em;flex-wrap:wrap}\n#stPanel :focus-visible{outline:3px solid #c9984f;outline-offset:2px}\n#stMeter{display:block;width:100%;height:44px;border:1px solid #3a4068;border-radius:8px;margin-top:4px}\n/* (PROJ-SMALL, Martin 4 Dec: "in full screen mode make the playback, pause and rewind buttons etc smaller") the full view\'s buttons a\n   third smaller, closer together, and the view switch (Sky | Score | Dish) scaled to match; they still fade when not touched */\nhtml.mots-proj #motsProjX,html.mots-proj #motsClk,html.mots-proj #motsPP,html.mots-proj #motsStop{width:clamp(30px,2.2vw,48px);height:clamp(30px,2.2vw,48px);font-size:clamp(14px,1vw,20px)}\nhtml.mots-proj #motsClk{right:calc(max(10px,1vw) + clamp(36px,2.6vw,56px))}html.mots-proj #motsStop{right:calc(max(10px,1vw) + 2*clamp(36px,2.6vw,56px))}html.mots-proj #motsPP{right:calc(max(10px,1vw) + 3*clamp(36px,2.6vw,56px))}\nhtml.mots-proj #motsProjX{right:max(10px,1vw);top:max(10px,1vh)}html.mots-proj #motsClk,html.mots-proj #motsPP,html.mots-proj #motsStop{top:max(10px,1vh)}\nhtml.mots-proj #floorSw{transform:scale(.78);transform-origin:top left}');
+  css.textContent = "html.mots-proj,html.mots-proj body{overflow:hidden!important}\nhtml.mots-proj body *{visibility:hidden!important}\nhtml.mots-proj #".concat(CANVAS ? CANVAS.id : "none", '{visibility:visible!important;position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;width:100vw!important;height:calc(100vh - var(--capH,0px))!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;aspect-ratio:auto!important;z-index:9000!important;background:#05060c!important}\n#motsProjX{position:fixed;top:max(12px,1.2vh);right:max(12px,1.2vw);z-index:9001;appearance:none;border:1px solid #c9984f;background:rgba(10,12,24,.7);color:#e9e1cc;border-radius:999px;width:clamp(44px,3.2vw,72px);height:clamp(44px,3.2vw,72px);font:clamp(20px,1.5vw,32px)/1 system-ui,sans-serif;cursor:pointer;transition:opacity .6s;display:none}\nhtml.mots-proj #motsProjX{display:block;visibility:visible!important}html.mots-proj.idle #motsProjX{opacity:0}html.mots-proj.idle{cursor:none}\n#motsCap{display:none;position:fixed;left:3vw;bottom:4vh;z-index:9001;max-width:min(70vw,calc(28vw + 400px));padding:1.6vh 2vw 1.8vh;border-left:4px solid #d4a657;border-radius:14px;background:linear-gradient(180deg,rgba(9,11,24,.72),rgba(9,11,24,.88));font-family:"Alegreya Sans",system-ui,sans-serif;color:#f1e6c8;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.6)}\nhtml.mots-proj #labels,html.mots-proj #labels *{visibility:visible!important}\nhtml.mots-proj #labels{z-index:9000!important}\nhtml.mots-proj #motsCap{display:block;visibility:visible!important}\nhtml.mots-proj #motsCap{left:0;right:0;bottom:0;max-width:none;border-radius:0;border-left:0;border-top:3px solid #d4a657;padding:.7vh 2vw .9vh;background:#13162a}\nhtml.mots-proj #motsCap .k{display:none}\nhtml.mots-proj #motsCap h2{display:inline;font-size:clamp(18px,1.7vw,34px);margin-right:.8em}\nhtml.mots-proj #motsCap p{display:inline;font-size:clamp(14px,1.15vw,24px)}\nhtml.mots-proj #motsCap .d{display:inline;margin:0 0 0 .8em;font-size:clamp(13px,1.05vw,22px)}\nhtml.mots-proj #motsCap *{visibility:visible!important}html.mots-show #motsCap{display:none!important}\n#motsCap:empty{display:none!important}\n#motsCap .d{margin-top:.9vh;font-size:clamp(15px,1.45vw,30px);color:#a9c8ee;font-variant-numeric:tabular-nums;letter-spacing:.02em}\n#motsClk{position:fixed;top:max(12px,1.2vh);right:calc(max(12px,1.2vw) + clamp(52px,3.8vw,84px));z-index:9001;display:none;appearance:none;border:1px solid #c9984f;background:rgba(10,12,24,.7);color:#e9e1cc;border-radius:999px;width:clamp(44px,3.2vw,72px);height:clamp(44px,3.2vw,72px);font:clamp(18px,1.3vw,28px)/1 system-ui,sans-serif;cursor:pointer;transition:opacity .4s}\n.motsTp{position:fixed;top:max(12px,1.2vh);z-index:9001;display:none;appearance:none;border:1px solid #c9984f;background:rgba(10,12,24,.7);color:#e9e1cc;border-radius:999px;width:clamp(44px,3.2vw,72px);height:clamp(44px,3.2vw,72px);font:clamp(17px,1.25vw,27px)/1 system-ui,sans-serif;cursor:pointer;transition:opacity .4s;padding:0}\n#motsPP{right:calc(max(12px,1.2vw) + 3*clamp(52px,3.8vw,84px))}#motsStop{right:calc(max(12px,1.2vw) + 2*clamp(52px,3.8vw,84px))}\nhtml.mots-proj .motsTp{display:block;visibility:visible!important}html.mots-proj.idle .motsTp{opacity:0}html.mots-show .motsTp{display:none!important}\nhtml.mots-proj #motsClk{display:block;visibility:visible!important}html.mots-proj.idle #motsClk{opacity:0}#motsClk[aria-pressed=false]{opacity:.55}\n#motsCap .k{font-size:clamp(13px,1.15vw,26px);letter-spacing:.14em;color:#d4a657;margin-bottom:.5vh;font-family:"Playfair Display","Playfair Display","GFS Didot",Georgia,serif}\n#motsCap h2{margin:0;font:400 clamp(28px,3.4vw,72px)/1.1 "Playfair Display","Playfair Display","GFS Didot",Georgia,serif;color:#f1e6c8;text-wrap:balance}\n#motsCap p{margin:.6vh 0 0;font-size:clamp(16px,1.6vw,34px);line-height:1.35;color:#dcd3bc}\n#stPanel{--u:clamp(15px,10px + .4vw,26px);position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(32em,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#13162a;color:#e9e1cc;border:1px solid #c9984f;border-radius:12px;padding:1em 1.1em;font:var(--u)/1.45 "Alegreya Sans",system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}\n#stPanel h2{font:400 1.5em/1.2 "Playfair Display","Playfair Display","GFS Didot",Georgia,serif;margin:0 0 .5em;color:#e9d093}#stPanel h3{font:600 .78em/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#aea791;margin:1em 0 .4em}\n#stPanel .seg{display:flex;flex-wrap:wrap;border:1px solid #3a4068;border-radius:8px;overflow:hidden}#stPanel .seg button{flex:1 1 auto;appearance:none;border:0;border-right:1px solid #3a4068;background:transparent;color:#e9e1cc;padding:.6em .7em;font:inherit;cursor:pointer;min-height:44px}\n#stPanel .seg button:last-child{border-right:0}#stPanel .seg button[aria-pressed="true"]{background:#2a2414;color:#e9d093}\n#stPanel .b{appearance:none;border:1px solid #c9984f;background:transparent;color:#e9d093;border-radius:999px;padding:.6em 1.1em;font:inherit;cursor:pointer;min-height:44px}\n#stPanel .b:hover{background:rgba(201,152,79,.12)}\n#stPanel select{width:100%;margin-top:6px;background:#0c0e1c;color:#e9e1cc;border:1px solid #3a4068;border-radius:8px;padding:.5em;font:inherit;min-height:44px}\n#stPanel .n{color:#aea791;font-size:.93em;margin:6px 0 0}#stPanel label{display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer;min-height:44px}#stPanel label input{width:1.1em;height:1.1em;accent-color:#c9984f}#stPanel details{margin-top:8px;color:#aea791;font-size:.93em}#stPanel summary{cursor:pointer;color:#e9e1cc;min-height:44px;display:flex;align-items:center;gap:.5em;list-style:none}#stPanel summary::-webkit-details-marker{display:none}#stPanel summary::before{content:"▸";color:#c9984f;font-size:.9em;flex:0 0 auto;transition:transform .2s}#stPanel details[open]>summary::before{transform:rotate(90deg)}#stPanel details>p{margin:.4em 0 0 1.3em}@media (prefers-reduced-motion:reduce){#stPanel summary::before{transition:none}}\n#stPanel .row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:1em;flex-wrap:wrap}\n#stPanel :focus-visible{outline:3px solid #c9984f;outline-offset:2px}\n#stMeter{display:block;width:100%;height:44px;border:1px solid #3a4068;border-radius:8px;margin-top:4px}\n/* (PROJ-SMALL, Martin 4 Dec: "in full screen mode make the playback, pause and rewind buttons etc smaller") the full view\'s buttons a\n   third smaller, closer together, and the view switch (Sky | Score | Dish) scaled to match; they still fade when not touched */\nhtml.mots-proj #motsProjX,html.mots-proj #motsClk,html.mots-proj #motsPP,html.mots-proj #motsStop{width:clamp(30px,2.2vw,48px);height:clamp(30px,2.2vw,48px);font-size:clamp(14px,1vw,20px)}\nhtml.mots-proj #motsClk{right:calc(max(10px,1vw) + clamp(36px,2.6vw,56px))}html.mots-proj #motsStop{right:calc(max(10px,1vw) + 2*clamp(36px,2.6vw,56px))}html.mots-proj #motsPP{right:calc(max(10px,1vw) + 3*clamp(36px,2.6vw,56px))}\nhtml.mots-proj #motsProjX{right:max(10px,1vw);top:max(10px,1vh)}html.mots-proj #motsClk,html.mots-proj #motsPP,html.mots-proj #motsStop{top:max(10px,1vh)}\nhtml.mots-proj #floorSw{transform:scale(.78);transform-origin:top left}');
   document.head.appendChild(css);
   const X = document.createElement("button");
   X.id = "motsProjX";

@@ -29,13 +29,14 @@ function make(cv,o){
   const MODEF=new Map();
   /* (DISH-EASE, Martin 5 Dec: "in Eno the dish doesn't slowly evolve, the pattern jumps") with o.smooth (seconds) a new pattern is eased in:
      every frame the picture moves part of the way toward it (time constant o.smooth), and keeps moving after the notes have settled */
-  const SM=o&&o.smooth||0;let sm=null,tg=null,blend=false,NOW=0,lastT=0;
+  let SM=o&&o.smooth||0;let sm=null,tg=null,blend=false,NOW=0,lastT=0;
   function present(){if(!SM){cx.putImageData(img,0,0);return}if(!sm){sm=new Float32Array(px.length);tg=new Float32Array(px.length);for(let q=0;q<px.length;q++)sm[q]=px[q];lastT=NOW}
     for(let q=0;q<px.length;q++)tg[q]=px[q];blend=true;step()}
   function step(){const dt=Math.min(.2,Math.max(0,(NOW-lastT)/1000));lastT=NOW;const k=1-Math.exp(-dt/SM);let mx=0;
     for(let q=0;q<px.length;q++){if((q&3)===3)continue;const df=tg[q]-sm[q];sm[q]+=k*df;const a=df<0?-df:df;if(a>mx)mx=a;px[q]=sm[q]}
     cx.putImageData(img,0,0);if(mx<1.5)blend=false}
   const api={
+    smooth(v){if(SM&&v>0)SM=v},
     set(t,b){tones=(t||[]).filter(x=>x&&x.f>0&&x.a>0);base=b||0},
     sym(v){d=+v||0},
     fractal(v){fr=+v||0},
@@ -244,7 +245,10 @@ function view(o){
     const px=Math.min(1024,Math.round(r.width*Math.min(2,window.devicePixelRatio||1)));if(px!==pW){pW=plc.width=plc.height=px}
     const x=plc.getContext('2d'),m=Math.min(S.width,S.height);x.clearRect(0,0,px,px);x.save();x.beginPath();x.arc(px/2,px/2,px/2,0,Math.PI*2);x.clip();
     x.drawImage(S,(S.width-m)/2,(S.height-m)/2,m,m,0,0,px,px);x.restore()};
-  const tick=now=>{raf=requestAnimationFrame(tick);if(now-last<1000/30||document.hidden)return;last=now;let t=[];try{t=o.tones()||[]}catch(e){}cur.set(t,0);cur.frame(now);if(pOn)drawPl();feel(t,now)};
+  const tick=now=>{raf=requestAnimationFrame(tick);if(now-last<1000/30||document.hidden)return;last=now;let t=[];try{t=o.tones()||[]}catch(e){}if(o.ease){try{const e=o.ease();D.smooth(e);if(B)B.smooth(e)}catch(e){}}cur.set(t,0);cur.frame(now);
+    /* (DISH-PULSE) a page with a beat (o.pulse(): 0–1) makes the dish brighten and swell a little on each stroke */
+    if(o.pulse){let pv=0;try{pv=Math.max(0,Math.min(1,o.pulse()))}catch(e){}const c=full?big:small;c.style.filter=pv>.02?`brightness(${(1+.55*pv).toFixed(3)})`:'';c.style.transform=pv>.02?`scale(${(1+.025*pv).toFixed(4)})`:''}
+    if(pOn)drawPl();feel(t,now)};
   const show=v=>{if(!v){setFull(false);try{vStop()}catch(e){}}on=v;ov.hidden=!v;btn.setAttribute('aria-pressed',String(v));LS.set(key,v?'1':'0');if(v&&!raf)raf=requestAnimationFrame(tick);if(!v&&raf){cancelAnimationFrame(raf);raf=0}};
   btn.onclick=()=>show(!on);if(LS.get(key,'0')==='1')show(true);
   return {show,full:setFull,buzz:setBuzz,planets:setPl,get planetsOn(){return pOn},get buzzing(){return buzz},label:T.dish,btn,get on(){return on},get isFull(){return full}}}

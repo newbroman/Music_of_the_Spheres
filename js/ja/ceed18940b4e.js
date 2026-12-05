@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Palco",
-    title: "Ao vivo e no palco",
-    output: "Saída",
-    hrtf: "Fones de ouvido",
-    stereo: "Caixas de som",
+    stage: "ステージ",
+    title: "ライブとステージ",
+    output: "出力",
+    hrtf: "ヘッドホン",
+    stereo: "スピーカー",
     pa: "PA",
-    mono: "Mono",
+    mono: "モノラル",
     "5.1": "5.1",
-    s51No: "O 5.1 precisa de uma saída com seis canais, e este dispositivo oferece {n}. Conecte um computador a um receiver 5.1 via HDMI (configurado para PCM multicanal) ou use uma placa de som USB 5.1. Celulares só oferecem estéreo ao navegador.",
-    test: "Testar caixas de som",
-    outNote: { hrtf: "Posicionamento 3D completo, para fones de ouvido.", stereo: "Simplesmente esquerda e direita, para um par de caixas de som.", pa: "Para um PA numa sala: o estéreo é estreitado para que quem está perto de uma caixa ainda ouça todos os deuses.", "5.1": "Surround de verdade: cada deus vem da sua própria direção na sala, à frente, dos lados ou atrás, com o grave no subwoofer. Caixas no layout padrão 5.1; use “Testar caixas de som” para conferir a ligação.", mono: "Tudo nas duas caixas: para um PA mono ou uma única caixa de som." },
-    midi: "Saída MIDI",
-    midiOff: "Desligado",
-    midiConnect: "Conectar MIDI",
-    midiNone: "Nenhum dispositivo MIDI encontrado. Conecte um e pressione “Conectar MIDI” de novo.",
-    midiNo: "Este navegador não tem Web MIDI. Use o Chrome ou o Edge no Android, Windows, Mac ou Linux (não no iPhone).",
-    midiDenied: "A permissão de MIDI foi recusada.",
-    clock: "Enviar MIDI clock",
-    midiMap: "O que é enviado",
-    map: "Cada deus toca no seu próprio canal MIDI, com a sua altura real: 1 Hélio (Sol), 2 Hermes, 3 Afrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Cronos, 8 Ouranos, 9 Poseidon, 10 luas de Júpiter, 11 todo o resto. Numa mesa de iluminação, qualquer nota num canal pode disparar a deixa daquele deus. O canal 16 conduz o show: CC 20 a seção (intro 0, groove 32, subida 64, drop 96, break 127), CC 21 o volume geral, e uma nota a cada mudança de seção (36 intro, 37 groove, 38 subida, 39 drop, 40 break). Os bordões do mostrador também enviam CC 20 no seu próprio canal, com o volume deles.",
-    proj: "Modo projetor",
-    projNote: "Tela cheia, com os controles ocultos. Toque no botão do canto ou pressione Esc para voltar.",
-    exit: "Sair do modo projetor",
-    awake: "Manter a tela ligada",
-    close: "Fechar"
+    s51No: "5.1には6チャンネルの出力が必要ですが、このデバイスは{n}チャンネルです。コンピューターをHDMIで5.1レシーバーに接続する (マルチチャンネルPCMに設定) か、5.1対応のUSBサウンドカードを使ってください。スマートフォンのブラウザーはステレオのみです。",
+    test: "スピーカーテスト",
+    outNote: { hrtf: "ヘッドホン向けの完全な3D定位。", stereo: "左右だけのシンプルな定位。スピーカー1組向け。", pa: "会場のPA向け：ステレオの幅を狭め、片方のスピーカーの近くにいる人にもすべての神が聞こえるようにします。", "5.1": "本格的なサラウンド：各神が部屋の前方、側方、後方それぞれの方向から聞こえ、低音はサブウーファーから出ます。スピーカーは標準的な5.1配置にし、「スピーカーテスト」で配線を確認してください。", mono: "すべてを両方のスピーカーから：モノラルのPAや、スピーカー1台向け。" },
+    midi: "MIDI出力",
+    midiOff: "オフ",
+    midiConnect: "MIDIに接続",
+    midiNone: "MIDIデバイスが見つかりません。接続してから、もう一度「MIDIに接続」を押してください。",
+    midiNo: "このブラウザーはWeb MIDIに対応していません。Android、Windows、Mac、LinuxのChromeまたはEdgeを使ってください (iPhoneは不可)。",
+    midiDenied: "MIDIの使用が許可されませんでした。",
+    clock: "MIDIクロックを送信",
+    midiMap: "送信される内容",
+    map: "各神はそれぞれ専用のMIDIチャンネルで、実際の音高のまま演奏します：1 ヘリオス (太陽)、2 ヘルメス、3 アプロディーテー、4 ガイア、5 アレス、6 ゼウス、7 クロノス、8 ウラノス、9 ポセイドン、10 木星の衛星、11 その他すべて。照明卓では、各チャンネルのどのノートでもその神のキューを発動できます。チャンネル16はショー全体を伝えます：CC 20 がセクション (イントロ 0、グルーヴ 32、ビルド 64、ドロップ 96、ブレイク 127)、CC 21 が全体の音量、そしてセクションが変わるたびにノート1つ (36 イントロ、37 グルーヴ、38 ビルド、39 ドロップ、40 ブレイク)。星図上のドローンも、それぞれのチャンネルでCC 20を送って音量を伝えます。",
+    proj: "プロジェクター表示",
+    projNote: "コントロールを隠した全画面表示です。隅のボタンをタップするか、Escを押すと戻ります。",
+    exit: "プロジェクター表示を終了",
+    awake: "画面をオンのままにする",
+    close: "閉じる"
   };
   const LS = { get: (k) => {
     try {
@@ -1268,8 +1268,42 @@
     on: false,
     hits: [],
     held: {},
-    hit(t, f, lvl, len) {
-      if (!this.on || !(f > 0)) return;
+    /* (DISH-PULSE, Martin 5 Dec: "in the house styles the dish should pulse with the music; in the slower dances with no strong rhythm the
+       patterns should merge") the drum strokes (hits with no pitch) are kept too: pulse() is the beat's envelope (each stroke decays in 0.14 s),
+       density() the strokes in the last 4 s, from which the page chooses how fast the dish eases */
+    drums: [],
+    pulse() {
+      const now = performance.now();
+      let p = 0;
+      for (const d of this.drums) {
+        if (d.s > now) continue;
+        const x = d.a * Math.exp(-(now - d.s) / 140);
+        if (x > p) p = x;
+      }
+      return p;
+    },
+    density() {
+      const now = performance.now();
+      let n = 0;
+      for (const d of this.drums) if (d.s <= now && d.s > now - 4e3) n++;
+      return n;
+    },
+    // a note's own flash (a stroke with no pitch within 30 ms of a pitched note of the same voice, either order) is not a drum stroke
+    lp: {},
+    hit(t, f, lvl, len, id) {
+      if (!this.on) return;
+      if (f > 0 && id) {
+        this.lp[id] = t;
+        const s0 = toMs(t);
+        this.drums = this.drums.filter((d) => !(d.id === id && Math.abs(d.s - s0) < 30));
+      }
+      if (!(f > 0)) {
+        if (id && this.lp[id] != null && Math.abs(this.lp[id] - t) < 0.03) return;
+        const s2 = toMs(t);
+        this.drums.push({ s: s2, id, a: Math.max(0.2, Math.min(1, lvl == null ? 0.6 : lvl)) });
+        if (this.drums.length > 96) this.drums.splice(0, 32);
+        return;
+      }
       const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
       this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
       if (this.hits.length > 240) this.hits.splice(0, 60);
@@ -1285,6 +1319,7 @@
         this.hits = [];
         this.held = {};
         this.last = null;
+        this.drums = [];
       }
     },
     /* (DISH-GLOW, Martin 5 Dec: in quiet stretches of Eno-like styles the dish went blank) a note lingers after it ends, fading over 4 s,
@@ -1332,7 +1367,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1384,7 +1419,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
-    DT.hit(t, f, lvl, len);
+    DT.hit(t, f, lvl, len, id);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {
