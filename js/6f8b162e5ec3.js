@@ -27,6 +27,14 @@ function make(cv,o){
   let tones=[],base=0,d=0,fr=0,peak=1e-9,colour=true,lastKey='',t0=performance.now(),style='plate';
   const PR=new Float32Array(W*W),PT=new Float32Array(W*W);for(let y=0;y<W;y++)for(let x=0;x<W;x++){const dx=(x-W/2+.5)/(W/2),dy=(y-W/2+.5)/(W/2);PR[y*W+x]=Math.sqrt(dx*dx+dy*dy);PT[y*W+x]=Math.atan2(dy,dx)}
   const MODEF=new Map();
+  /* (DISH-EASE, Martin 5 Dec: "in Eno the dish doesn't slowly evolve, the pattern jumps") with o.smooth (seconds) a new pattern is eased in:
+     every frame the picture moves part of the way toward it (time constant o.smooth), and keeps moving after the notes have settled */
+  const SM=o&&o.smooth||0;let sm=null,tg=null,blend=false,NOW=0,lastT=0;
+  function present(){if(!SM){cx.putImageData(img,0,0);return}if(!sm){sm=new Float32Array(px.length);tg=new Float32Array(px.length);for(let q=0;q<px.length;q++)sm[q]=px[q];lastT=NOW}
+    for(let q=0;q<px.length;q++)tg[q]=px[q];blend=true;step()}
+  function step(){const dt=Math.min(.2,Math.max(0,(NOW-lastT)/1000));lastT=NOW;const k=1-Math.exp(-dt/SM);let mx=0;
+    for(let q=0;q<px.length;q++){if((q&3)===3)continue;const df=tg[q]-sm[q];sm[q]+=k*df;const a=df<0?-df:df;if(a>mx)mx=a;px[q]=sm[q]}
+    cx.putImageData(img,0,0);if(mx<1.5)blend=false}
   const api={
     set(t,b){tones=(t||[]).filter(x=>x&&x.f>0&&x.a>0);base=b||0},
     sym(v){d=+v||0},
@@ -40,7 +48,7 @@ function make(cv,o){
       // (DISH-LIGHT, 3 Dec) the picture is steady, so it is drawn again only when something changes: a note moving by a twentieth of a
       // semitone or more, a level by 3 %, or the style, symmetry, fractal or colour; a still chord costs nothing after its first frame
       const key=style+'|'+d+'|'+fr+'|'+colour+'|'+base+'|'+tones.map(t=>Math.round(240*Math.log2(t.f))+':'+Math.round(t.a*1000/Math.max(.001,tones[0].a)/30)).join(',');
-      if(key===lastKey)return tones.length;lastKey=key;
+      NOW=now||performance.now();if(key===lastKey){if(blend)step();return tones.length}lastKey=key;
       if(style==='plate')return plateFrame();
       // (DISH-STEADY, Martin 3 Dec: "the dish image keeps moving - shouldn't it be stable?") what is drawn is the pattern averaged over time, as sand on
       // a Chladni plate or the ripples in Faraday's dish settle: waves of one pitch (a tone's directions) add before squaring, waves of different
@@ -63,7 +71,7 @@ function make(cv,o){
         }});
       }
       finish(T,.85);
-      cx.putImageData(img,0,0);return T.length}
+      present();return T.length}
   };
   /* (CHLADNI, Martin 3 Dec: "base note now acts as a zoom and there is no structure in the pattern"; his choice: a Chladni plate) a round plate,
      simplified as a membrane fixed at its rim: its shapes are J_m(j_mn r)·cos(mθ), m spokes (nodal diameters) and n rings. A pitch chooses the
@@ -76,9 +84,11 @@ function make(cv,o){
     if(MODEF.size>64)MODEF.clear();MODEF.set(key,F);return F}
   function plateFrame(){
     acc.fill(0);aR.fill(0);aG.fill(0);aB.fill(0);const T=tones.slice().sort((a,b)=>b.a-a.a).slice(0,24);
-    T.forEach(tn=>{const mn=BZ.nearest(Math.min(40,.8*Math.sqrt(tn.f)));addE(modeField(mn[0],mn[1]),tn.a*tn.a,hueRGB(tn.f),true)});
+    /* (DISH-HIGH, Martin 5 Dec: Eno's piano did not change the dish) a pitch above the finest shape (j 40, ~2500 Hz) is taken down by octaves
+       into range, so high notes keep shapes of their own instead of all landing on the same finest one */
+    T.forEach(tn=>{let jf=.8*Math.sqrt(tn.f);while(jf>40)jf/=Math.SQRT2;const mn=BZ.nearest(jf);addE(modeField(mn[0],mn[1]),tn.a*tn.a,hueRGB(tn.f),true)});
     finish(T,.8);
-    cx.putImageData(img,0,0);return T.length}
+    present();return T.length}
   /* (DISH-COLOUR, Martin 3 Dec: "can you add more colour") each note its own colour, round the colour wheel in the order of fifths (C red, G orange,
      D yellow … so notes a fifth apart sit side by side and a consonance blends gently); a pixel takes the colours of the notes vibrating there,
      weighted by their energy; brightness as before (dark where the plate is still, white-hot where it moves most). colour:false keeps the gold. */
@@ -175,13 +185,13 @@ function view(o){
   /* (DISH-ONEFULL, Martin 5 Dec: "two fullscreen buttons in the sky pane, we only need one") where the page has its own full view the dish's ⛶ goes */
   if(o.fullView)ov.classList.add('nofull');
   o.host.appendChild(ov);
-  const D=make(ov.querySelector('canvas'),{W:150});D.sym(+LS.get('mots.dish.sym','0'));D.fractal(+LS.get('mots.dish.fr','0'));D.style(LS.get('mots.dish.style','plate'));
+  const D=make(ov.querySelector('canvas'),{W:150,smooth:.9});D.sym(+LS.get('mots.dish.sym','0'));D.fractal(+LS.get('mots.dish.fr','0'));D.style(LS.get('mots.dish.style','plate'));
   /* DISH-FULL (Martin 3 Dec: "enlarge it so it becomes full screen"): the ⛶ button lays the dish over the whole screen (the browser's full screen
      where allowed, else a fixed layer), drawn by a finer engine (256 px) made on first use; Esc, Back or ⛶ again returns */
   let B=null,cur=D,full=false;const big=ov.querySelector('.dishbig'),small=ov.querySelector('.dishc:not(.dishbig)'),fb=ov.querySelector('.dishfull');
   const syncE=E=>{E.style(D.styleNow);E.sym(D.symmetry);E.fractal(D.frac)};
   const setFull=v=>{if(v===full)return;full=v;ov.classList.toggle('full',v);fb.setAttribute('aria-pressed',String(v));fb.setAttribute('aria-label',v?T.fullX:T.full);fb.title=v?T.fullX:T.full;
-    if(v&&!B)B=make(big,{W:256});if(B)syncE(B);cur=v?B:D;big.hidden=!v;small.hidden=v;
+    if(v&&!B)B=make(big,{W:256,smooth:.9});if(B)syncE(B);cur=v?B:D;big.hidden=!v;small.hidden=v;
     /* (DISH-FULL-APP, Martin 4 Dec: in the app the ⛶ did not fill the screen) the whole page goes full screen, as Dance's show does (the app's
        WebView shows a page, not a single element, full screen), and the fixed layer covers it */
     const H=document.documentElement;try{if(v&&H.requestFullscreen&&!document.fullscreenElement)H.requestFullscreen().catch(()=>{});if(!v&&document.fullscreenElement===H&&!H.classList.contains('mots-proj'))document.exitFullscreen().catch(()=>{})}catch(e){}};
