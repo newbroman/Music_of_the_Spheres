@@ -1968,7 +1968,48 @@
   };
   MOTS.commercial = () => LS.get("mots.sup.large") === "1";
   MOTS.playApp = () => inPlayApp();
-  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") : "");
+  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") + (MOTS.keepAudible ? " · keep-audible " + MOTS.keepAudible() : "") : "");
+  (() => {
+    if (!window.MotsNative) return;
+    let kc = null;
+    const W = () => window.MOTS_WA && MOTS_WA.on && MOTS_WA.real && MOTS_WA.real.AudioContext;
+    const make = () => {
+      if (kc || !W()) return;
+      try {
+        kc = (() => {
+          try {
+            return new MOTS_WA.real.AudioContext({ latencyHint: "playback" });
+          } catch (e) {
+            return new MOTS_WA.real.AudioContext();
+          }
+        })();
+        const o = kc.createOscillator(), g = kc.createGain();
+        o.frequency.value = 30;
+        g.gain.value = 1e-3;
+        o.connect(g);
+        g.connect(kc.destination);
+        o.start();
+        kc.suspend();
+      } catch (e) {
+        kc = null;
+      }
+    };
+    addEventListener("pointerdown", make, { capture: true, passive: true });
+    const sync = () => {
+      if (!kc) return;
+      const c = MOTS.audioCtx && MOTS.audioCtx(), run = c && c.state === "running";
+      try {
+        if (document.hidden && run) kc.resume();
+        else kc.suspend();
+      } catch (e) {
+      }
+    };
+    document.addEventListener("visibilitychange", sync);
+    setInterval(() => {
+      if (document.hidden) sync();
+    }, 5e3);
+    MOTS.keepAudible = () => kc ? kc.state : "none";
+  })();
   MOTS.tierL = () => ts().l;
   const owned = () => {
     const o = new Set((LS.get("mots.sup.own") || "").split(",").filter(Boolean));

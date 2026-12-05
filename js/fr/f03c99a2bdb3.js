@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Scena",
-    title: "Na żywo i na scenie",
-    output: "Wyjście",
-    hrtf: "Słuchawki",
-    stereo: "Głośniki",
-    pa: "Nagłośnienie",
+    stage: "Scène",
+    title: "Direct et scène",
+    output: "Sortie",
+    hrtf: "Casque",
+    stereo: "Enceintes",
+    pa: "Sono",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 wymaga wyjścia z sześcioma kanałami, a to urządzenie ma ich {n}. Podłącz komputer do amplitunera 5.1 przez HDMI (ustawionego na wielokanałowy PCM) albo użyj karty dźwiękowej USB 5.1. Telefony dają przeglądarce tylko stereo.",
-    test: "Test głośników",
-    outNote: { "5.1": "Prawdziwy dźwięk przestrzenny: każdy bóg dochodzi ze swojego kierunku w sali, z przodu, z boku lub z tyłu, a bas idzie do subwoofera. Głośniki w standardowym układzie 5.1; przyciskiem „Test głośników” sprawdzisz podłączenie.", hrtf: "Pełne rozmieszczenie 3D, do słuchawek.", stereo: "Zwykłe lewo i prawo, do pary głośników.", pa: "Do nagłośnienia w sali: stereo jest zawężone, by osoby przy jednym głośniku słyszały każdego boga.", mono: "Wszystko w obu głośnikach: do nagłośnienia mono albo jednego głośnika." },
-    midi: "Wyjście MIDI",
-    midiOff: "Wyłączone",
-    midiConnect: "Połącz MIDI",
-    midiNone: "Nie znaleziono urządzeń MIDI. Podłącz je i naciśnij „Połącz” ponownie.",
-    midiNo: "Ta przeglądarka nie obsługuje Web MIDI. Użyj Chrome lub Edge na Androidzie, Windows, Macu albo Linuksie (nie na iPhonie).",
-    midiDenied: "Odmówiono dostępu do MIDI.",
-    clock: "Wysyłaj zegar MIDI",
-    midiMap: "Co jest wysyłane",
-    map: "Każdy bóg gra na własnym kanale MIDI, swoją prawdziwą wysokością: 1 Helios (Słońce), 2 Hermes, 3 Afrodyta, 4 Gaja, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Posejdon, 10 księżyce Jowisza, 11 wszystko inne. Na konsoli oświetleniowej dowolna nuta na kanale może wywołać scenę danego boga. Kanał 16 niesie przebieg występu: CC 20 to część (wstęp 0, groove 32, narastanie 64, drop 96, przerwa 127), CC 21 ogólna głośność, a przy każdej zmianie części wysyłana jest nuta (36 wstęp, 37 groove, 38 narastanie, 39 drop, 40 przerwa). Na tarczy burdony wysyłają też CC 20 na własnym kanale jako swoją głośność.",
-    proj: "Widok projektora",
-    projNote: "Pełny ekran bez elementów sterujących. Dotknij przycisku w rogu albo naciśnij Esc, by wrócić.",
-    exit: "Zamknij widok projektora",
-    awake: "Nie wygaszaj ekranu",
-    close: "Zamknij"
+    s51No: "Le 5.1 demande une sortie à six canaux, et cet appareil en propose {n}. Branchez un ordinateur à un récepteur 5.1 en HDMI (réglé sur PCM multicanal) ou utilisez une carte son USB 5.1. Les téléphones ne donnent au navigateur que de la stéréo.",
+    test: "Tester les enceintes",
+    outNote: { hrtf: "Placement 3D complet, pour le casque.", stereo: "Gauche et droite simples, pour une paire d’enceintes.", pa: "Pour une sono dans une salle : la stéréo est resserrée afin que les personnes proches d’une enceinte entendent chaque dieu.", "5.1": "Vrai surround : chaque dieu vient de sa propre direction autour de la salle, devant, sur les côtés ou derrière, avec les basses dans le caisson. Enceintes selon la disposition 5.1 standard ; utilisez Tester les enceintes pour vérifier le câblage.", mono: "Tout dans les deux enceintes : pour une sono mono, ou une seule enceinte." },
+    midi: "Sortie MIDI",
+    midiOff: "Désactivée",
+    midiConnect: "Connecter le MIDI",
+    midiNone: "Aucun appareil MIDI trouvé. Branchez-en un, puis appuyez de nouveau sur Connecter.",
+    midiNo: "Ce navigateur n’a pas de Web MIDI. Utilisez Chrome ou Edge sur Android, Windows, Mac ou Linux (pas sur iPhone).",
+    midiDenied: "L’autorisation MIDI a été refusée.",
+    clock: "Envoyer l’horloge MIDI",
+    midiMap: "Ce qui est envoyé",
+    map: "Chaque dieu joue sur son propre canal MIDI, avec sa hauteur réelle : 1 Hélios (Soleil), 2 Hermès, 3 Aphrodite, 4 Gaïa, 5 Arès, 6 Zeus, 7 Cronos, 8 Ouranos, 9 Poséidon, 10 lunes de Jupiter, 11 tout le reste. Sur une console lumière, n’importe quelle note d’un canal peut déclencher la scène de ce dieu. Le canal 16 porte le spectacle : CC 20 la section (intro 0, groove 32, montée 64, drop 96, break 127), CC 21 le volume global, et une note à chaque changement de section (36 intro, 37 groove, 38 montée, 39 drop, 40 break). Les bourdons du cadran envoient aussi CC 20 sur leur propre canal pour leur volume.",
+    proj: "Vue projecteur",
+    projNote: "Plein écran, commandes masquées. Touchez le bouton du coin ou appuyez sur Échap pour revenir.",
+    exit: "Quitter la vue projecteur",
+    awake: "Garder l’écran allumé",
+    close: "Fermer"
   };
   const LS = { get: (k) => {
     try {
@@ -1968,7 +1968,48 @@
   };
   MOTS.commercial = () => LS.get("mots.sup.large") === "1";
   MOTS.playApp = () => inPlayApp();
-  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") : "");
+  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") + (MOTS.keepAudible ? " · keep-audible " + MOTS.keepAudible() : "") : "");
+  (() => {
+    if (!window.MotsNative) return;
+    let kc = null;
+    const W = () => window.MOTS_WA && MOTS_WA.on && MOTS_WA.real && MOTS_WA.real.AudioContext;
+    const make = () => {
+      if (kc || !W()) return;
+      try {
+        kc = (() => {
+          try {
+            return new MOTS_WA.real.AudioContext({ latencyHint: "playback" });
+          } catch (e) {
+            return new MOTS_WA.real.AudioContext();
+          }
+        })();
+        const o = kc.createOscillator(), g = kc.createGain();
+        o.frequency.value = 30;
+        g.gain.value = 1e-3;
+        o.connect(g);
+        g.connect(kc.destination);
+        o.start();
+        kc.suspend();
+      } catch (e) {
+        kc = null;
+      }
+    };
+    addEventListener("pointerdown", make, { capture: true, passive: true });
+    const sync = () => {
+      if (!kc) return;
+      const c = MOTS.audioCtx && MOTS.audioCtx(), run = c && c.state === "running";
+      try {
+        if (document.hidden && run) kc.resume();
+        else kc.suspend();
+      } catch (e) {
+      }
+    };
+    document.addEventListener("visibilitychange", sync);
+    setInterval(() => {
+      if (document.hidden) sync();
+    }, 5e3);
+    MOTS.keepAudible = () => kc ? kc.state : "none";
+  })();
   MOTS.tierL = () => ts().l;
   const owned = () => {
     const o = new Set((LS.get("mots.sup.own") || "").split(",").filter(Boolean));

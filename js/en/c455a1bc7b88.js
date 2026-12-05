@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Llwyfan",
-    title: "Byw ac ar lwyfan",
-    output: "Allbwn",
-    hrtf: "Clustffonau",
-    stereo: "Seinyddion",
+    stage: "Stage",
+    title: "Live and stage",
+    output: "Output",
+    hrtf: "Headphones",
+    stereo: "Speakers",
     pa: "PA",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "Mae 5.1 angen allbwn â chwe sianel, ac mae gan y ddyfais hon {n}. Cysylltwch gyfrifiadur â derbynnydd 5.1 dros HDMI (wedi’i osod ar PCM aml-sianel) neu defnyddiwch gerdyn sain USB 5.1. Dim ond stereo mae ffonau’n ei roi i’r porwr.",
-    test: "Profi’r seinyddion",
-    outNote: { "5.1": "Sain amgylchynol go iawn: mae pob duw yn dod o’i gyfeiriad ei hun o gwmpas yr ystafell, o’r blaen, o’r ochr neu o’r tu ôl, gyda’r bas yn yr is-seinydd. Seinyddion yn y drefn 5.1 safonol; defnyddiwch Profi’r seinyddion i wirio’r cysylltiadau.", hrtf: "Lleoli 3D llawn, ar gyfer clustffonau.", stereo: "Chwith a de syml, ar gyfer pâr o seinyddion.", pa: "Ar gyfer PA mewn ystafell: mae’r stereo wedi’i gulhau fel bod pobl ger un seinydd yn dal i glywed pob duw.", mono: "Popeth yn y ddau seinydd: ar gyfer PA mono, neu un seinydd." },
-    midi: "Allbwn MIDI",
-    midiOff: "I ffwrdd",
-    midiConnect: "Cysylltu MIDI",
-    midiNone: "Heb ddod o hyd i ddyfeisiau MIDI. Plygiwch un i mewn, yna pwyswch Cysylltu eto.",
-    midiNo: "Does dim Web MIDI yn y porwr hwn. Defnyddiwch Chrome neu Edge ar Android, Windows, Mac neu Linux (nid iPhone).",
-    midiDenied: "Gwrthodwyd caniatâd MIDI.",
-    clock: "Anfon cloc MIDI",
-    midiMap: "Beth sy’n cael ei anfon",
-    map: "Mae pob duw yn chwarae ar ei sianel MIDI ei hun, gyda’i draw go iawn: 1 Helios (yr Haul), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 lleuadau Iau, 11 popeth arall. Ar ddesg oleuo, gall unrhyw nodyn ar sianel danio ciw y duw hwnnw. Sianel 16 sy’n cario’r sioe: CC 20 yr adran (cyflwyniad 0, groove 32, cronni 64, drop 96, egwyl 127), CC 21 y cryfder sain cyffredinol, a nodyn ar bob newid adran (36 cyflwyniad, 37 groove, 38 cronni, 39 drop, 40 egwyl). Mae bwrdynau ar y deial hefyd yn anfon CC 20 ar eu sianel eu hunain ar gyfer eu cryfder sain.",
-    proj: "Golwg taflunydd",
-    projNote: "Sgrin lawn gyda’r rheolyddion wedi’u cuddio. Tapiwch y botwm yn y gornel neu pwyswch Esc i ddod yn ôl.",
-    exit: "Gadael golwg taflunydd",
-    awake: "Cadw’r sgrin yn effro",
-    close: "Cau"
+    s51No: "5.1 needs an output with six channels, and this device offers {n}. Connect a computer to a 5.1 receiver over HDMI (set to multichannel PCM) or use a 5.1 USB sound card. Phones give the browser stereo only.",
+    test: "Test speakers",
+    outNote: { hrtf: "Full 3D placement, for headphones.", stereo: "Plain left and right, for a pair of speakers.", pa: "For a PA in a room: the stereo is narrowed so people near one speaker still hear every god.", "5.1": "True surround: each god comes from its own direction around the room, front, sides or behind, with the bass in the subwoofer. Speakers in the standard 5.1 layout; use Test speakers to check the wiring.", mono: "Everything in both speakers: for a mono PA, or a single speaker." },
+    midi: "MIDI out",
+    midiOff: "Off",
+    midiConnect: "Connect MIDI",
+    midiNone: "No MIDI devices found. Plug one in, then press Connect again.",
+    midiNo: "This browser has no Web MIDI. Use Chrome or Edge on Android, Windows, Mac or Linux (not iPhone).",
+    midiDenied: "MIDI permission was refused.",
+    clock: "Send MIDI clock",
+    midiMap: "What is sent",
+    map: "Each god plays on its own MIDI channel, with its real pitch: 1 Helios (Sun), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 Jupiter’s moons, 11 everything else. On a lighting desk, any note on a channel can fire that god’s cue. Channel 16 carries the show: CC 20 the section (intro 0, groove 32, build 64, drop 96, break 127), CC 21 the overall loudness, and a note at each section change (36 intro, 37 groove, 38 build, 39 drop, 40 break). Drones on the dial also send CC 20 on their own channel for their loudness.",
+    proj: "Projector view",
+    projNote: "Full screen with the controls hidden. Tap the corner button or press Esc to come back.",
+    exit: "Exit projector view",
+    awake: "Keep the screen awake",
+    close: "Close"
   };
   const LS = { get: (k) => {
     try {
@@ -1968,7 +1968,48 @@
   };
   MOTS.commercial = () => LS.get("mots.sup.large") === "1";
   MOTS.playApp = () => inPlayApp();
-  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") : "");
+  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") + (MOTS.keepAudible ? " · keep-audible " + MOTS.keepAudible() : "") : "");
+  (() => {
+    if (!window.MotsNative) return;
+    let kc = null;
+    const W = () => window.MOTS_WA && MOTS_WA.on && MOTS_WA.real && MOTS_WA.real.AudioContext;
+    const make = () => {
+      if (kc || !W()) return;
+      try {
+        kc = (() => {
+          try {
+            return new MOTS_WA.real.AudioContext({ latencyHint: "playback" });
+          } catch (e) {
+            return new MOTS_WA.real.AudioContext();
+          }
+        })();
+        const o = kc.createOscillator(), g = kc.createGain();
+        o.frequency.value = 30;
+        g.gain.value = 1e-3;
+        o.connect(g);
+        g.connect(kc.destination);
+        o.start();
+        kc.suspend();
+      } catch (e) {
+        kc = null;
+      }
+    };
+    addEventListener("pointerdown", make, { capture: true, passive: true });
+    const sync = () => {
+      if (!kc) return;
+      const c = MOTS.audioCtx && MOTS.audioCtx(), run = c && c.state === "running";
+      try {
+        if (document.hidden && run) kc.resume();
+        else kc.suspend();
+      } catch (e) {
+      }
+    };
+    document.addEventListener("visibilitychange", sync);
+    setInterval(() => {
+      if (document.hidden) sync();
+    }, 5e3);
+    MOTS.keepAudible = () => kc ? kc.state : "none";
+  })();
   MOTS.tierL = () => ts().l;
   const owned = () => {
     const o = new Set((LS.get("mots.sup.own") || "").split(",").filter(Boolean));

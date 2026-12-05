@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Palco",
-    title: "Dal vivo e sul palco",
-    output: "Uscita",
-    hrtf: "Cuffie",
-    stereo: "Altoparlanti",
+    stage: "Scene",
+    title: "Live og scene",
+    output: "Utgang",
+    hrtf: "Hodetelefoner",
+    stereo: "Høyttalere",
     pa: "PA",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "Il 5.1 richiede un’uscita a sei canali, e questo dispositivo ne offre {n}. Collega un computer a un ricevitore 5.1 tramite HDMI (impostato su PCM multicanale) oppure usa una scheda audio USB 5.1. I telefoni offrono al browser solo lo stereo.",
-    test: "Prova gli altoparlanti",
-    outNote: { hrtf: "Posizionamento 3D completo, per le cuffie.", stereo: "Semplice sinistra e destra, per una coppia di altoparlanti.", pa: "Per un PA in una sala: lo stereo viene ristretto, così chi sta vicino a un solo altoparlante sente comunque ogni dio.", "5.1": "Vero surround: ogni dio proviene dalla propria direzione attorno alla sala, davanti, ai lati o dietro, con i bassi nel subwoofer. Altoparlanti nella disposizione 5.1 standard; usa Prova gli altoparlanti per controllare i collegamenti.", mono: "Tutto in entrambi gli altoparlanti: per un PA mono o per un solo altoparlante." },
-    midi: "Uscita MIDI",
-    midiOff: "Spento",
-    midiConnect: "Collega MIDI",
-    midiNone: "Nessun dispositivo MIDI trovato. Collegane uno, poi premi di nuovo Collega.",
-    midiNo: "Questo browser non supporta il Web MIDI. Usa Chrome o Edge su Android, Windows, Mac o Linux (non iPhone).",
-    midiDenied: "Il permesso MIDI è stato negato.",
-    clock: "Invia il clock MIDI",
-    midiMap: "Cosa viene inviato",
-    map: "Ogni dio suona sul proprio canale MIDI, con la sua vera altezza: 1 Elio (Sole), 2 Ermes, 3 Afrodite, 4 Gea, 5 Ares, 6 Zeus, 7 Crono, 8 Urano, 9 Poseidone, 10 le lune di Giove, 11 tutto il resto. Su una console luci, qualsiasi nota su un canale può far partire il cue di quel dio. Il canale 16 porta lo spettacolo: CC 20 la sezione (intro 0, groove 32, crescendo 64, drop 96, break 127), CC 21 il volume complessivo e una nota a ogni cambio di sezione (36 intro, 37 groove, 38 crescendo, 39 drop, 40 break). I bordoni sul quadrante inviano anch’essi il CC 20 sul proprio canale per il loro volume.",
-    proj: "Vista proiettore",
-    projNote: "A schermo intero, con i controlli nascosti. Tocca il pulsante nell’angolo o premi Esc per tornare.",
-    exit: "Esci dalla vista proiettore",
-    awake: "Tieni lo schermo acceso",
-    close: "Chiudi"
+    s51No: "5.1 trenger en utgang med seks kanaler, og denne enheten tilbyr {n}. Koble en datamaskin til en 5.1-mottaker over HDMI (satt til flerkanals PCM), eller bruk et 5.1 USB-lydkort. Telefoner gir nettleseren bare stereo.",
+    test: "Test høyttalerne",
+    outNote: { hrtf: "Full 3D-plassering, for hodetelefoner.", stereo: "Rent venstre og høyre, for et par høyttalere.", pa: "For et PA-anlegg i et rom: stereobildet er smalnet inn slik at folk nær én høyttaler fortsatt hører hver eneste gud.", "5.1": "Ekte surround: hver gud kommer fra sin egen retning rundt i rommet, foran, på sidene eller bak, med bassen i subwooferen. Høyttalere i standard 5.1-oppsett; bruk Test høyttalerne for å sjekke koblingene.", mono: "Alt i begge høyttalere: for et mono PA-anlegg eller en enkelt høyttaler." },
+    midi: "MIDI ut",
+    midiOff: "Av",
+    midiConnect: "Koble til MIDI",
+    midiNone: "Fant ingen MIDI-enheter. Koble til en, og trykk på Koble til igjen.",
+    midiNo: "Denne nettleseren har ikke Web MIDI. Bruk Chrome eller Edge på Android, Windows, Mac eller Linux (ikke iPhone).",
+    midiDenied: "MIDI-tilgangen ble avslått.",
+    clock: "Send MIDI-klokke",
+    midiMap: "Hva som sendes",
+    map: "Hver gud spiller på sin egen MIDI-kanal, med sin virkelige tonehøyde: 1 Helios (Solen), 2 Hermes, 3 Afrodite, 4 Gaia, 5 Ares, 6 Zevs, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupiters måner, 11 alt annet. På et lysbord kan hvilken som helst note på en kanal utløse den gudens cue. Kanal 16 bærer forestillingen: CC 20 seksjonen (intro 0, groove 32, oppbygging 64, drop 96, break 127), CC 21 den samlede lydstyrken, og en note ved hvert seksjonsskifte (36 intro, 37 groove, 38 oppbygging, 39 drop, 40 break). Bordunene på skiven sender også CC 20 på sin egen kanal for lydstyrken sin.",
+    proj: "Projektorvisning",
+    projNote: "Fullskjerm med kontrollene skjult. Trykk på knappen i hjørnet eller trykk Esc for å komme tilbake.",
+    exit: "Avslutt projektorvisning",
+    awake: "Hold skjermen våken",
+    close: "Lukk"
   };
   const LS = { get: (k) => {
     try {
@@ -1968,7 +1968,48 @@
   };
   MOTS.commercial = () => LS.get("mots.sup.large") === "1";
   MOTS.playApp = () => inPlayApp();
-  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") : "");
+  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") + (MOTS.keepAudible ? " · keep-audible " + MOTS.keepAudible() : "") : "");
+  (() => {
+    if (!window.MotsNative) return;
+    let kc = null;
+    const W = () => window.MOTS_WA && MOTS_WA.on && MOTS_WA.real && MOTS_WA.real.AudioContext;
+    const make = () => {
+      if (kc || !W()) return;
+      try {
+        kc = (() => {
+          try {
+            return new MOTS_WA.real.AudioContext({ latencyHint: "playback" });
+          } catch (e) {
+            return new MOTS_WA.real.AudioContext();
+          }
+        })();
+        const o = kc.createOscillator(), g = kc.createGain();
+        o.frequency.value = 30;
+        g.gain.value = 1e-3;
+        o.connect(g);
+        g.connect(kc.destination);
+        o.start();
+        kc.suspend();
+      } catch (e) {
+        kc = null;
+      }
+    };
+    addEventListener("pointerdown", make, { capture: true, passive: true });
+    const sync = () => {
+      if (!kc) return;
+      const c = MOTS.audioCtx && MOTS.audioCtx(), run = c && c.state === "running";
+      try {
+        if (document.hidden && run) kc.resume();
+        else kc.suspend();
+      } catch (e) {
+      }
+    };
+    document.addEventListener("visibilitychange", sync);
+    setInterval(() => {
+      if (document.hidden) sync();
+    }, 5e3);
+    MOTS.keepAudible = () => kc ? kc.state : "none";
+  })();
   MOTS.tierL = () => ts().l;
   const owned = () => {
     const o = new Set((LS.get("mots.sup.own") || "").split(",").filter(Boolean));

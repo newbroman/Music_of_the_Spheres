@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "ステージ",
-    title: "ライブとステージ",
-    output: "出力",
-    hrtf: "ヘッドホン",
-    stereo: "スピーカー",
-    pa: "PA",
-    mono: "モノラル",
+    stage: "Scena",
+    title: "Na żywo i na scenie",
+    output: "Wyjście",
+    hrtf: "Słuchawki",
+    stereo: "Głośniki",
+    pa: "Nagłośnienie",
+    mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1には6チャンネルの出力が必要ですが、このデバイスは{n}チャンネルです。コンピューターをHDMIで5.1レシーバーに接続する (マルチチャンネルPCMに設定) か、5.1対応のUSBサウンドカードを使ってください。スマートフォンのブラウザーはステレオのみです。",
-    test: "スピーカーテスト",
-    outNote: { hrtf: "ヘッドホン向けの完全な3D定位。", stereo: "左右だけのシンプルな定位。スピーカー1組向け。", pa: "会場のPA向け：ステレオの幅を狭め、片方のスピーカーの近くにいる人にもすべての神が聞こえるようにします。", "5.1": "本格的なサラウンド：各神が部屋の前方、側方、後方それぞれの方向から聞こえ、低音はサブウーファーから出ます。スピーカーは標準的な5.1配置にし、「スピーカーテスト」で配線を確認してください。", mono: "すべてを両方のスピーカーから：モノラルのPAや、スピーカー1台向け。" },
-    midi: "MIDI出力",
-    midiOff: "オフ",
-    midiConnect: "MIDIに接続",
-    midiNone: "MIDIデバイスが見つかりません。接続してから、もう一度「MIDIに接続」を押してください。",
-    midiNo: "このブラウザーはWeb MIDIに対応していません。Android、Windows、Mac、LinuxのChromeまたはEdgeを使ってください (iPhoneは不可)。",
-    midiDenied: "MIDIの使用が許可されませんでした。",
-    clock: "MIDIクロックを送信",
-    midiMap: "送信される内容",
-    map: "各神はそれぞれ専用のMIDIチャンネルで、実際の音高のまま演奏します：1 ヘリオス (太陽)、2 ヘルメス、3 アプロディーテー、4 ガイア、5 アレス、6 ゼウス、7 クロノス、8 ウラノス、9 ポセイドン、10 木星の衛星、11 その他すべて。照明卓では、各チャンネルのどのノートでもその神のキューを発動できます。チャンネル16はショー全体を伝えます：CC 20 がセクション (イントロ 0、グルーヴ 32、ビルド 64、ドロップ 96、ブレイク 127)、CC 21 が全体の音量、そしてセクションが変わるたびにノート1つ (36 イントロ、37 グルーヴ、38 ビルド、39 ドロップ、40 ブレイク)。星図上のドローンも、それぞれのチャンネルでCC 20を送って音量を伝えます。",
-    proj: "プロジェクター表示",
-    projNote: "コントロールを隠した全画面表示です。隅のボタンをタップするか、Escを押すと戻ります。",
-    exit: "プロジェクター表示を終了",
-    awake: "画面をオンのままにする",
-    close: "閉じる"
+    s51No: "5.1 wymaga wyjścia z sześcioma kanałami, a to urządzenie ma ich {n}. Podłącz komputer do amplitunera 5.1 przez HDMI (ustawionego na wielokanałowy PCM) albo użyj karty dźwiękowej USB 5.1. Telefony dają przeglądarce tylko stereo.",
+    test: "Test głośników",
+    outNote: { "5.1": "Prawdziwy dźwięk przestrzenny: każdy bóg dochodzi ze swojego kierunku w sali, z przodu, z boku lub z tyłu, a bas idzie do subwoofera. Głośniki w standardowym układzie 5.1; przyciskiem „Test głośników” sprawdzisz podłączenie.", hrtf: "Pełne rozmieszczenie 3D, do słuchawek.", stereo: "Zwykłe lewo i prawo, do pary głośników.", pa: "Do nagłośnienia w sali: stereo jest zawężone, by osoby przy jednym głośniku słyszały każdego boga.", mono: "Wszystko w obu głośnikach: do nagłośnienia mono albo jednego głośnika." },
+    midi: "Wyjście MIDI",
+    midiOff: "Wyłączone",
+    midiConnect: "Połącz MIDI",
+    midiNone: "Nie znaleziono urządzeń MIDI. Podłącz je i naciśnij „Połącz” ponownie.",
+    midiNo: "Ta przeglądarka nie obsługuje Web MIDI. Użyj Chrome lub Edge na Androidzie, Windows, Macu albo Linuksie (nie na iPhonie).",
+    midiDenied: "Odmówiono dostępu do MIDI.",
+    clock: "Wysyłaj zegar MIDI",
+    midiMap: "Co jest wysyłane",
+    map: "Każdy bóg gra na własnym kanale MIDI, swoją prawdziwą wysokością: 1 Helios (Słońce), 2 Hermes, 3 Afrodyta, 4 Gaja, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Posejdon, 10 księżyce Jowisza, 11 wszystko inne. Na konsoli oświetleniowej dowolna nuta na kanale może wywołać scenę danego boga. Kanał 16 niesie przebieg występu: CC 20 to część (wstęp 0, groove 32, narastanie 64, drop 96, przerwa 127), CC 21 ogólna głośność, a przy każdej zmianie części wysyłana jest nuta (36 wstęp, 37 groove, 38 narastanie, 39 drop, 40 przerwa). Na tarczy burdony wysyłają też CC 20 na własnym kanale jako swoją głośność.",
+    proj: "Widok projektora",
+    projNote: "Pełny ekran bez elementów sterujących. Dotknij przycisku w rogu albo naciśnij Esc, by wrócić.",
+    exit: "Zamknij widok projektora",
+    awake: "Nie wygaszaj ekranu",
+    close: "Zamknij"
   };
   const LS = { get: (k) => {
     try {
@@ -1968,7 +1968,48 @@
   };
   MOTS.commercial = () => LS.get("mots.sup.large") === "1";
   MOTS.playApp = () => inPlayApp();
-  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") : "");
+  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") + (MOTS.keepAudible ? " · keep-audible " + MOTS.keepAudible() : "") : "");
+  (() => {
+    if (!window.MotsNative) return;
+    let kc = null;
+    const W = () => window.MOTS_WA && MOTS_WA.on && MOTS_WA.real && MOTS_WA.real.AudioContext;
+    const make = () => {
+      if (kc || !W()) return;
+      try {
+        kc = (() => {
+          try {
+            return new MOTS_WA.real.AudioContext({ latencyHint: "playback" });
+          } catch (e) {
+            return new MOTS_WA.real.AudioContext();
+          }
+        })();
+        const o = kc.createOscillator(), g = kc.createGain();
+        o.frequency.value = 30;
+        g.gain.value = 1e-3;
+        o.connect(g);
+        g.connect(kc.destination);
+        o.start();
+        kc.suspend();
+      } catch (e) {
+        kc = null;
+      }
+    };
+    addEventListener("pointerdown", make, { capture: true, passive: true });
+    const sync = () => {
+      if (!kc) return;
+      const c = MOTS.audioCtx && MOTS.audioCtx(), run = c && c.state === "running";
+      try {
+        if (document.hidden && run) kc.resume();
+        else kc.suspend();
+      } catch (e) {
+      }
+    };
+    document.addEventListener("visibilitychange", sync);
+    setInterval(() => {
+      if (document.hidden) sync();
+    }, 5e3);
+    MOTS.keepAudible = () => kc ? kc.state : "none";
+  })();
   MOTS.tierL = () => ts().l;
   const owned = () => {
     const o = new Set((LS.get("mots.sup.own") || "").split(",").filter(Boolean));
