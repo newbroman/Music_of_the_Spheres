@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Llwyfan",
-    title: "Byw ac ar lwyfan",
-    output: "Allbwn",
-    hrtf: "Clustffonau",
-    stereo: "Seinyddion",
+    stage: "Palco",
+    title: "Ao vivo e no palco",
+    output: "Saída",
+    hrtf: "Fones de ouvido",
+    stereo: "Caixas de som",
     pa: "PA",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "Mae 5.1 angen allbwn â chwe sianel, ac mae gan y ddyfais hon {n}. Cysylltwch gyfrifiadur â derbynnydd 5.1 dros HDMI (wedi’i osod ar PCM aml-sianel) neu defnyddiwch gerdyn sain USB 5.1. Dim ond stereo mae ffonau’n ei roi i’r porwr.",
-    test: "Profi’r seinyddion",
-    outNote: { "5.1": "Sain amgylchynol go iawn: mae pob duw yn dod o’i gyfeiriad ei hun o gwmpas yr ystafell, o’r blaen, o’r ochr neu o’r tu ôl, gyda’r bas yn yr is-seinydd. Seinyddion yn y drefn 5.1 safonol; defnyddiwch Profi’r seinyddion i wirio’r cysylltiadau.", hrtf: "Lleoli 3D llawn, ar gyfer clustffonau.", stereo: "Chwith a de syml, ar gyfer pâr o seinyddion.", pa: "Ar gyfer PA mewn ystafell: mae’r stereo wedi’i gulhau fel bod pobl ger un seinydd yn dal i glywed pob duw.", mono: "Popeth yn y ddau seinydd: ar gyfer PA mono, neu un seinydd." },
-    midi: "Allbwn MIDI",
-    midiOff: "I ffwrdd",
-    midiConnect: "Cysylltu MIDI",
-    midiNone: "Heb ddod o hyd i ddyfeisiau MIDI. Plygiwch un i mewn, yna pwyswch Cysylltu eto.",
-    midiNo: "Does dim Web MIDI yn y porwr hwn. Defnyddiwch Chrome neu Edge ar Android, Windows, Mac neu Linux (nid iPhone).",
-    midiDenied: "Gwrthodwyd caniatâd MIDI.",
-    clock: "Anfon cloc MIDI",
-    midiMap: "Beth sy’n cael ei anfon",
-    map: "Mae pob duw yn chwarae ar ei sianel MIDI ei hun, gyda’i draw go iawn: 1 Helios (yr Haul), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 lleuadau Iau, 11 popeth arall. Ar ddesg oleuo, gall unrhyw nodyn ar sianel danio ciw y duw hwnnw. Sianel 16 sy’n cario’r sioe: CC 20 yr adran (cyflwyniad 0, groove 32, cronni 64, drop 96, egwyl 127), CC 21 y cryfder sain cyffredinol, a nodyn ar bob newid adran (36 cyflwyniad, 37 groove, 38 cronni, 39 drop, 40 egwyl). Mae bwrdynau ar y deial hefyd yn anfon CC 20 ar eu sianel eu hunain ar gyfer eu cryfder sain.",
-    proj: "Golwg taflunydd",
-    projNote: "Sgrin lawn gyda’r rheolyddion wedi’u cuddio. Tapiwch y botwm yn y gornel neu pwyswch Esc i ddod yn ôl.",
-    exit: "Gadael golwg taflunydd",
-    awake: "Cadw’r sgrin yn effro",
-    close: "Cau"
+    s51No: "O 5.1 precisa de uma saída com seis canais, e este dispositivo oferece {n}. Conecte um computador a um receiver 5.1 via HDMI (configurado para PCM multicanal) ou use uma placa de som USB 5.1. Celulares só oferecem estéreo ao navegador.",
+    test: "Testar caixas de som",
+    outNote: { hrtf: "Posicionamento 3D completo, para fones de ouvido.", stereo: "Simplesmente esquerda e direita, para um par de caixas de som.", pa: "Para um PA numa sala: o estéreo é estreitado para que quem está perto de uma caixa ainda ouça todos os deuses.", "5.1": "Surround de verdade: cada deus vem da sua própria direção na sala, à frente, dos lados ou atrás, com o grave no subwoofer. Caixas no layout padrão 5.1; use “Testar caixas de som” para conferir a ligação.", mono: "Tudo nas duas caixas: para um PA mono ou uma única caixa de som." },
+    midi: "Saída MIDI",
+    midiOff: "Desligado",
+    midiConnect: "Conectar MIDI",
+    midiNone: "Nenhum dispositivo MIDI encontrado. Conecte um e pressione “Conectar MIDI” de novo.",
+    midiNo: "Este navegador não tem Web MIDI. Use o Chrome ou o Edge no Android, Windows, Mac ou Linux (não no iPhone).",
+    midiDenied: "A permissão de MIDI foi recusada.",
+    clock: "Enviar MIDI clock",
+    midiMap: "O que é enviado",
+    map: "Cada deus toca no seu próprio canal MIDI, com a sua altura real: 1 Hélio (Sol), 2 Hermes, 3 Afrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Cronos, 8 Ouranos, 9 Poseidon, 10 luas de Júpiter, 11 todo o resto. Numa mesa de iluminação, qualquer nota num canal pode disparar a deixa daquele deus. O canal 16 conduz o show: CC 20 a seção (intro 0, groove 32, subida 64, drop 96, break 127), CC 21 o volume geral, e uma nota a cada mudança de seção (36 intro, 37 groove, 38 subida, 39 drop, 40 break). Os bordões do mostrador também enviam CC 20 no seu próprio canal, com o volume deles.",
+    proj: "Modo projetor",
+    projNote: "Tela cheia, com os controles ocultos. Toque no botão do canto ou pressione Esc para voltar.",
+    exit: "Sair do modo projetor",
+    awake: "Manter a tela ligada",
+    close: "Fechar"
   };
   const LS = { get: (k) => {
     try {
@@ -1263,7 +1263,37 @@
   const CTL = 15, SEC = { intro: 0, groove: 1, build: 2, drop: 3, break: 4 };
   let access = null, out = null, clockOn = LS.get("mots.clock") === "1";
   const M = MOTS.midi = {};
-  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) });
+  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) || DT.on });
+  const DT = MOTS.dishTap = {
+    on: false,
+    hits: [],
+    held: {},
+    hit(t, f, lvl, len) {
+      if (!this.on || !(f > 0)) return;
+      const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
+      this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
+      if (this.hits.length > 240) this.hits.splice(0, 60);
+    },
+    hold(id, f, lvl) {
+      if (!this.on) return;
+      if (lvl > 0.02 && f > 0) this.held[id] = { f, a: Math.min(1, lvl) };
+      else delete this.held[id];
+    },
+    set(v) {
+      this.on = !!v;
+      if (!v) {
+        this.hits = [];
+        this.held = {};
+      }
+    },
+    tones() {
+      const now = performance.now(), out2 = [];
+      this.hits = this.hits.filter((h) => h.e > now);
+      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      for (const id in this.held) out2.push(this.held[id]);
+      return out2;
+    }
+  };
   const SCR = () => MOTS.score && MOTS.score.on ? MOTS.score : null;
   const chOf = (id) => {
     var _a;
@@ -1291,6 +1321,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1308,6 +1339,7 @@
   M.hold = (id, f, level) => {
     const sc = SCR();
     if (sc) sc.hold(id, f, level);
+    DT.hold(id, f, level);
     if (!out || !(id in CH)) return;
     const ch = chOf(id), h = held[id] || (held[id] = { n: -1, cc: -1 });
     const on = level > 0.02 && f > 0, n = on ? noteOf(f) : -1;
@@ -1341,6 +1373,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {

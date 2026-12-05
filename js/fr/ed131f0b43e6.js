@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "ステージ",
-    title: "ライブとステージ",
-    output: "出力",
-    hrtf: "ヘッドホン",
-    stereo: "スピーカー",
-    pa: "PA",
-    mono: "モノラル",
+    stage: "Scène",
+    title: "Direct et scène",
+    output: "Sortie",
+    hrtf: "Casque",
+    stereo: "Enceintes",
+    pa: "Sono",
+    mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1には6チャンネルの出力が必要ですが、このデバイスは{n}チャンネルです。コンピューターをHDMIで5.1レシーバーに接続する (マルチチャンネルPCMに設定) か、5.1対応のUSBサウンドカードを使ってください。スマートフォンのブラウザーはステレオのみです。",
-    test: "スピーカーテスト",
-    outNote: { hrtf: "ヘッドホン向けの完全な3D定位。", stereo: "左右だけのシンプルな定位。スピーカー1組向け。", pa: "会場のPA向け：ステレオの幅を狭め、片方のスピーカーの近くにいる人にもすべての神が聞こえるようにします。", "5.1": "本格的なサラウンド：各神が部屋の前方、側方、後方それぞれの方向から聞こえ、低音はサブウーファーから出ます。スピーカーは標準的な5.1配置にし、「スピーカーテスト」で配線を確認してください。", mono: "すべてを両方のスピーカーから：モノラルのPAや、スピーカー1台向け。" },
-    midi: "MIDI出力",
-    midiOff: "オフ",
-    midiConnect: "MIDIに接続",
-    midiNone: "MIDIデバイスが見つかりません。接続してから、もう一度「MIDIに接続」を押してください。",
-    midiNo: "このブラウザーはWeb MIDIに対応していません。Android、Windows、Mac、LinuxのChromeまたはEdgeを使ってください (iPhoneは不可)。",
-    midiDenied: "MIDIの使用が許可されませんでした。",
-    clock: "MIDIクロックを送信",
-    midiMap: "送信される内容",
-    map: "各神はそれぞれ専用のMIDIチャンネルで、実際の音高のまま演奏します：1 ヘリオス (太陽)、2 ヘルメス、3 アプロディーテー、4 ガイア、5 アレス、6 ゼウス、7 クロノス、8 ウラノス、9 ポセイドン、10 木星の衛星、11 その他すべて。照明卓では、各チャンネルのどのノートでもその神のキューを発動できます。チャンネル16はショー全体を伝えます：CC 20 がセクション (イントロ 0、グルーヴ 32、ビルド 64、ドロップ 96、ブレイク 127)、CC 21 が全体の音量、そしてセクションが変わるたびにノート1つ (36 イントロ、37 グルーヴ、38 ビルド、39 ドロップ、40 ブレイク)。星図上のドローンも、それぞれのチャンネルでCC 20を送って音量を伝えます。",
-    proj: "プロジェクター表示",
-    projNote: "コントロールを隠した全画面表示です。隅のボタンをタップするか、Escを押すと戻ります。",
-    exit: "プロジェクター表示を終了",
-    awake: "画面をオンのままにする",
-    close: "閉じる"
+    s51No: "Le 5.1 demande une sortie à six canaux, et cet appareil en propose {n}. Branchez un ordinateur à un récepteur 5.1 en HDMI (réglé sur PCM multicanal) ou utilisez une carte son USB 5.1. Les téléphones ne donnent au navigateur que de la stéréo.",
+    test: "Tester les enceintes",
+    outNote: { hrtf: "Placement 3D complet, pour le casque.", stereo: "Gauche et droite simples, pour une paire d’enceintes.", pa: "Pour une sono dans une salle : la stéréo est resserrée afin que les personnes proches d’une enceinte entendent chaque dieu.", "5.1": "Vrai surround : chaque dieu vient de sa propre direction autour de la salle, devant, sur les côtés ou derrière, avec les basses dans le caisson. Enceintes selon la disposition 5.1 standard ; utilisez Tester les enceintes pour vérifier le câblage.", mono: "Tout dans les deux enceintes : pour une sono mono, ou une seule enceinte." },
+    midi: "Sortie MIDI",
+    midiOff: "Désactivée",
+    midiConnect: "Connecter le MIDI",
+    midiNone: "Aucun appareil MIDI trouvé. Branchez-en un, puis appuyez de nouveau sur Connecter.",
+    midiNo: "Ce navigateur n’a pas de Web MIDI. Utilisez Chrome ou Edge sur Android, Windows, Mac ou Linux (pas sur iPhone).",
+    midiDenied: "L’autorisation MIDI a été refusée.",
+    clock: "Envoyer l’horloge MIDI",
+    midiMap: "Ce qui est envoyé",
+    map: "Chaque dieu joue sur son propre canal MIDI, avec sa hauteur réelle : 1 Hélios (Soleil), 2 Hermès, 3 Aphrodite, 4 Gaïa, 5 Arès, 6 Zeus, 7 Cronos, 8 Ouranos, 9 Poséidon, 10 lunes de Jupiter, 11 tout le reste. Sur une console lumière, n’importe quelle note d’un canal peut déclencher la scène de ce dieu. Le canal 16 porte le spectacle : CC 20 la section (intro 0, groove 32, montée 64, drop 96, break 127), CC 21 le volume global, et une note à chaque changement de section (36 intro, 37 groove, 38 montée, 39 drop, 40 break). Les bourdons du cadran envoient aussi CC 20 sur leur propre canal pour leur volume.",
+    proj: "Vue projecteur",
+    projNote: "Plein écran, commandes masquées. Touchez le bouton du coin ou appuyez sur Échap pour revenir.",
+    exit: "Quitter la vue projecteur",
+    awake: "Garder l’écran allumé",
+    close: "Fermer"
   };
   const LS = { get: (k) => {
     try {
@@ -1263,7 +1263,37 @@
   const CTL = 15, SEC = { intro: 0, groove: 1, build: 2, drop: 3, break: 4 };
   let access = null, out = null, clockOn = LS.get("mots.clock") === "1";
   const M = MOTS.midi = {};
-  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) });
+  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) || DT.on });
+  const DT = MOTS.dishTap = {
+    on: false,
+    hits: [],
+    held: {},
+    hit(t, f, lvl, len) {
+      if (!this.on || !(f > 0)) return;
+      const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
+      this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
+      if (this.hits.length > 240) this.hits.splice(0, 60);
+    },
+    hold(id, f, lvl) {
+      if (!this.on) return;
+      if (lvl > 0.02 && f > 0) this.held[id] = { f, a: Math.min(1, lvl) };
+      else delete this.held[id];
+    },
+    set(v) {
+      this.on = !!v;
+      if (!v) {
+        this.hits = [];
+        this.held = {};
+      }
+    },
+    tones() {
+      const now = performance.now(), out2 = [];
+      this.hits = this.hits.filter((h) => h.e > now);
+      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      for (const id in this.held) out2.push(this.held[id]);
+      return out2;
+    }
+  };
   const SCR = () => MOTS.score && MOTS.score.on ? MOTS.score : null;
   const chOf = (id) => {
     var _a;
@@ -1291,6 +1321,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1308,6 +1339,7 @@
   M.hold = (id, f, level) => {
     const sc = SCR();
     if (sc) sc.hold(id, f, level);
+    DT.hold(id, f, level);
     if (!out || !(id in CH)) return;
     const ch = chOf(id), h = held[id] || (held[id] = { n: -1, cc: -1 });
     const on = level > 0.02 && f > 0, n = on ? noteOf(f) : -1;
@@ -1341,6 +1373,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {
@@ -1924,6 +1957,7 @@
   };
   MOTS.commercial = () => LS.get("mots.sup.large") === "1";
   MOTS.playApp = () => inPlayApp();
+  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") : "");
   MOTS.tierL = () => ts().l;
   const owned = () => {
     const o = new Set((LS.get("mots.sup.own") || "").split(",").filter(Boolean));
@@ -1948,7 +1982,14 @@
   }
   async function settle(svc) {
     try {
-      const ps = await svc.listPurchases();
+      let ps;
+      try {
+        ps = await svc.listPurchases();
+        SUP.last = (/* @__PURE__ */ new Date()).toTimeString().slice(0, 8) + " " + (ps || []).map((p) => p && p.itemId).join(", ");
+      } catch (e) {
+        SUP.last = (/* @__PURE__ */ new Date()).toTimeString().slice(0, 8) + " error " + (e && e.message || e);
+        throw e;
+      }
       markLarge(ps);
       if (ps.some((p) => p && p.itemId === SUP.mark)) {
         SUP.nat = true;

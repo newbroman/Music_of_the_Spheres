@@ -1263,7 +1263,37 @@
   const CTL = 15, SEC = { intro: 0, groove: 1, build: 2, drop: 3, break: 4 };
   let access = null, out = null, clockOn = LS.get("mots.clock") === "1";
   const M = MOTS.midi = {};
-  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) });
+  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) || DT.on });
+  const DT = MOTS.dishTap = {
+    on: false,
+    hits: [],
+    held: {},
+    hit(t, f, lvl, len) {
+      if (!this.on || !(f > 0)) return;
+      const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
+      this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
+      if (this.hits.length > 240) this.hits.splice(0, 60);
+    },
+    hold(id, f, lvl) {
+      if (!this.on) return;
+      if (lvl > 0.02 && f > 0) this.held[id] = { f, a: Math.min(1, lvl) };
+      else delete this.held[id];
+    },
+    set(v) {
+      this.on = !!v;
+      if (!v) {
+        this.hits = [];
+        this.held = {};
+      }
+    },
+    tones() {
+      const now = performance.now(), out2 = [];
+      this.hits = this.hits.filter((h) => h.e > now);
+      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      for (const id in this.held) out2.push(this.held[id]);
+      return out2;
+    }
+  };
   const SCR = () => MOTS.score && MOTS.score.on ? MOTS.score : null;
   const chOf = (id) => {
     var _a;
@@ -1291,6 +1321,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1308,6 +1339,7 @@
   M.hold = (id, f, level) => {
     const sc = SCR();
     if (sc) sc.hold(id, f, level);
+    DT.hold(id, f, level);
     if (!out || !(id in CH)) return;
     const ch = chOf(id), h = held[id] || (held[id] = { n: -1, cc: -1 });
     const on = level > 0.02 && f > 0, n = on ? noteOf(f) : -1;
@@ -1341,6 +1373,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {

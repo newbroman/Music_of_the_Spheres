@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Scene",
-    title: "Live og scene",
-    output: "Utgang",
-    hrtf: "Hovudtelefonar",
-    stereo: "Høgtalarar",
+    stage: "舞台",
+    title: "现场与舞台",
+    output: "输出",
+    hrtf: "耳机",
+    stereo: "音箱",
     pa: "PA",
-    mono: "Mono",
+    mono: "单声道",
     "5.1": "5.1",
-    s51No: "5.1 treng ein utgang med seks kanalar, og denne eininga tilbyr {n}. Kople ei datamaskin til ein 5.1-mottakar over HDMI (sett til fleirkanals PCM), eller bruk eit 5.1 USB-lydkort. Telefonar gir nettlesaren berre stereo.",
-    test: "Test høgtalarane",
-    outNote: { hrtf: "Full 3D-plassering, for hovudtelefonar.", stereo: "Reint venstre og høgre, for eit par høgtalarar.", pa: "For eit PA-anlegg i eit rom: stereobiletet er smalna inn slik at folk nær éin høgtalar framleis høyrer kvar einaste gud.", "5.1": "Ekte surround: kvar gud kjem frå si eiga retning rundt i rommet, framme, på sidene eller bak, med bassen i subwooferen. Høgtalarar i standard 5.1-oppsett; bruk Test høgtalarane for å sjekke koplingane.", mono: "Alt i begge høgtalarane: for eit mono PA-anlegg eller éin enkelt høgtalar." },
-    midi: "MIDI ut",
-    midiOff: "Av",
-    midiConnect: "Kople til MIDI",
-    midiNone: "Fann ingen MIDI-einingar. Kople til ei, og trykk på Kople til igjen.",
-    midiNo: "Denne nettlesaren har ikkje Web MIDI. Bruk Chrome eller Edge på Android, Windows, Mac eller Linux (ikkje iPhone).",
-    midiDenied: "MIDI-løyvet vart avslått.",
-    clock: "Send MIDI-klokke",
-    midiMap: "Kva som blir sendt",
-    map: "Kvar gud spelar på sin eigen MIDI-kanal, med den verkelege tonehøgda si: 1 Helios (Sola), 2 Hermes, 3 Afrodite, 4 Gaia, 5 Ares, 6 Zevs, 7 Kronos, 8 Uranos, 9 Poseidon, 10 månane til Jupiter, 11 alt anna. På eit lysbord kan kva som helst note på ein kanal utløyse cuen til guden. Kanal 16 ber forestillinga: CC 20 seksjonen (intro 0, groove 32, oppbygging 64, drop 96, break 127), CC 21 den samla lydstyrken, og ei note ved kvart seksjonsskifte (36 intro, 37 groove, 38 oppbygging, 39 drop, 40 break). Bordunane på skiva sender òg CC 20 på sin eigen kanal for lydstyrken sin.",
-    proj: "Projektorvising",
-    projNote: "Fullskjerm med kontrollane skjulte. Trykk på knappen i hjørnet eller trykk Esc for å kome tilbake.",
-    exit: "Avslutt projektorvising",
-    awake: "Hald skjermen vaken",
-    close: "Lukk"
+    s51No: "5.1 需要六声道输出，而此设备只提供 {n} 个。请通过 HDMI 将电脑连接到 5.1 功放（设为多声道 PCM），或使用 5.1 USB 声卡。手机只向浏览器提供立体声。",
+    test: "测试音箱",
+    outNote: { hrtf: "完整的三维定位，适用于耳机。", stereo: "简单的左右声道，适用于一对音箱。", pa: "适用于场地中的扩声系统：立体声宽度被收窄，让靠近某一只音箱的人也能听到每一位神祇。", "5.1": "真正的环绕声：每位神祇从房间四周各自的方向传来，前方、两侧或后方，低音则由低音炮发出。音箱按标准 5.1 布局摆放；可用“测试音箱”检查接线。", mono: "所有声音都从两只音箱发出：适用于单声道扩声系统或单只音箱。" },
+    midi: "MIDI 输出",
+    midiOff: "关闭",
+    midiConnect: "连接 MIDI",
+    midiNone: "未找到 MIDI 设备。请插入设备，然后再按一次“连接 MIDI”。",
+    midiNo: "此浏览器不支持 Web MIDI。请在 Android、Windows、Mac 或 Linux 上使用 Chrome 或 Edge（iPhone 不支持）。",
+    midiDenied: "MIDI 权限被拒绝。",
+    clock: "发送 MIDI 时钟",
+    midiMap: "发送内容",
+    map: "每位神祇在各自的 MIDI 通道上以真实音高演奏：1 赫利俄斯（太阳），2 赫尔墨斯，3 阿佛洛狄忒，4 盖亚，5 阿瑞斯，6 宙斯，7 克洛诺斯，8 乌拉诺斯，9 波塞冬，10 木星的卫星，11 其他一切。在灯光控台上，某个通道上的任何音符都可以触发该神祇的灯光场景。第 16 通道承载整场演出：CC 20 表示段落（前奏 0，律动 32，渐强 64，高潮 96，间奏 127），CC 21 表示整体响度，每次段落切换时还会发送一个音符（36 前奏，37 律动，38 渐强，39 高潮，40 间奏）。星盘上的持续音也会在各自的通道上发送 CC 20，表示其响度。",
+    proj: "投影视图",
+    projNote: "全屏显示并隐藏控件。点按角落的按钮或按 Esc 返回。",
+    exit: "退出投影视图",
+    awake: "保持屏幕常亮",
+    close: "关闭"
   };
   const LS = { get: (k) => {
     try {
@@ -1263,7 +1263,37 @@
   const CTL = 15, SEC = { intro: 0, groove: 1, build: 2, drop: 3, break: 4 };
   let access = null, out = null, clockOn = LS.get("mots.clock") === "1";
   const M = MOTS.midi = {};
-  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) });
+  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) || DT.on });
+  const DT = MOTS.dishTap = {
+    on: false,
+    hits: [],
+    held: {},
+    hit(t, f, lvl, len) {
+      if (!this.on || !(f > 0)) return;
+      const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
+      this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
+      if (this.hits.length > 240) this.hits.splice(0, 60);
+    },
+    hold(id, f, lvl) {
+      if (!this.on) return;
+      if (lvl > 0.02 && f > 0) this.held[id] = { f, a: Math.min(1, lvl) };
+      else delete this.held[id];
+    },
+    set(v) {
+      this.on = !!v;
+      if (!v) {
+        this.hits = [];
+        this.held = {};
+      }
+    },
+    tones() {
+      const now = performance.now(), out2 = [];
+      this.hits = this.hits.filter((h) => h.e > now);
+      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      for (const id in this.held) out2.push(this.held[id]);
+      return out2;
+    }
+  };
   const SCR = () => MOTS.score && MOTS.score.on ? MOTS.score : null;
   const chOf = (id) => {
     var _a;
@@ -1291,6 +1321,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1308,6 +1339,7 @@
   M.hold = (id, f, level) => {
     const sc = SCR();
     if (sc) sc.hold(id, f, level);
+    DT.hold(id, f, level);
     if (!out || !(id in CH)) return;
     const ch = chOf(id), h = held[id] || (held[id] = { n: -1, cc: -1 });
     const on = level > 0.02 && f > 0, n = on ? noteOf(f) : -1;
@@ -1341,6 +1373,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {
@@ -1924,6 +1957,7 @@
   };
   MOTS.commercial = () => LS.get("mots.sup.large") === "1";
   MOTS.playApp = () => inPlayApp();
+  (MOTS.diagLines = MOTS.diagLines || []).push(() => inPlayApp() ? "Play purchases: billing " + ("getDigitalGoodsService" in window ? "yes" : "no") + (window.MotsBilling ? " (app)" : "") + " · last list " + (SUP.last || "not asked yet") + " · supporter " + (isSupporter() ? "yes" : "no") + " · owned " + ([...typeof owned === "function" ? owned() : []].join(", ") || "none") + (SUP.nat ? " · app acknowledges" : "") : "");
   MOTS.tierL = () => ts().l;
   const owned = () => {
     const o = new Set((LS.get("mots.sup.own") || "").split(",").filter(Boolean));
@@ -1948,7 +1982,14 @@
   }
   async function settle(svc) {
     try {
-      const ps = await svc.listPurchases();
+      let ps;
+      try {
+        ps = await svc.listPurchases();
+        SUP.last = (/* @__PURE__ */ new Date()).toTimeString().slice(0, 8) + " " + (ps || []).map((p) => p && p.itemId).join(", ");
+      } catch (e) {
+        SUP.last = (/* @__PURE__ */ new Date()).toTimeString().slice(0, 8) + " error " + (e && e.message || e);
+        throw e;
+      }
       markLarge(ps);
       if (ps.some((p) => p && p.itemId === SUP.mark)) {
         SUP.nat = true;

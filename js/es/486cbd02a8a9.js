@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "ステージ",
-    title: "ライブとステージ",
-    output: "出力",
-    hrtf: "ヘッドホン",
-    stereo: "スピーカー",
+    stage: "Escenario",
+    title: "En vivo y en escena",
+    output: "Salida",
+    hrtf: "Auriculares",
+    stereo: "Altavoces",
     pa: "PA",
-    mono: "モノラル",
+    mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1には6チャンネルの出力が必要ですが、このデバイスは{n}チャンネルです。コンピューターをHDMIで5.1レシーバーに接続する (マルチチャンネルPCMに設定) か、5.1対応のUSBサウンドカードを使ってください。スマートフォンのブラウザーはステレオのみです。",
-    test: "スピーカーテスト",
-    outNote: { hrtf: "ヘッドホン向けの完全な3D定位。", stereo: "左右だけのシンプルな定位。スピーカー1組向け。", pa: "会場のPA向け：ステレオの幅を狭め、片方のスピーカーの近くにいる人にもすべての神が聞こえるようにします。", "5.1": "本格的なサラウンド：各神が部屋の前方、側方、後方それぞれの方向から聞こえ、低音はサブウーファーから出ます。スピーカーは標準的な5.1配置にし、「スピーカーテスト」で配線を確認してください。", mono: "すべてを両方のスピーカーから：モノラルのPAや、スピーカー1台向け。" },
-    midi: "MIDI出力",
-    midiOff: "オフ",
-    midiConnect: "MIDIに接続",
-    midiNone: "MIDIデバイスが見つかりません。接続してから、もう一度「MIDIに接続」を押してください。",
-    midiNo: "このブラウザーはWeb MIDIに対応していません。Android、Windows、Mac、LinuxのChromeまたはEdgeを使ってください (iPhoneは不可)。",
-    midiDenied: "MIDIの使用が許可されませんでした。",
-    clock: "MIDIクロックを送信",
-    midiMap: "送信される内容",
-    map: "各神はそれぞれ専用のMIDIチャンネルで、実際の音高のまま演奏します：1 ヘリオス (太陽)、2 ヘルメス、3 アプロディーテー、4 ガイア、5 アレス、6 ゼウス、7 クロノス、8 ウラノス、9 ポセイドン、10 木星の衛星、11 その他すべて。照明卓では、各チャンネルのどのノートでもその神のキューを発動できます。チャンネル16はショー全体を伝えます：CC 20 がセクション (イントロ 0、グルーヴ 32、ビルド 64、ドロップ 96、ブレイク 127)、CC 21 が全体の音量、そしてセクションが変わるたびにノート1つ (36 イントロ、37 グルーヴ、38 ビルド、39 ドロップ、40 ブレイク)。星図上のドローンも、それぞれのチャンネルでCC 20を送って音量を伝えます。",
-    proj: "プロジェクター表示",
-    projNote: "コントロールを隠した全画面表示です。隅のボタンをタップするか、Escを押すと戻ります。",
-    exit: "プロジェクター表示を終了",
-    awake: "画面をオンのままにする",
-    close: "閉じる"
+    s51No: "5.1 necesita una salida con seis canales, y este dispositivo ofrece {n}. Conecta un ordenador a un receptor 5.1 por HDMI (configurado en PCM multicanal) o usa una tarjeta de sonido USB 5.1. Los teléfonos solo ofrecen estéreo al navegador.",
+    test: "Probar altavoces",
+    outNote: { hrtf: "Colocación 3D completa, para auriculares.", stereo: "Izquierda y derecha sin más, para un par de altavoces.", pa: "Para un PA en una sala: el estéreo se estrecha para que quien esté cerca de un altavoz siga oyendo a todos los dioses.", "5.1": "Sonido envolvente real: cada dios llega desde su propia dirección alrededor de la sala, delante, a los lados o detrás, con los graves en el subwoofer. Altavoces en la disposición estándar 5.1; usa Probar altavoces para comprobar el cableado.", mono: "Todo en ambos altavoces: para un PA mono o un solo altavoz." },
+    midi: "Salida MIDI",
+    midiOff: "Desactivada",
+    midiConnect: "Conectar MIDI",
+    midiNone: "No se han encontrado dispositivos MIDI. Conecta uno y vuelve a pulsar Conectar.",
+    midiNo: "Este navegador no tiene Web MIDI. Usa Chrome o Edge en Android, Windows, Mac o Linux (no en iPhone).",
+    midiDenied: "Se ha denegado el permiso MIDI.",
+    clock: "Enviar reloj MIDI",
+    midiMap: "Qué se envía",
+    map: "Cada dios toca en su propio canal MIDI, con su altura real: 1 Helios (Sol), 2 Hermes, 3 Afrodita, 4 Gea, 5 Ares, 6 Zeus, 7 Crono, 8 Urano, 9 Poseidón, 10 las lunas de Júpiter, 11 todo lo demás. En una mesa de iluminación, cualquier nota de un canal puede disparar la señal de ese dios. El canal 16 lleva el espectáculo: CC 20 la sección (intro 0, groove 32, subida 64, drop 96, break 127), CC 21 el volumen general y una nota en cada cambio de sección (36 intro, 37 groove, 38 subida, 39 drop, 40 break). Los bordones del dial también envían CC 20 en su propio canal con su volumen.",
+    proj: "Vista de proyector",
+    projNote: "Pantalla completa con los controles ocultos. Toca el botón de la esquina o pulsa Esc para volver.",
+    exit: "Salir de la vista de proyector",
+    awake: "Mantener la pantalla encendida",
+    close: "Cerrar"
   };
   const LS = { get: (k) => {
     try {
@@ -1263,7 +1263,37 @@
   const CTL = 15, SEC = { intro: 0, groove: 1, build: 2, drop: 3, break: 4 };
   let access = null, out = null, clockOn = LS.get("mots.clock") === "1";
   const M = MOTS.midi = {};
-  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) });
+  Object.defineProperty(M, "on", { get: () => !!out || !!(MOTS.score && MOTS.score.on) || DT.on });
+  const DT = MOTS.dishTap = {
+    on: false,
+    hits: [],
+    held: {},
+    hit(t, f, lvl, len) {
+      if (!this.on || !(f > 0)) return;
+      const s = toMs(t), e = s + Math.max(180, Math.min(4e3, (len || 0.25) * 1e3));
+      this.hits.push({ f, a: Math.max(0.05, Math.min(1, lvl == null ? 0.5 : lvl)), s, e });
+      if (this.hits.length > 240) this.hits.splice(0, 60);
+    },
+    hold(id, f, lvl) {
+      if (!this.on) return;
+      if (lvl > 0.02 && f > 0) this.held[id] = { f, a: Math.min(1, lvl) };
+      else delete this.held[id];
+    },
+    set(v) {
+      this.on = !!v;
+      if (!v) {
+        this.hits = [];
+        this.held = {};
+      }
+    },
+    tones() {
+      const now = performance.now(), out2 = [];
+      this.hits = this.hits.filter((h) => h.e > now);
+      for (const h of this.hits) if (h.s <= now) out2.push({ f: h.f, a: h.a * (1 - 0.7 * (now - h.s) / (h.e - h.s)) });
+      for (const id in this.held) out2.push(this.held[id]);
+      return out2;
+    }
+  };
   const SCR = () => MOTS.score && MOTS.score.on ? MOTS.score : null;
   const chOf = (id) => {
     var _a;
@@ -1291,6 +1321,7 @@
   M.hit = (id, t, f, lvl, len) => {
     const sc = SCR();
     if (sc) sc.hit(id, t, f, lvl, len);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   function outHit(id, t, f, lvl, len) {
@@ -1308,6 +1339,7 @@
   M.hold = (id, f, level) => {
     const sc = SCR();
     if (sc) sc.hold(id, f, level);
+    DT.hold(id, f, level);
     if (!out || !(id in CH)) return;
     const ch = chOf(id), h = held[id] || (held[id] = { n: -1, cc: -1 });
     const on = level > 0.02 && f > 0, n = on ? noteOf(f) : -1;
@@ -1341,6 +1373,7 @@
   M.lyric = (id, t, f, lvl, len, text, syl) => {
     const sc = SCR();
     if (sc) sc.lyric(id, t, f, lvl, len, text, syl);
+    DT.hit(t, f, lvl, len);
     outHit(id, t, f, lvl, len);
   };
   M.transport = (play, bpm) => {
