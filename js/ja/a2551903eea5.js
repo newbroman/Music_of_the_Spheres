@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Scene",
-    title: "Live og scene",
-    output: "Utgang",
-    hrtf: "Hodetelefoner",
-    stereo: "Høyttalere",
+    stage: "ステージ",
+    title: "ライブとステージ",
+    output: "出力",
+    hrtf: "ヘッドホン",
+    stereo: "スピーカー",
     pa: "PA",
-    mono: "Mono",
+    mono: "モノラル",
     "5.1": "5.1",
-    s51No: "5.1 trenger en utgang med seks kanaler, og denne enheten tilbyr {n}. Koble en datamaskin til en 5.1-mottaker over HDMI (satt til flerkanals PCM), eller bruk et 5.1 USB-lydkort. Telefoner gir nettleseren bare stereo.",
-    test: "Test høyttalerne",
-    outNote: { hrtf: "Full 3D-plassering, for hodetelefoner.", stereo: "Rent venstre og høyre, for et par høyttalere.", pa: "For et PA-anlegg i et rom: stereobildet er smalnet inn slik at folk nær én høyttaler fortsatt hører hver eneste gud.", "5.1": "Ekte surround: hver gud kommer fra sin egen retning rundt i rommet, foran, på sidene eller bak, med bassen i subwooferen. Høyttalere i standard 5.1-oppsett; bruk Test høyttalerne for å sjekke koblingene.", mono: "Alt i begge høyttalere: for et mono PA-anlegg eller en enkelt høyttaler." },
-    midi: "MIDI ut",
-    midiOff: "Av",
-    midiConnect: "Koble til MIDI",
-    midiNone: "Fant ingen MIDI-enheter. Koble til en, og trykk på Koble til igjen.",
-    midiNo: "Denne nettleseren har ikke Web MIDI. Bruk Chrome eller Edge på Android, Windows, Mac eller Linux (ikke iPhone).",
-    midiDenied: "MIDI-tilgangen ble avslått.",
-    clock: "Send MIDI-klokke",
-    midiMap: "Hva som sendes",
-    map: "Hver gud spiller på sin egen MIDI-kanal, med sin virkelige tonehøyde: 1 Helios (Solen), 2 Hermes, 3 Afrodite, 4 Gaia, 5 Ares, 6 Zevs, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupiters måner, 11 alt annet. På et lysbord kan hvilken som helst note på en kanal utløse den gudens cue. Kanal 16 bærer forestillingen: CC 20 seksjonen (intro 0, groove 32, oppbygging 64, drop 96, break 127), CC 21 den samlede lydstyrken, og en note ved hvert seksjonsskifte (36 intro, 37 groove, 38 oppbygging, 39 drop, 40 break). Bordunene på skiven sender også CC 20 på sin egen kanal for lydstyrken sin.",
-    proj: "Projektorvisning",
-    projNote: "Fullskjerm med kontrollene skjult. Trykk på knappen i hjørnet eller trykk Esc for å komme tilbake.",
-    exit: "Avslutt projektorvisning",
-    awake: "Hold skjermen våken",
-    close: "Lukk"
+    s51No: "5.1には6チャンネルの出力が必要ですが、このデバイスは{n}チャンネルです。コンピューターをHDMIで5.1レシーバーに接続する (マルチチャンネルPCMに設定) か、5.1対応のUSBサウンドカードを使ってください。スマートフォンのブラウザーはステレオのみです。",
+    test: "スピーカーテスト",
+    outNote: { hrtf: "ヘッドホン向けの完全な3D定位。", stereo: "左右だけのシンプルな定位。スピーカー1組向け。", pa: "会場のPA向け：ステレオの幅を狭め、片方のスピーカーの近くにいる人にもすべての神が聞こえるようにします。", "5.1": "本格的なサラウンド：各神が部屋の前方、側方、後方それぞれの方向から聞こえ、低音はサブウーファーから出ます。スピーカーは標準的な5.1配置にし、「スピーカーテスト」で配線を確認してください。", mono: "すべてを両方のスピーカーから：モノラルのPAや、スピーカー1台向け。" },
+    midi: "MIDI出力",
+    midiOff: "オフ",
+    midiConnect: "MIDIに接続",
+    midiNone: "MIDIデバイスが見つかりません。接続してから、もう一度「MIDIに接続」を押してください。",
+    midiNo: "このブラウザーはWeb MIDIに対応していません。Android、Windows、Mac、LinuxのChromeまたはEdgeを使ってください (iPhoneは不可)。",
+    midiDenied: "MIDIの使用が許可されませんでした。",
+    clock: "MIDIクロックを送信",
+    midiMap: "送信される内容",
+    map: "各神はそれぞれ専用のMIDIチャンネルで、実際の音高のまま演奏します：1 ヘリオス (太陽)、2 ヘルメス、3 アプロディーテー、4 ガイア、5 アレス、6 ゼウス、7 クロノス、8 ウラノス、9 ポセイドン、10 木星の衛星、11 その他すべて。照明卓では、各チャンネルのどのノートでもその神のキューを発動できます。チャンネル16はショー全体を伝えます：CC 20 がセクション (イントロ 0、グルーヴ 32、ビルド 64、ドロップ 96、ブレイク 127)、CC 21 が全体の音量、そしてセクションが変わるたびにノート1つ (36 イントロ、37 グルーヴ、38 ビルド、39 ドロップ、40 ブレイク)。星図上のドローンも、それぞれのチャンネルでCC 20を送って音量を伝えます。",
+    proj: "プロジェクター表示",
+    projNote: "コントロールを隠した全画面表示です。隅のボタンをタップするか、Escを押すと戻ります。",
+    exit: "プロジェクター表示を終了",
+    awake: "画面をオンのままにする",
+    close: "閉じる"
   };
   const LS = { get: (k) => {
     try {
@@ -2595,6 +2595,47 @@
     "dance:gagaku": "gagaku"
   };
   const NAMEW = { welsh: "cerdd_dant penillion canu_penillion plygain eisteddfod cyfalaw", "dance:cerdd": "cerdd_dant penillion cyfalaw", "dance:plygain": "plygain" };
+  const WORLDROW = ["babylon", "egypt", "lu", "bharata", "ikhwan", "slavic", "welsh", "maya", "norse", "sarngadeva", "nguyentrai", "java", "dogon"], QUIETROW = ["polynesian", "sami", "aboriginal"];
+  const NAMEH = {
+    babylon: "babylon babylonian babylonians babilon babilonu babilonia babylone babylonier mul_apin ammisaduqa вавилон вавилонците 巴比伦 バビロン",
+    egypt: "egypt egyptian egyptians egipt egiptu egipcie aifft agypten agyptische egipto egypte egyptienne egitto egito ai_cap египет book_of_nut 埃及 エジプト",
+    lu: "pitch_pipes pitch_pipe lushi_chunqiu huainanzi piszczałki pibau_traw stimmpfeifen tubos_de_afinacion tuyaux_sonores canne_sonore ong_luat тоновите_тръбички stemmepipene stemmepiperne 十二律 律管",
+    bharata: "bharata natyasastra natyashastra natya_shastra бхарата 婆罗多 バラタ",
+    ikhwan: "ikhwan ikhwan_al_safa brethren_of_purity bracia_czystości brodyr_y_purdeb lautere_bruder lauteren_bruder hermanos_de_la_pureza freres_de_la_purete fratelli_della_purezza anh_em_thuan_khiet братята_на_чистотата irmaos_da_pureza renhetens_brødre reinskapens_brør 精诚兄弟会 純正同胞団",
+    slavic: "slavs slavic slavonic perun słowianie słowian slafiaid slawen eslavos slavi nguoi_slav славяни славяните slaverne slavarane 斯拉夫 スラヴ",
+    welsh: "wales welsh cymru gymru nghymru coligny walia walii galles pays_de_galles pais_de_gales xu_wales уелс 威尔士 ウェールズ",
+    maya: "maya mayan mayas majowie majow maias mayaene маите dresden_codex 玛雅 マヤ",
+    norse: "norse edda eddas snorri sturluson gylfaginning ragnarok nordowie llychlynwyr nordgermanen nordicos nordiques norreni nguoi_bac_au скандинавците nordboerne nordboarane 北欧",
+    sarngadeva: "sarngadeva sarngadewa sangitaratnakara шарнгадева 夏楞伽提婆 シャールンガデーヴァ",
+    nguyentrai: "nguyen_trai нгуен_чай 阮廌 グエン",
+    java: "java javanese jawa jafa giava gamelan ява 爪哇 ジャワ",
+    dogon: "dogon dogons dogonowie dogonene dogonane sigui bandiagara догоните догон 多贡 ドゴン",
+    polynesian: "polynesia polynesian polinezja polinesia polynesie polynesien полинезия 波利尼西亚 ポリネシア",
+    sami: "sami saami sapmi joik yoik saamowie samene samane samis саамите саами 萨米 サーミ",
+    aboriginal: "aboriginal aboriginals aborigines aborigine torres_strait aborygeni aborygenow cynfrodorion aborigenes aborigeni aboriginer аборигените аборигени 澳大利亚原住民 托雷斯 アボリジナル アボリジニ"
+  };
+  const NAMEX = { pl: ["sami"] }, NAMEL = { fr: { slavic: "slaves" }, es: { welsh: "gales" } };
+  function worldHeavens() {
+    const F = window.MOTS_FEATURES || {};
+    if (F.world === false) return [];
+    const wl = Array.isArray(F._worlds) ? F._worlds : WORLDROW;
+    return WORLDROW.filter((k) => wl.includes(k)).concat(QUIETROW);
+  }
+  function namedHeavens(u) {
+    const out2 = [], X2 = (NAMEX[LANG] || []).map(nrm);
+    const hit = (w) => {
+      w = nrm(w);
+      if (!w || X2.includes(w)) return false;
+      if (/[぀-ヿ㐀-鿿]/.test(w)) return u.includes(w);
+      return u.includes(" " + w + " ") || LANG === "cy" && w.length >= 7 && u.includes(" " + w.slice(2) + " ");
+    };
+    for (const k of worldHeavens()) {
+      const ws = NAMEH[k].split(" ").concat(((NAMEL[LANG] || {})[k] || "").split(" "));
+      if (ws.some((w) => hit(w))) out2.push(k);
+    }
+    return out2;
+  }
+  MOTS.stageHeavens = () => worldHeavens();
   const nrm = (s) => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e\u00a0-\u00bf\u2010-\u206f\u3000-\u303f\uff01-\uff0f]+/g, " ").trim();
   const EVOF = {};
   for (const e in GD) for (const t in GD[e].th) EVOF[t] = e;
@@ -2865,11 +2906,20 @@
       const n = NAMES[k];
       if ((k === "part" ? raw.includes("pärt") || has("arvo") : has(n.split(" ").pop())) && !(k === "glass" && !has("philip") && !sc.avant && !evs.dance)) named.push(k);
     }
-    for (const k in NAMEW) if (!named.includes(k) && NAMEW[k].split(" ").some((w) => has(w))) named.push(k);
+    for (const k in NAMEW) if (!named.includes(k) && (k !== "welsh" || worldHeavens().includes("welsh")) && NAMEW[k].split(" ").some((w) => has(w))) named.push(k);
+    for (const k of namedHeavens(u)) if (!named.includes(k)) named.push(k);
     const named0 = named.length;
+    const wh = worldHeavens(), offW = (k) => (WORLDROW.includes(k) || QUIETROW.includes(k)) && !wh.includes(k);
+    const nw = {};
     for (const k in tt) {
       const n = tt[k] && tt[k].name;
-      if (n && !named.includes(k) && nrm(n).split(" ").some((w) => w.length >= 4 && has(w))) named.push(k);
+      if (n) new Set(nrm(n).split(" ")).forEach((w) => {
+        nw[w] = (nw[w] || 0) + 1;
+      });
+    }
+    for (const k in tt) {
+      const n = tt[k] && tt[k].name;
+      if (n && !named.includes(k) && !offW(k) && nrm(n).split(" ").some((w) => w.length >= 4 && nw[w] < 2 && has(w))) named.push(k);
     }
     const calmW = /\b(quiet|restful|calm|meditat\w*|relax\w*|sleep|gentle|peaceful|soothing)\b/.test(u) || ["tawel", "llonydd", "myfyrdod", "cichy", "cicha", "cisi", "spokojn", "medytac", "ruhig", "stille", "sereno", "tranquil", "calme", "paisible", "quieto", "quieti", "静か", "安静", "宁静", "yen tinh", "тих", "спокой", "rolig", "meditasjon", "meditasjon"].some((w) => u.includes(nrm(w)));
     if (calmW) {
@@ -2894,7 +2944,8 @@
     if (/music only|no words|without words|no captions|no text|instrumental/.test(u)) o.caps = "none";
     else if (/narrat|spoken|read (it|aloud)|voice ?over/.test(u)) o.caps = "narr";
     else if (/captions?|subtitles?/.test(u)) o.caps = "caps";
-    if (named.length >= 2 || named.length && (!best || sc[best] < 1.5)) {
+    const namedH = named.some((k) => WORLDROW.includes(k) || QUIETROW.includes(k));
+    if (named.length >= 2 || named.length && (!best || sc[best] < (namedH ? 2.5 : 1.5))) {
       const order = showOn() ? MOTS.show.full.map((x) => x.th || x.dance || x.c) : [];
       named.sort((a, b) => order.indexOf(a) - order.indexOf(b));
       if (calmW) {

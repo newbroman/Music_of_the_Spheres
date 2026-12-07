@@ -1168,7 +1168,9 @@ let PROG=null,loopOn=false;
 // played as in the Talk but captioned with the style's own label or the thinker's name
 function findScene(k){const f=FULL.find(x=>keyOf(x)===k||x.c===k||x.th===k||x.dance===k);if(f)return f;
   if(/^dance:[a-z0-9]+$/.test(k))return {pg:'dance',d:240,c:k,dance:k.slice(6),auto:1};
-  if(k==='welsh')return {pg:'dial',d:60,th:'welsh'};   // (CERDD) the Wales heaven, found by "cerdd dant" or "plygain" (stage.js NAMEW); its captions are its card's
+  // (CERDD; WORDS, Martin 7 Dec) a heaven of the world row or the quiet row that is not one of the show's own scenes (the Wales heaven,
+  // found by "cerdd dant" or "plygain", Egypt, the Norse…: stage.js NAMEW, NAMEH): played on the dial as the show's thinkers are; its captions are its card's
+  if(['babylon','egypt','lu','bharata','ikhwan','slavic','welsh','maya','norse','sarngadeva','nguyentrai','java','dogon','polynesian','sami','aboriginal'].includes(k))return {pg:'dial',d:60,th:k};
   if(/^med:[a-z0-9:]+$/.test(k)){const id=k.slice(4);return {pg:'meditate',d:240,c:k,med:id,auto:1,go:w=>medScape(w,id)}}
   return null}
 /* ---- (GROUP-TOUR, Martin 26 Nov) a tour of a group asked for on the Stage or by voice (stage.js tourAsk: o.group, "moons:saturn",
@@ -1233,19 +1235,19 @@ html.mots-proj #motsShow,html.mots-proj #motsShow *{visibility:visible!important
 #motsShow .card.on{opacity:1}
 #motsShow .chend{position:absolute;inset:0;z-index:3;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;padding:6vh 8vw;background:radial-gradient(ellipse at 50% 45%,rgba(20,24,48,.9),rgba(5,6,12,.97))}
 #motsShow .chend .k{font-size:clamp(14px,1.6vw,26px);letter-spacing:.3em;text-transform:uppercase;color:#D4A657}
-#motsShow .chend h2{margin:0;font:400 clamp(32px,5vw,84px)/1.05 "Playfair Display","GFS Didot",Georgia,serif;color:#F1E6C8}
+#motsShow .chend h2{margin:0;font:400 clamp(32px,5vw,84px)/1.05 "GFS Didot",Georgia,serif;color:#F1E6C8}
 #motsShow .chend p{margin:0;font-size:clamp(16px,1.8vw,26px);color:#cfc6ae}
 #motsShow .chend .cb{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:1.5vh}
 #motsShow .chend .go,#motsShow .chend .hm{appearance:none;border:0;border-radius:999px;padding:14px 26px;font:700 18px/1.1 "Alegreya Sans",system-ui,sans-serif;cursor:pointer;text-decoration:none}
 #motsShow .chend .go{background:#D4A657;color:#14110A}#motsShow .chend .hm{background:transparent;border:1px solid #D4A657;color:#F1E6C8}
 #motsShow.nocap .card,#motsShow.nocap .cap{display:none!important}
 #motsShow .card .k{font-size:clamp(14px,1.6vw,26px);letter-spacing:.3em;text-transform:uppercase;color:#D4A657}
-#motsShow .card h1{margin:0;font:400 clamp(36px,6.4vw,112px)/1.05 "Playfair Display","GFS Didot",Georgia,serif;color:#F1E6C8}
+#motsShow .card h1{margin:0;font:400 clamp(36px,6.4vw,112px)/1.05 "GFS Didot",Georgia,serif;color:#F1E6C8}
 #motsShow .card p{margin:0;max-width:62ch;font-size:clamp(16px,2vw,38px);line-height:1.45;color:#D0C7AE}
 #motsShow .cap{position:absolute;left:4vw;bottom:7vh;max-width:min(52vw,62ch);padding:2.4vh 2vw;border-radius:14px;background:linear-gradient(180deg,rgba(9,11,24,.8),rgba(9,11,24,.92));border-left:4px solid #D4A657;opacity:0;transform:translateY(12px);transition:opacity .8s,transform .8s;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #motsShow .cap.on{opacity:1;transform:none}
 #motsShow .cap .k{font-size:clamp(12px,1.2vw,24px);letter-spacing:.24em;text-transform:uppercase;color:#D4A657;margin-bottom:.6vh}
-#motsShow .cap h2{margin:0 0 1vh;font:400 clamp(26px,3.2vw,68px)/1.12 "Playfair Display","GFS Didot",Georgia,serif;color:#F1E6C8}
+#motsShow .cap h2{margin:0 0 1vh;font:400 clamp(26px,3.2vw,68px)/1.12 "GFS Didot",Georgia,serif;color:#F1E6C8}
 #motsShow .cap p{margin:0;font-size:clamp(15px,1.6vw,34px);line-height:1.42;color:#DCD3BC}
 #motsShow .cap p+p{margin-top:1vh}
 #motsShow .cap .y{color:#D4A657}
@@ -1271,7 +1273,7 @@ html.mots-proj #motsShow,html.mots-proj #motsShow *{visibility:visible!important
 #motsShow .chm[hidden]{display:none}
 #motsShow .chm button{appearance:none;display:flex;align-items:center;gap:.7em;width:100%;min-height:44px;padding:6px 12px;border:0;border-left:3px solid transparent;border-radius:8px;background:transparent;color:#F1E6C8;font:500 clamp(15px,1vw,22px)/1.2 "Alegreya Sans",system-ui,sans-serif;text-align:left;cursor:pointer}
 #motsShow .chm button:hover{background:#1d2140}
-#motsShow .chm button .cn{flex:0 0 2.2em;font:400 1.05em/1 "Playfair Display","GFS Didot",Georgia,serif;color:#D4A657;text-align:center}
+#motsShow .chm button .cn{flex:0 0 2.2em;font:400 1.05em/1 "GFS Didot",Georgia,serif;color:#D4A657;text-align:center}
 #motsShow .chm button[aria-current=true]{border-left-color:#D4A657;background:rgba(212,166,87,.14);color:#E9D093}
 @media (max-height:500px) and (min-aspect-ratio:6/5){#motsShow .chm{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;min-width:min(30em,calc(100vw - 32px))}}
 #motsShow .ticks{position:absolute;left:0;right:0;bottom:0;height:max(7px,.8vh);pointer-events:none}

@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "舞台",
-    title: "现场与舞台",
-    output: "输出",
-    hrtf: "耳机",
-    stereo: "音箱",
+    stage: "Llwyfan",
+    title: "Byw ac ar lwyfan",
+    output: "Allbwn",
+    hrtf: "Clustffonau",
+    stereo: "Seinyddion",
     pa: "PA",
-    mono: "单声道",
+    mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 需要六声道输出，而此设备只提供 {n} 个。请通过 HDMI 将电脑连接到 5.1 功放（设为多声道 PCM），或使用 5.1 USB 声卡。手机只向浏览器提供立体声。",
-    test: "测试音箱",
-    outNote: { hrtf: "完整的三维定位，适用于耳机。", stereo: "简单的左右声道，适用于一对音箱。", pa: "适用于场地中的扩声系统：立体声宽度被收窄，让靠近某一只音箱的人也能听到每一位神祇。", "5.1": "真正的环绕声：每位神祇从房间四周各自的方向传来，前方、两侧或后方，低音则由低音炮发出。音箱按标准 5.1 布局摆放；可用“测试音箱”检查接线。", mono: "所有声音都从两只音箱发出：适用于单声道扩声系统或单只音箱。" },
-    midi: "MIDI 输出",
-    midiOff: "关闭",
-    midiConnect: "连接 MIDI",
-    midiNone: "未找到 MIDI 设备。请插入设备，然后再按一次“连接 MIDI”。",
-    midiNo: "此浏览器不支持 Web MIDI。请在 Android、Windows、Mac 或 Linux 上使用 Chrome 或 Edge（iPhone 不支持）。",
-    midiDenied: "MIDI 权限被拒绝。",
-    clock: "发送 MIDI 时钟",
-    midiMap: "发送内容",
-    map: "每位神祇在各自的 MIDI 通道上以真实音高演奏：1 赫利俄斯（太阳），2 赫尔墨斯，3 阿佛洛狄忒，4 盖亚，5 阿瑞斯，6 宙斯，7 克洛诺斯，8 乌拉诺斯，9 波塞冬，10 木星的卫星，11 其他一切。在灯光控台上，某个通道上的任何音符都可以触发该神祇的灯光场景。第 16 通道承载整场演出：CC 20 表示段落（前奏 0，律动 32，渐强 64，高潮 96，间奏 127），CC 21 表示整体响度，每次段落切换时还会发送一个音符（36 前奏，37 律动，38 渐强，39 高潮，40 间奏）。星盘上的持续音也会在各自的通道上发送 CC 20，表示其响度。",
-    proj: "投影视图",
-    projNote: "全屏显示并隐藏控件。点按角落的按钮或按 Esc 返回。",
-    exit: "退出投影视图",
-    awake: "保持屏幕常亮",
-    close: "关闭"
+    s51No: "Mae 5.1 angen allbwn â chwe sianel, ac mae gan y ddyfais hon {n}. Cysylltwch gyfrifiadur â derbynnydd 5.1 dros HDMI (wedi’i osod ar PCM aml-sianel) neu defnyddiwch gerdyn sain USB 5.1. Dim ond stereo mae ffonau’n ei roi i’r porwr.",
+    test: "Profi’r seinyddion",
+    outNote: { "5.1": "Sain amgylchynol go iawn: mae pob duw yn dod o’i gyfeiriad ei hun o gwmpas yr ystafell, o’r blaen, o’r ochr neu o’r tu ôl, gyda’r bas yn yr is-seinydd. Seinyddion yn y drefn 5.1 safonol; defnyddiwch Profi’r seinyddion i wirio’r cysylltiadau.", hrtf: "Lleoli 3D llawn, ar gyfer clustffonau.", stereo: "Chwith a de syml, ar gyfer pâr o seinyddion.", pa: "Ar gyfer PA mewn ystafell: mae’r stereo wedi’i gulhau fel bod pobl ger un seinydd yn dal i glywed pob duw.", mono: "Popeth yn y ddau seinydd: ar gyfer PA mono, neu un seinydd." },
+    midi: "Allbwn MIDI",
+    midiOff: "I ffwrdd",
+    midiConnect: "Cysylltu MIDI",
+    midiNone: "Heb ddod o hyd i ddyfeisiau MIDI. Plygiwch un i mewn, yna pwyswch Cysylltu eto.",
+    midiNo: "Does dim Web MIDI yn y porwr hwn. Defnyddiwch Chrome neu Edge ar Android, Windows, Mac neu Linux (nid iPhone).",
+    midiDenied: "Gwrthodwyd caniatâd MIDI.",
+    clock: "Anfon cloc MIDI",
+    midiMap: "Beth sy’n cael ei anfon",
+    map: "Mae pob duw yn chwarae ar ei sianel MIDI ei hun, gyda’i draw go iawn: 1 Helios (yr Haul), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 lleuadau Iau, 11 popeth arall. Ar ddesg oleuo, gall unrhyw nodyn ar sianel danio ciw y duw hwnnw. Sianel 16 sy’n cario’r sioe: CC 20 yr adran (cyflwyniad 0, groove 32, cronni 64, drop 96, egwyl 127), CC 21 y cryfder sain cyffredinol, a nodyn ar bob newid adran (36 cyflwyniad, 37 groove, 38 cronni, 39 drop, 40 egwyl). Mae bwrdynau ar y deial hefyd yn anfon CC 20 ar eu sianel eu hunain ar gyfer eu cryfder sain.",
+    proj: "Golwg taflunydd",
+    projNote: "Sgrin lawn gyda’r rheolyddion wedi’u cuddio. Tapiwch y botwm yn y gornel neu pwyswch Esc i ddod yn ôl.",
+    exit: "Gadael golwg taflunydd",
+    awake: "Cadw’r sgrin yn effro",
+    close: "Cau"
   };
   const LS = { get: (k) => {
     try {
@@ -2595,6 +2595,47 @@
     "dance:gagaku": "gagaku"
   };
   const NAMEW = { welsh: "cerdd_dant penillion canu_penillion plygain eisteddfod cyfalaw", "dance:cerdd": "cerdd_dant penillion cyfalaw", "dance:plygain": "plygain" };
+  const WORLDROW = ["babylon", "egypt", "lu", "bharata", "ikhwan", "slavic", "welsh", "maya", "norse", "sarngadeva", "nguyentrai", "java", "dogon"], QUIETROW = ["polynesian", "sami", "aboriginal"];
+  const NAMEH = {
+    babylon: "babylon babylonian babylonians babilon babilonu babilonia babylone babylonier mul_apin ammisaduqa вавилон вавилонците 巴比伦 バビロン",
+    egypt: "egypt egyptian egyptians egipt egiptu egipcie aifft agypten agyptische egipto egypte egyptienne egitto egito ai_cap египет book_of_nut 埃及 エジプト",
+    lu: "pitch_pipes pitch_pipe lushi_chunqiu huainanzi piszczałki pibau_traw stimmpfeifen tubos_de_afinacion tuyaux_sonores canne_sonore ong_luat тоновите_тръбички stemmepipene stemmepiperne 十二律 律管",
+    bharata: "bharata natyasastra natyashastra natya_shastra бхарата 婆罗多 バラタ",
+    ikhwan: "ikhwan ikhwan_al_safa brethren_of_purity bracia_czystości brodyr_y_purdeb lautere_bruder lauteren_bruder hermanos_de_la_pureza freres_de_la_purete fratelli_della_purezza anh_em_thuan_khiet братята_на_чистотата irmaos_da_pureza renhetens_brødre reinskapens_brør 精诚兄弟会 純正同胞団",
+    slavic: "slavs slavic slavonic perun słowianie słowian slafiaid slawen eslavos slavi nguoi_slav славяни славяните slaverne slavarane 斯拉夫 スラヴ",
+    welsh: "wales welsh cymru gymru nghymru coligny walia walii galles pays_de_galles pais_de_gales xu_wales уелс 威尔士 ウェールズ",
+    maya: "maya mayan mayas majowie majow maias mayaene маите dresden_codex 玛雅 マヤ",
+    norse: "norse edda eddas snorri sturluson gylfaginning ragnarok nordowie llychlynwyr nordgermanen nordicos nordiques norreni nguoi_bac_au скандинавците nordboerne nordboarane 北欧",
+    sarngadeva: "sarngadeva sarngadewa sangitaratnakara шарнгадева 夏楞伽提婆 シャールンガデーヴァ",
+    nguyentrai: "nguyen_trai нгуен_чай 阮廌 グエン",
+    java: "java javanese jawa jafa giava gamelan ява 爪哇 ジャワ",
+    dogon: "dogon dogons dogonowie dogonene dogonane sigui bandiagara догоните догон 多贡 ドゴン",
+    polynesian: "polynesia polynesian polinezja polinesia polynesie polynesien полинезия 波利尼西亚 ポリネシア",
+    sami: "sami saami sapmi joik yoik saamowie samene samane samis саамите саами 萨米 サーミ",
+    aboriginal: "aboriginal aboriginals aborigines aborigine torres_strait aborygeni aborygenow cynfrodorion aborigenes aborigeni aboriginer аборигените аборигени 澳大利亚原住民 托雷斯 アボリジナル アボリジニ"
+  };
+  const NAMEX = { pl: ["sami"] }, NAMEL = { fr: { slavic: "slaves" }, es: { welsh: "gales" } };
+  function worldHeavens() {
+    const F = window.MOTS_FEATURES || {};
+    if (F.world === false) return [];
+    const wl = Array.isArray(F._worlds) ? F._worlds : WORLDROW;
+    return WORLDROW.filter((k) => wl.includes(k)).concat(QUIETROW);
+  }
+  function namedHeavens(u) {
+    const out2 = [], X2 = (NAMEX[LANG] || []).map(nrm);
+    const hit = (w) => {
+      w = nrm(w);
+      if (!w || X2.includes(w)) return false;
+      if (/[぀-ヿ㐀-鿿]/.test(w)) return u.includes(w);
+      return u.includes(" " + w + " ") || LANG === "cy" && w.length >= 7 && u.includes(" " + w.slice(2) + " ");
+    };
+    for (const k of worldHeavens()) {
+      const ws = NAMEH[k].split(" ").concat(((NAMEL[LANG] || {})[k] || "").split(" "));
+      if (ws.some((w) => hit(w))) out2.push(k);
+    }
+    return out2;
+  }
+  MOTS.stageHeavens = () => worldHeavens();
   const nrm = (s) => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e\u00a0-\u00bf\u2010-\u206f\u3000-\u303f\uff01-\uff0f]+/g, " ").trim();
   const EVOF = {};
   for (const e in GD) for (const t in GD[e].th) EVOF[t] = e;
@@ -2865,11 +2906,20 @@
       const n = NAMES[k];
       if ((k === "part" ? raw.includes("pärt") || has("arvo") : has(n.split(" ").pop())) && !(k === "glass" && !has("philip") && !sc.avant && !evs.dance)) named.push(k);
     }
-    for (const k in NAMEW) if (!named.includes(k) && NAMEW[k].split(" ").some((w) => has(w))) named.push(k);
+    for (const k in NAMEW) if (!named.includes(k) && (k !== "welsh" || worldHeavens().includes("welsh")) && NAMEW[k].split(" ").some((w) => has(w))) named.push(k);
+    for (const k of namedHeavens(u)) if (!named.includes(k)) named.push(k);
     const named0 = named.length;
+    const wh = worldHeavens(), offW = (k) => (WORLDROW.includes(k) || QUIETROW.includes(k)) && !wh.includes(k);
+    const nw = {};
     for (const k in tt) {
       const n = tt[k] && tt[k].name;
-      if (n && !named.includes(k) && nrm(n).split(" ").some((w) => w.length >= 4 && has(w))) named.push(k);
+      if (n) new Set(nrm(n).split(" ")).forEach((w) => {
+        nw[w] = (nw[w] || 0) + 1;
+      });
+    }
+    for (const k in tt) {
+      const n = tt[k] && tt[k].name;
+      if (n && !named.includes(k) && !offW(k) && nrm(n).split(" ").some((w) => w.length >= 4 && nw[w] < 2 && has(w))) named.push(k);
     }
     const calmW = /\b(quiet|restful|calm|meditat\w*|relax\w*|sleep|gentle|peaceful|soothing)\b/.test(u) || ["tawel", "llonydd", "myfyrdod", "cichy", "cicha", "cisi", "spokojn", "medytac", "ruhig", "stille", "sereno", "tranquil", "calme", "paisible", "quieto", "quieti", "静か", "安静", "宁静", "yen tinh", "тих", "спокой", "rolig", "meditasjon", "meditasjon"].some((w) => u.includes(nrm(w)));
     if (calmW) {
@@ -2894,7 +2944,8 @@
     if (/music only|no words|without words|no captions|no text|instrumental/.test(u)) o.caps = "none";
     else if (/narrat|spoken|read (it|aloud)|voice ?over/.test(u)) o.caps = "narr";
     else if (/captions?|subtitles?/.test(u)) o.caps = "caps";
-    if (named.length >= 2 || named.length && (!best || sc[best] < 1.5)) {
+    const namedH = named.some((k) => WORLDROW.includes(k) || QUIETROW.includes(k));
+    if (named.length >= 2 || named.length && (!best || sc[best] < (namedH ? 2.5 : 1.5))) {
       const order = showOn() ? MOTS.show.full.map((x) => x.th || x.dance || x.c) : [];
       named.sort((a, b) => order.indexOf(a) - order.indexOf(b));
       if (calmW) {
