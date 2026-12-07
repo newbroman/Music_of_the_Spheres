@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Llwyfan",
-    title: "Byw ac ar lwyfan",
-    output: "Allbwn",
-    hrtf: "Clustffonau",
-    stereo: "Seinyddion",
+    stage: "Bühne",
+    title: "Live und Bühne",
+    output: "Ausgabe",
+    hrtf: "Kopfhörer",
+    stereo: "Lautsprecher",
     pa: "PA",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "Mae 5.1 angen allbwn â chwe sianel, ac mae gan y ddyfais hon {n}. Cysylltwch gyfrifiadur â derbynnydd 5.1 dros HDMI (wedi’i osod ar PCM aml-sianel) neu defnyddiwch gerdyn sain USB 5.1. Dim ond stereo mae ffonau’n ei roi i’r porwr.",
-    test: "Profi’r seinyddion",
-    outNote: { "5.1": "Sain amgylchynol go iawn: mae pob duw yn dod o’i gyfeiriad ei hun o gwmpas yr ystafell, o’r blaen, o’r ochr neu o’r tu ôl, gyda’r bas yn yr is-seinydd. Seinyddion yn y drefn 5.1 safonol; defnyddiwch Profi’r seinyddion i wirio’r cysylltiadau.", hrtf: "Lleoli 3D llawn, ar gyfer clustffonau.", stereo: "Chwith a de syml, ar gyfer pâr o seinyddion.", pa: "Ar gyfer PA mewn ystafell: mae’r stereo wedi’i gulhau fel bod pobl ger un seinydd yn dal i glywed pob duw.", mono: "Popeth yn y ddau seinydd: ar gyfer PA mono, neu un seinydd." },
-    midi: "Allbwn MIDI",
-    midiOff: "I ffwrdd",
-    midiConnect: "Cysylltu MIDI",
-    midiNone: "Heb ddod o hyd i ddyfeisiau MIDI. Plygiwch un i mewn, yna pwyswch Cysylltu eto.",
-    midiNo: "Does dim Web MIDI yn y porwr hwn. Defnyddiwch Chrome neu Edge ar Android, Windows, Mac neu Linux (nid iPhone).",
-    midiDenied: "Gwrthodwyd caniatâd MIDI.",
-    clock: "Anfon cloc MIDI",
-    midiMap: "Beth sy’n cael ei anfon",
-    map: "Mae pob duw yn chwarae ar ei sianel MIDI ei hun, gyda’i draw go iawn: 1 Helios (yr Haul), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 lleuadau Iau, 11 popeth arall. Ar ddesg oleuo, gall unrhyw nodyn ar sianel danio ciw y duw hwnnw. Sianel 16 sy’n cario’r sioe: CC 20 yr adran (cyflwyniad 0, groove 32, cronni 64, drop 96, egwyl 127), CC 21 y cryfder sain cyffredinol, a nodyn ar bob newid adran (36 cyflwyniad, 37 groove, 38 cronni, 39 drop, 40 egwyl). Mae bwrdynau ar y deial hefyd yn anfon CC 20 ar eu sianel eu hunain ar gyfer eu cryfder sain.",
-    proj: "Golwg taflunydd",
-    projNote: "Sgrin lawn gyda’r rheolyddion wedi’u cuddio. Tapiwch y botwm yn y gornel neu pwyswch Esc i ddod yn ôl.",
-    exit: "Gadael golwg taflunydd",
-    awake: "Cadw’r sgrin yn effro",
-    close: "Cau"
+    s51No: "5.1 braucht einen Ausgang mit sechs Kanälen, dieses Gerät bietet {n}. Schließe einen Computer per HDMI an einen 5.1-Receiver an (auf Mehrkanal-PCM gestellt) oder nutze eine 5.1-USB-Soundkarte. Smartphones geben dem Browser nur Stereo.",
+    test: "Lautsprecher testen",
+    outNote: { hrtf: "Volle 3D-Platzierung, für Kopfhörer.", stereo: "Schlichtes Links und Rechts, für ein Paar Lautsprecher.", pa: "Für eine PA im Raum: Das Stereobild wird verengt, damit auch Leute nahe an einem Lautsprecher jeden Gott hören.", "5.1": "Echter Surround: Jeder Gott kommt aus seiner eigenen Richtung im Raum, von vorn, von der Seite oder von hinten, der Bass kommt aus dem Subwoofer. Lautsprecher im Standard-5.1-Layout; mit „Lautsprecher testen“ prüfst du die Verkabelung.", mono: "Alles auf beiden Lautsprechern: für eine Mono-PA oder einen einzelnen Lautsprecher." },
+    midi: "MIDI-Ausgang",
+    midiOff: "Aus",
+    midiConnect: "MIDI verbinden",
+    midiNone: "Keine MIDI-Geräte gefunden. Schließe eines an und tippe dann erneut auf „MIDI verbinden“.",
+    midiNo: "Dieser Browser unterstützt kein Web MIDI. Nutze Chrome oder Edge unter Android, Windows, Mac oder Linux (nicht iPhone).",
+    midiDenied: "Die MIDI-Berechtigung wurde verweigert.",
+    clock: "MIDI-Clock senden",
+    midiMap: "Was gesendet wird",
+    map: "Jeder Gott spielt auf seinem eigenen MIDI-Kanal, mit seiner echten Tonhöhe: 1 Helios (Sonne), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Poseidon, 10 Jupitermonde, 11 alles andere. An einem Lichtpult kann jede Note auf einem Kanal den Cue dieses Gottes auslösen. Kanal 16 trägt die Show: CC 20 den Abschnitt (Intro 0, Groove 32, Aufbau 64, Drop 96, Break 127), CC 21 die Gesamtlautstärke und eine Note bei jedem Abschnittswechsel (36 Intro, 37 Groove, 38 Aufbau, 39 Drop, 40 Break). Bordune auf der Scheibe senden außerdem CC 20 auf ihrem eigenen Kanal für ihre Lautstärke.",
+    proj: "Projektoransicht",
+    projNote: "Vollbild ohne Bedienelemente. Tippe auf die Schaltfläche in der Ecke oder drücke Esc, um zurückzukehren.",
+    exit: "Projektoransicht beenden",
+    awake: "Bildschirm wach halten",
+    close: "Schließen"
   };
   const LS = { get: (k) => {
     try {
@@ -2594,6 +2594,7 @@
     "dance:guqin": "guqin",
     "dance:gagaku": "gagaku"
   };
+  const NAMEW = { welsh: "cerdd_dant penillion canu_penillion plygain eisteddfod cyfalaw", "dance:cerdd": "cerdd_dant penillion cyfalaw", "dance:plygain": "plygain" };
   const nrm = (s) => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e\u00a0-\u00bf\u2010-\u206f\u3000-\u303f\uff01-\uff0f]+/g, " ").trim();
   const EVOF = {};
   for (const e in GD) for (const t in GD[e].th) EVOF[t] = e;
@@ -2864,6 +2865,7 @@
       const n = NAMES[k];
       if ((k === "part" ? raw.includes("pärt") || has("arvo") : has(n.split(" ").pop())) && !(k === "glass" && !has("philip") && !sc.avant && !evs.dance)) named.push(k);
     }
+    for (const k in NAMEW) if (!named.includes(k) && NAMEW[k].split(" ").some((w) => has(w))) named.push(k);
     const named0 = named.length;
     for (const k in tt) {
       const n = tt[k] && tt[k].name;
@@ -3098,6 +3100,7 @@
     return "→ " + o.title;
   };
   MOTS.stageGuide = () => openPanel();
+  MOTS.stageFind = (text) => ask(text);
   function openPanel() {
     const p = document.getElementById("stPanel");
     if (p) {

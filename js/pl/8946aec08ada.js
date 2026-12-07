@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Stage",
-    title: "Live and stage",
-    output: "Output",
-    hrtf: "Headphones",
-    stereo: "Speakers",
-    pa: "PA",
+    stage: "Scena",
+    title: "Na żywo i na scenie",
+    output: "Wyjście",
+    hrtf: "Słuchawki",
+    stereo: "Głośniki",
+    pa: "Nagłośnienie",
     mono: "Mono",
     "5.1": "5.1",
-    s51No: "5.1 needs an output with six channels, and this device offers {n}. Connect a computer to a 5.1 receiver over HDMI (set to multichannel PCM) or use a 5.1 USB sound card. Phones give the browser stereo only.",
-    test: "Test speakers",
-    outNote: { hrtf: "Full 3D placement, for headphones.", stereo: "Plain left and right, for a pair of speakers.", pa: "For a PA in a room: the stereo is narrowed so people near one speaker still hear every god.", "5.1": "True surround: each god comes from its own direction around the room, front, sides or behind, with the bass in the subwoofer. Speakers in the standard 5.1 layout; use Test speakers to check the wiring.", mono: "Everything in both speakers: for a mono PA, or a single speaker." },
-    midi: "MIDI out",
-    midiOff: "Off",
-    midiConnect: "Connect MIDI",
-    midiNone: "No MIDI devices found. Plug one in, then press Connect again.",
-    midiNo: "This browser has no Web MIDI. Use Chrome or Edge on Android, Windows, Mac or Linux (not iPhone).",
-    midiDenied: "MIDI permission was refused.",
-    clock: "Send MIDI clock",
-    midiMap: "What is sent",
-    map: "Each god plays on its own MIDI channel, with its real pitch: 1 Helios (Sun), 2 Hermes, 3 Aphrodite, 4 Gaia, 5 Ares, 6 Zeus, 7 Kronos, 8 Ouranos, 9 Poseidon, 10 Jupiter’s moons, 11 everything else. On a lighting desk, any note on a channel can fire that god’s cue. Channel 16 carries the show: CC 20 the section (intro 0, groove 32, build 64, drop 96, break 127), CC 21 the overall loudness, and a note at each section change (36 intro, 37 groove, 38 build, 39 drop, 40 break). Drones on the dial also send CC 20 on their own channel for their loudness.",
-    proj: "Projector view",
-    projNote: "Full screen with the controls hidden. Tap the corner button or press Esc to come back.",
-    exit: "Exit projector view",
-    awake: "Keep the screen awake",
-    close: "Close"
+    s51No: "5.1 wymaga wyjścia z sześcioma kanałami, a to urządzenie ma ich {n}. Podłącz komputer do amplitunera 5.1 przez HDMI (ustawionego na wielokanałowy PCM) albo użyj karty dźwiękowej USB 5.1. Telefony dają przeglądarce tylko stereo.",
+    test: "Test głośników",
+    outNote: { "5.1": "Prawdziwy dźwięk przestrzenny: każdy bóg dochodzi ze swojego kierunku w sali, z przodu, z boku lub z tyłu, a bas idzie do subwoofera. Głośniki w standardowym układzie 5.1; przyciskiem „Test głośników” sprawdzisz podłączenie.", hrtf: "Pełne rozmieszczenie 3D, do słuchawek.", stereo: "Zwykłe lewo i prawo, do pary głośników.", pa: "Do nagłośnienia w sali: stereo jest zawężone, by osoby przy jednym głośniku słyszały każdego boga.", mono: "Wszystko w obu głośnikach: do nagłośnienia mono albo jednego głośnika." },
+    midi: "Wyjście MIDI",
+    midiOff: "Wyłączone",
+    midiConnect: "Połącz MIDI",
+    midiNone: "Nie znaleziono urządzeń MIDI. Podłącz je i naciśnij „Połącz” ponownie.",
+    midiNo: "Ta przeglądarka nie obsługuje Web MIDI. Użyj Chrome lub Edge na Androidzie, Windows, Macu albo Linuksie (nie na iPhonie).",
+    midiDenied: "Odmówiono dostępu do MIDI.",
+    clock: "Wysyłaj zegar MIDI",
+    midiMap: "Co jest wysyłane",
+    map: "Każdy bóg gra na własnym kanale MIDI, swoją prawdziwą wysokością: 1 Helios (Słońce), 2 Hermes, 3 Afrodyta, 4 Gaja, 5 Ares, 6 Zeus, 7 Kronos, 8 Uranos, 9 Posejdon, 10 księżyce Jowisza, 11 wszystko inne. Na konsoli oświetleniowej dowolna nuta na kanale może wywołać scenę danego boga. Kanał 16 niesie przebieg występu: CC 20 to część (wstęp 0, groove 32, narastanie 64, drop 96, przerwa 127), CC 21 ogólna głośność, a przy każdej zmianie części wysyłana jest nuta (36 wstęp, 37 groove, 38 narastanie, 39 drop, 40 przerwa). Na tarczy burdony wysyłają też CC 20 na własnym kanale jako swoją głośność.",
+    proj: "Widok projektora",
+    projNote: "Pełny ekran bez elementów sterujących. Dotknij przycisku w rogu albo naciśnij Esc, by wrócić.",
+    exit: "Zamknij widok projektora",
+    awake: "Nie wygaszaj ekranu",
+    close: "Zamknij"
   };
   const LS = { get: (k) => {
     try {
@@ -2594,6 +2594,7 @@
     "dance:guqin": "guqin",
     "dance:gagaku": "gagaku"
   };
+  const NAMEW = { welsh: "cerdd_dant penillion canu_penillion plygain eisteddfod cyfalaw", "dance:cerdd": "cerdd_dant penillion cyfalaw", "dance:plygain": "plygain" };
   const nrm = (s) => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e\u00a0-\u00bf\u2010-\u206f\u3000-\u303f\uff01-\uff0f]+/g, " ").trim();
   const EVOF = {};
   for (const e in GD) for (const t in GD[e].th) EVOF[t] = e;
@@ -2864,6 +2865,7 @@
       const n = NAMES[k];
       if ((k === "part" ? raw.includes("pärt") || has("arvo") : has(n.split(" ").pop())) && !(k === "glass" && !has("philip") && !sc.avant && !evs.dance)) named.push(k);
     }
+    for (const k in NAMEW) if (!named.includes(k) && NAMEW[k].split(" ").some((w) => has(w))) named.push(k);
     const named0 = named.length;
     for (const k in tt) {
       const n = tt[k] && tt[k].name;
@@ -3098,6 +3100,7 @@
     return "→ " + o.title;
   };
   MOTS.stageGuide = () => openPanel();
+  MOTS.stageFind = (text) => ask(text);
   function openPanel() {
     const p = document.getElementById("stPanel");
     if (p) {

@@ -1,31 +1,31 @@
 (() => {
   "use strict";
   const T = {
-    stage: "Scène",
-    title: "Direct et scène",
-    output: "Sortie",
-    hrtf: "Casque",
-    stereo: "Enceintes",
-    pa: "Sono",
-    mono: "Mono",
+    stage: "舞台",
+    title: "现场与舞台",
+    output: "输出",
+    hrtf: "耳机",
+    stereo: "音箱",
+    pa: "PA",
+    mono: "单声道",
     "5.1": "5.1",
-    s51No: "Le 5.1 demande une sortie à six canaux, et cet appareil en propose {n}. Branchez un ordinateur à un récepteur 5.1 en HDMI (réglé sur PCM multicanal) ou utilisez une carte son USB 5.1. Les téléphones ne donnent au navigateur que de la stéréo.",
-    test: "Tester les enceintes",
-    outNote: { hrtf: "Placement 3D complet, pour le casque.", stereo: "Gauche et droite simples, pour une paire d’enceintes.", pa: "Pour une sono dans une salle : la stéréo est resserrée afin que les personnes proches d’une enceinte entendent chaque dieu.", "5.1": "Vrai surround : chaque dieu vient de sa propre direction autour de la salle, devant, sur les côtés ou derrière, avec les basses dans le caisson. Enceintes selon la disposition 5.1 standard ; utilisez Tester les enceintes pour vérifier le câblage.", mono: "Tout dans les deux enceintes : pour une sono mono, ou une seule enceinte." },
-    midi: "Sortie MIDI",
-    midiOff: "Désactivée",
-    midiConnect: "Connecter le MIDI",
-    midiNone: "Aucun appareil MIDI trouvé. Branchez-en un, puis appuyez de nouveau sur Connecter.",
-    midiNo: "Ce navigateur n’a pas de Web MIDI. Utilisez Chrome ou Edge sur Android, Windows, Mac ou Linux (pas sur iPhone).",
-    midiDenied: "L’autorisation MIDI a été refusée.",
-    clock: "Envoyer l’horloge MIDI",
-    midiMap: "Ce qui est envoyé",
-    map: "Chaque dieu joue sur son propre canal MIDI, avec sa hauteur réelle : 1 Hélios (Soleil), 2 Hermès, 3 Aphrodite, 4 Gaïa, 5 Arès, 6 Zeus, 7 Cronos, 8 Ouranos, 9 Poséidon, 10 lunes de Jupiter, 11 tout le reste. Sur une console lumière, n’importe quelle note d’un canal peut déclencher la scène de ce dieu. Le canal 16 porte le spectacle : CC 20 la section (intro 0, groove 32, montée 64, drop 96, break 127), CC 21 le volume global, et une note à chaque changement de section (36 intro, 37 groove, 38 montée, 39 drop, 40 break). Les bourdons du cadran envoient aussi CC 20 sur leur propre canal pour leur volume.",
-    proj: "Vue projecteur",
-    projNote: "Plein écran, commandes masquées. Touchez le bouton du coin ou appuyez sur Échap pour revenir.",
-    exit: "Quitter la vue projecteur",
-    awake: "Garder l’écran allumé",
-    close: "Fermer"
+    s51No: "5.1 需要六声道输出，而此设备只提供 {n} 个。请通过 HDMI 将电脑连接到 5.1 功放（设为多声道 PCM），或使用 5.1 USB 声卡。手机只向浏览器提供立体声。",
+    test: "测试音箱",
+    outNote: { hrtf: "完整的三维定位，适用于耳机。", stereo: "简单的左右声道，适用于一对音箱。", pa: "适用于场地中的扩声系统：立体声宽度被收窄，让靠近某一只音箱的人也能听到每一位神祇。", "5.1": "真正的环绕声：每位神祇从房间四周各自的方向传来，前方、两侧或后方，低音则由低音炮发出。音箱按标准 5.1 布局摆放；可用“测试音箱”检查接线。", mono: "所有声音都从两只音箱发出：适用于单声道扩声系统或单只音箱。" },
+    midi: "MIDI 输出",
+    midiOff: "关闭",
+    midiConnect: "连接 MIDI",
+    midiNone: "未找到 MIDI 设备。请插入设备，然后再按一次“连接 MIDI”。",
+    midiNo: "此浏览器不支持 Web MIDI。请在 Android、Windows、Mac 或 Linux 上使用 Chrome 或 Edge（iPhone 不支持）。",
+    midiDenied: "MIDI 权限被拒绝。",
+    clock: "发送 MIDI 时钟",
+    midiMap: "发送内容",
+    map: "每位神祇在各自的 MIDI 通道上以真实音高演奏：1 赫利俄斯（太阳），2 赫尔墨斯，3 阿佛洛狄忒，4 盖亚，5 阿瑞斯，6 宙斯，7 克洛诺斯，8 乌拉诺斯，9 波塞冬，10 木星的卫星，11 其他一切。在灯光控台上，某个通道上的任何音符都可以触发该神祇的灯光场景。第 16 通道承载整场演出：CC 20 表示段落（前奏 0，律动 32，渐强 64，高潮 96，间奏 127），CC 21 表示整体响度，每次段落切换时还会发送一个音符（36 前奏，37 律动，38 渐强，39 高潮，40 间奏）。星盘上的持续音也会在各自的通道上发送 CC 20，表示其响度。",
+    proj: "投影视图",
+    projNote: "全屏显示并隐藏控件。点按角落的按钮或按 Esc 返回。",
+    exit: "退出投影视图",
+    awake: "保持屏幕常亮",
+    close: "关闭"
   };
   const LS = { get: (k) => {
     try {
@@ -2594,6 +2594,7 @@
     "dance:guqin": "guqin",
     "dance:gagaku": "gagaku"
   };
+  const NAMEW = { welsh: "cerdd_dant penillion canu_penillion plygain eisteddfod cyfalaw", "dance:cerdd": "cerdd_dant penillion cyfalaw", "dance:plygain": "plygain" };
   const nrm = (s) => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e\u00a0-\u00bf\u2010-\u206f\u3000-\u303f\uff01-\uff0f]+/g, " ").trim();
   const EVOF = {};
   for (const e in GD) for (const t in GD[e].th) EVOF[t] = e;
@@ -2864,6 +2865,7 @@
       const n = NAMES[k];
       if ((k === "part" ? raw.includes("pärt") || has("arvo") : has(n.split(" ").pop())) && !(k === "glass" && !has("philip") && !sc.avant && !evs.dance)) named.push(k);
     }
+    for (const k in NAMEW) if (!named.includes(k) && NAMEW[k].split(" ").some((w) => has(w))) named.push(k);
     const named0 = named.length;
     for (const k in tt) {
       const n = tt[k] && tt[k].name;
@@ -3098,6 +3100,7 @@
     return "→ " + o.title;
   };
   MOTS.stageGuide = () => openPanel();
+  MOTS.stageFind = (text) => ask(text);
   function openPanel() {
     const p = document.getElementById("stPanel");
     if (p) {
