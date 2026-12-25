@@ -1515,7 +1515,8 @@ async function run(n){
   checkSound();if(!paused)arm();
 }
 // (TALK-CH) the movement is over: the sound holds, and a card offers the rest of the talk or the home page
-function chDone(){if(!el)return;const c0=CH.filter(k=>k<=i).pop(),c=T.S[SC[c0].c]||T_ALL.en.S[SC[c0].c]||{};pause(true);
+function chDone(){if(!el)return;try{document.dispatchEvent(new CustomEvent('mots-chend'))}catch(e){}   // (BOOK) the book's next-chapter bar (home_link.js)
+  const c0=CH.filter(k=>k<=i).pop(),c=T.S[SC[c0].c]||T_ALL.en.S[SC[c0].c]||{};pause(true);
   let d=el.querySelector('.chend');if(!d){d=document.createElement('div');d.className='chend';el.appendChild(d)}
   d.innerHTML=`<div class="k">${esc(c.k||'')}</div><h2>${esc(c.h||'')}</h2><p>${esc(CHW[0])}</p><div class="cb"><button type="button" class="go">▶ ${esc(CHW[1])}</button><a class="hm" href="home.html">${esc(CHW[2])}</a></div>`;
   d.querySelector('.go').onclick=()=>{d.remove();const n=CHEND;CHEND=null;run(n)};d.querySelector('.hm').onclick=()=>{stop()};

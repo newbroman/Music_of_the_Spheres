@@ -52,7 +52,14 @@
   const secName = (s) => T["sec_" + s] || s;
   const favs = () => LS.json("mots.fav", {});
   const LV = window.MOTS_LEVEL || "beginner", atLv = (x) => !x.lv || x.lv.includes(LV);
-  const SECS = HD.SEC.filter(atLv).map((s) => Object.assign({}, s, { c: s.c.filter(atLv) }, s.tours ? { tours: s.tours.filter(atLv) } : {}));
+  const appHas = (k) => {
+    try {
+      return !!(window.MotsNative && typeof MotsNative.features === "function" && String(MotsNative.features()).split(",").indexOf(k) >= 0);
+    } catch (e) {
+      return false;
+    }
+  };
+  const SECS = HD.SEC.filter((s) => !s.app || appHas(s.k)).filter(atLv).map((s) => Object.assign({}, s, { c: s.c.filter(atLv) }, s.tours ? { tours: s.tours.filter(atLv) } : {}));
   const XSEASON = (() => {
     const n = /* @__PURE__ */ new Date(), m = n.getMonth();
     return /[?&]xmas=1\b/.test(location.search) || m === 11 || m === 0 && n.getDate() <= 6;
@@ -179,6 +186,19 @@
       }
       if (state === "playing") paint();
       else toggle();
+      const d = document.getElementById("w-thinkers");
+      if (d) {
+        d.open = true;
+        const b = d.querySelector(".tourb");
+        if (b) b.classList.add("lead");
+        setTimeout(() => {
+          try {
+            d.scrollIntoView({ behavior: "smooth", block: "start" });
+          } catch (e) {
+            d.scrollIntoView();
+          }
+        }, 350);
+      }
     };
     addEventListener("pagehide", () => {
       try {
@@ -236,9 +256,9 @@
       const f = F[s.k];
       let chips = s.c.map((c) => ({ l: label(c), d: c.d || "", u: c.u, fav: !!(f && f.u === c.u), cls: c.cls || "" }));
       if (f && f.u && !chips.some((c) => c.fav) && !(s.tours || []).some((c) => c.u === f.u)) chips.unshift({ l: f.l || T.favMark, u: f.u, fav: true });
-      d.innerHTML = '<summary><span class="wt">'.concat(esc(secName(s.k)), '</span><span class="wg">').concat(esc(tag), "</span></summary>\n      <p>").concat(esc(desc), "</p>").concat(chipsHtml(chips.filter((c) => c.d), "chips tkg")).concat(chipsHtml(chips.filter((c) => !c.d), "chips")) + // (v7) the card's tour (the talk from its thinkers movement), a button under the starting points
-      // (HOME-TOURS, Martin 27 Nov) the Flight's tours, each a starting point of its own under a small heading (Intermediate and up)
-      (s.tours && s.tours.length ? '<h3 class="csub">'.concat(esc(s.toursH || "Tours"), "</h3>").concat(chipsHtml(s.tours.map((c) => ({ l: label(c), u: c.u, fav: !!(f && f.u === c.u), cls: "trc" })), "chips tours")) : "") + (s.tour ? '<div class="tourrow"><a class="tourb" href="'.concat(esc(s.tour.u), '">').concat(esc(label(s.tour)), "</a></div>") : "");
+      d.innerHTML = '<summary><span class="wt">'.concat(esc(secName(s.k)), '</span><span class="wg">').concat(esc(tag), "</span></summary>\n      <p>").concat(esc(desc), "</p>") + // (v7) the card's tour (the talk from its thinkers movement); (Martin 25 Dec) at the top of the card, above the thinkers
+      (s.tour ? '<div class="tourrow"><a class="tourb" href="'.concat(esc(s.tour.u), '">').concat(esc(label(s.tour)), "</a></div>") : "") + "".concat(chipsHtml(chips.filter((c) => c.d), "chips tkg")).concat(chipsHtml(chips.filter((c) => !c.d), "chips")) + // (HOME-TOURS, Martin 27 Nov) the Flight's tours, each a starting point of its own under a small heading (Intermediate and up)
+      (s.tours && s.tours.length ? '<h3 class="csub">'.concat(esc(s.toursH || "Tours"), "</h3>").concat(chipsHtml(s.tours.map((c) => ({ l: label(c), u: c.u, fav: !!(f && f.u === c.u), cls: "trc" })), "chips tours")) : "");
       d.addEventListener("toggle", () => {
         if (d.open) box.querySelectorAll("details.world[open]").forEach((x) => {
           if (x !== d) x.open = false;
