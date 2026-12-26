@@ -1877,14 +1877,14 @@ function updateAudio(){
         const sb=p.r>0?p.z/p.r:0;tgt(I.lp.frequency,Math.max(300,Math.min(12000,(I.br||2600)*Math.pow(2,3*sb))),.2);}
       vol=aud?.1*(.55+.45*b.sizeG)*(focus?.3:1):(b.kind==='planet'?.075:.06)*g*grp*(S.thinker!=='today'?2.2:1);
     }
-    const volT=v.part&&(on||aud)?vol*duck*(1+W.a)*(1+.25*(swell[b.id]||0))*(aud?1:MX().lvlOf(b.id)):0;tgt(v.vol.gain,volT,.12);
+    const volT=v.part&&(on||aud)?vol*duck*(1+W.a)*(1+.25*(swell[b.id]||0))*(aud?1:MX().lvlOf(b.id)):0;tgt(v.vol.gain,volT*spotK(b.id),.12);
     if(window.MOTS&&MOTS.light)MOTS.light.tick(b,v,volT,aud);
     if(v.air)tgt(v.air.frequency,aud?16000:Math.max(1800,16000*Math.pow(1+(a.d||0),-.6)),.4);
     if(Hp&&(on||aud))humanTick(Hp.h,p.f,1,now);
     if(v.part&&v.part.L&&(on||aud))linesTick(v.part,p.f*Math.pow(2,W.c/1200),now);
     // moons follow their planet: silent when it is
     const mOn=S.thinker==='today'&&(on||aud)&&!!v.part&&(S.groups.moons.on||aud);
-    tgt(v.moonVol.gain,mOn&&!aud?S.groups.moons.vol*Math.min(1,g):0,.12);
+    tgt(v.moonVol.gain,(mOn&&!aud?S.groups.moons.vol*Math.min(1,g):0)*spotK(b.id),.12);
     (b.moons||[]).forEach((m,k)=>{
       const rate=S.playing?S.speed/Math.abs(m.P):0, her=focus&&k===S.audMoon;
       // a small moon outside the budget, silent and not in focus: only its level, for the budget below
@@ -1923,7 +1923,7 @@ function updateAudio(){
   if(sunV.mode==='instrument'){tgt(sp.d1.frequency,d1,.3);tgt(sp.d2.frequency,d2,.3);tgt(sp.d3.frequency,d3,.3)}
   else if(sunV.mode==='human'&&sp&&S.drone){humanTick(sp.hums[0],d3,1,now);if(sp.hums[1])humanTick(sp.hums[1],d2,1,now)}
   if(sp&&sp.L)linesTick(sp,d1,now);
-  tgt(sunV.vol.gain,S.drone&&S.thinker==='today'&&!S.solo.size?(S.audition?.025:.07*(sa.self?.7:Math.max(.3,1-S.dist*.6*Math.min(1,sa.d/20)))):0,.3);
+  tgt(sunV.vol.gain,(S.drone&&S.thinker==='today'&&!S.solo.size?(S.audition?.025:.07*(sa.self?.7:Math.max(.3,1-S.dist*.6*Math.min(1,sa.d/20)))):0)*spotK('sun'),.3);
 }
 // the lyre: soft attack, sine body and a gentle octave, folded below 1.1 kHz so it rings rather than ticks
 /* ---------- aspects: planets at telling angles sound the matching interval ---------- */
@@ -2121,7 +2121,7 @@ function updateSystemAudio(){
     if(!v.part)buildPart(x,v);
     const a=audioDir({x:0,y:0,z:0},L);setPos(v.pan,a.x,a.y,a.z);
     const g=a.self?.5:Math.min(.8,Math.pow((x.R/a.d)/.002,law)*.5);
-    tgt(v.vol.gain,.07*g,.15);tgt(v.moonVol.gain,0,.1);silenceMoonVoices(x,now);
+    tgt(v.vol.gain,.07*g*spotK(x.id),.15);tgt(v.moonVol.gain,0,.1);silenceMoonVoices(x,now);
     const I=v.mode==='instrument'?v.part:null;
     if(I){tgt(I.o1.frequency,pp.f,.07);tgt(I.o2.frequency,pp.f,.07);if(I.o3)tgt(I.o3.frequency,pp.f,.07)}
     if(v.mode==='human')humanTick(v.part.h,pp.f,1,now);
@@ -2149,7 +2149,7 @@ function updateSystemAudio(){
     else if(!want&&v.part&&now-v.born>2.5){killPart(v.part);v.part=null}
     if(!v.part){tgt(v.vol.gain,0,.1);sysFree(v,now);return}
     singAt(v,f,now);
-    tgt(v.vol.gain,.075*g*S.groups.moons.vol/(.8),.12);
+    tgt(v.vol.gain,.075*g*S.groups.moons.vol/(.8)*spotK(mb.id),.12);
   });
   // Apollo, the Sun, stays where the Sun is
   if(b.virtual){const a=audioDir({x:0,y:0,z:0},L);setPos(sunV.pan,a.x,a.y,a.z)}
@@ -2158,7 +2158,7 @@ function updateSystemAudio(){
   if(sunV.mode==='instrument'){tgt(sp.d1.frequency,d1,.3);tgt(sp.d2.frequency,d2,.3);tgt(sp.d3.frequency,d3,.3)}
   else if(sunV.mode==='human'&&sp&&S.drone){humanTick(sp.hums[0],d3,1,now);if(sp.hums[1])humanTick(sp.hums[1],d2,1,now)}
   if(sp&&sp.L)linesTick(sp,d1,now);
-  tgt(sunV.vol.gain,S.drone?.03:0,.3);
+  tgt(sunV.vol.gain,(S.drone?.03:0)*spotK('sun'),.3);
   POOL.forEach(s=>tgt(s.g.gain,0,.1));
   ASP.forEach(s=>tgt(s.g.gain,0,.3));
 }
@@ -2384,6 +2384,57 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:!MOBILE,logarithmicDept
     return r0(s,c)};
 })();
 const FDX=()=>window.__flyDX||0;
+
+/* (ARRIVE-HEAR, Martin 26 Dec: "when we arrive at an object, we should be able to hear it. If it makes no sound, we should be able to hear
+   its spectrum, and it should be labelled as such"; he chose a one-line label, no sheet, and the rest of the music dipping for about 10 s)
+   An object with a voice of its own (a planet, a moon, the Sun, a star, a pulsar, a galaxy, a black hole's gas, a spacecraft): its voice
+   stays and everything else dips to about −9 dB for 10 s (spotK here for the planets' choir, through build_fly.py; fly_galaxy.js's solo
+   with dip .35 beyond), under the label "♪ You are hearing …". A silent one (a comet, a nebula, a star cluster): its spectrum sheet opens
+   out of sight and plays its lines, the label says so, a tap on the label shows the sheet; untouched, it closes after 12 s. */
+let SPOT=null;
+function spotK(id){const s=SPOT;if(!s)return 1;if(performance.now()>s.until){SPOT=null;return 1}return id===s.id?1:.35}
+const ARR=(()=>{
+  const LG=(document.documentElement.lang||'en').slice(0,2);
+  const D={
+    en:{hear:'♪ You are hearing {n}',spec:'♪ {n} makes no sound of its own: you are hearing its spectrum, its light lowered forty octaves',see:'Tap to see the spectrum'},
+    pl:{hear:'♪ Słyszysz: {n}',spec:'♪ {n} nie wydaje własnego dźwięku: słyszysz jego widmo, światło obniżone o czterdzieści oktaw',see:'Stuknij, by zobaczyć widmo'},
+    cy:{hear:'♪ Rydych chi’n clywed {n}',spec:'♪ Does gan {n} ddim sain ei hun: rydych chi’n clywed ei sbectrwm, ei olau wedi’i ostwng ddeugain wythfed',see:'Tapiwch i weld y sbectrwm'},
+    de:{hear:'♪ Du hörst {n}',spec:'♪ {n} macht keinen eigenen Klang: Du hörst sein Spektrum, sein Licht vierzig Oktaven tiefer',see:'Tippen, um das Spektrum zu sehen'},
+    es:{hear:'♪ Estás oyendo {n}',spec:'♪ {n} no tiene sonido propio: oyes su espectro, su luz bajada cuarenta octavas',see:'Toca para ver el espectro'},
+    fr:{hear:'♪ Vous entendez {n}',spec:'♪ {n} n’a pas de son propre : vous entendez son spectre, sa lumière abaissée de quarante octaves',see:'Touchez pour voir le spectre'},
+    it:{hear:'♪ Stai ascoltando {n}',spec:'♪ {n} non ha un suono suo: ascolti il suo spettro, la sua luce abbassata di quaranta ottave',see:'Tocca per vedere lo spettro'},
+    ja:{hear:'♪ {n}の音を聴いています',spec:'♪ {n}は自分の音を出しません：スペクトル（光を40オクターブ下げたもの）を聴いています',see:'タップしてスペクトルを見る'},
+    nb:{hear:'♪ Du hører {n}',spec:'♪ {n} har ingen egen lyd: du hører spekteret, lyset senket førti oktaver',see:'Trykk for å se spekteret'},
+    nn:{hear:'♪ Du høyrer {n}',spec:'♪ {n} har ingen eigen lyd: du høyrer spekteret, lyset senka førti oktavar',see:'Trykk for å sjå spekteret'},
+    pt:{hear:'♪ Você está ouvindo {n}',spec:'♪ {n} não tem som próprio: você ouve o seu espectro, a sua luz baixada quarenta oitavas',see:'Toque para ver o espectro'},
+    vi:{hear:'♪ Bạn đang nghe {n}',spec:'♪ {n} không tự phát ra âm thanh: bạn đang nghe quang phổ của nó, ánh sáng hạ xuống bốn mươi quãng tám',see:'Chạm để xem quang phổ'},
+    zh:{hear:'♪ 你正在听：{n}',spec:'♪ {n}自身不发声：你听到的是它的光谱，即把它的光降低四十个八度',see:'点按查看光谱'},
+    bg:{hear:'♪ Слушате {n}',spec:'♪ {n} няма собствен звук: слушате спектъра му — светлината му, понижена с четиридесет октави',see:'Докоснете, за да видите спектъра'}};
+  const T=Object.assign({},D.en,D[LG]||{}),fl=(s,n)=>s.replace('{n}',n);
+  const css=document.createElement('style');css.textContent=`.arrsnd{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9.4rem);transform:translate(-50%,6px);max-width:min(26rem,calc(100vw - 2rem));padding:.4rem .8rem;border-radius:12px;background:rgba(9,11,24,.82);border:1px solid rgba(201,152,79,.55);color:#efe6cf;font-size:.82rem;line-height:1.3;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;text-align:center}
+.arrsnd.on{opacity:1;transform:translate(-50%,0)}.arrsnd.spec{pointer-events:auto;cursor:pointer}.arrsnd.spec::after{content:" ›";color:#c9984f;font-weight:600}
+html.fly-wide .arrsnd{left:max(8px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 3.6rem);transform:translate(0,6px);max-width:min(38vw,24rem);text-align:left}
+html.fly-wide .arrsnd.on{transform:none}html.mots-proj .arrsnd{display:none}
+.arr-tuck{visibility:hidden!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){.arrsnd{transition:none}}`;document.head.appendChild(css);
+  let el=null,hideT=0,endT=0,tuck=null;
+  function mk(){if(el)return;el=document.createElement('div');el.className='arrsnd';el.setAttribute('role','status');el.hidden=true;document.body.appendChild(el);
+    el.addEventListener('click',e=>{e.stopPropagation();if(tuck){const t=tuck;tuck=null;clearTimeout(endT);t.reveal()}hide()})}
+  function show(txt,spec){mk();el.textContent=txt;el.classList.toggle('spec',!!spec);if(spec){el.title=T.see;el.setAttribute('aria-label',txt+'. '+T.see)}else{el.removeAttribute('title');el.removeAttribute('aria-label')}
+    el.hidden=false;void el.offsetWidth;el.classList.add('on');clearTimeout(hideT);hideT=setTimeout(hide,spec?12000:10000)}
+  function hide(){if(!el)return;el.classList.remove('on');setTimeout(()=>{if(el&&!el.classList.contains('on'))el.hidden=true},400)}
+  function untuck(close){if(!tuck)return;const t=tuck;tuck=null;clearTimeout(endT);if(close)t.close();else t.reveal()}
+  return {
+    // an object that sings: its voice stays, the rest dips
+    voice(id,name){if(!audioOn||!name)return;untuck(true);SPOT=id?{id,until:performance.now()+10000}:null;show(fl(T.hear,name),false)},
+    // a silent object: its spectrum, out of sight (open() opens the sheet and starts its lines; sheet() returns the sheet; close() stops it)
+    spec(name,open,sheet,close){if(!audioOn||!name)return;untuck(true);try{open()}catch(e){return}const s=sheet();if(!s)return;s.classList.add('arr-tuck');
+      tuck={reveal:()=>s.classList.remove('arr-tuck'),close:()=>{s.classList.remove('arr-tuck');try{close()}catch(e){}}};
+      endT=setTimeout(()=>untuck(true),12000);show(fl(T.spec,name),true)},
+    leave(){untuck(true);SPOT=null;hide()},
+    tucked:()=>!!tuck};
+})();
+window.MOTS_ARR={voice:ARR.voice,spec:ARR.spec,leave:ARR.leave,tucked:ARR.tucked};
 /* (Martin 26 Dec: "only highlight messages where they are relevant") the planets' aspect lines under the date show for 12 s when they
    change (at most once every 45 s while time runs fast), then fold away (html.fly-asp); */
 let aspSig='',aspT=0;
@@ -2623,7 +2674,7 @@ function travelTo(id,quiet){
   const b=id.includes(':')||id==='sun'||cn?null:byId[id];
   const name=cn?cn:id==='sun'?'Hélio, o Sol':id.includes(':')?moonName(id):(b.kind==='comet'?b.name:b.god);
   if(!TOURING&&ship.tour)tourEnd('user');
-  ship.ap={id,name};ship.gap=null;ship.cruise=false;ship.vel.set(0,0,0);ship.orb=null;
+  ARR.leave();ship.ap={id,name};ship.gap=null;ship.cruise=false;ship.vel.set(0,0,0);ship.orb=null;
   // quiet: the Talk's narrator is speaking, so the god speaks after her (show.js, say:)
   if(b&&S.speak&&audioOn&&!quiet)speakGod(b);
   toast(`Traçando rota para ${name}`);
@@ -2667,7 +2718,9 @@ function flight(dt){
     ship.pos.add((wp||d).multiplyScalar(1-Math.exp(-dt*1.3)));
     tmpM.lookAt(ship.pos,T.pos,new THREE.Vector3(0,1,0));tmpQ.setFromRotationMatrix(tmpM);
     camera.quaternion.slerp(tmpQ,1-Math.exp(-dt*2.6));
-    if(D<stand*(above?.01:.04)){toast(above?'Acima do plano dos planetas':`Você chegou a ${ship.ap.name}`);if(ship.ap.id.includes(':')||(OBJ[ship.ap.id]&&OBJ[ship.ap.id].b&&!['planet','sun'].includes(OBJ[ship.ap.id].b.kind)))ship.ride=ship.ap.id;
+    if(D<stand*(above?.01:.04)){toast(above?'Acima do plano dos planetas':`Você chegou a ${ship.ap.name}`);
+      if(!above)try{const id=ship.ap.id,nm=ship.ap.name,o=OBJ[id],b=o&&o.b;if(b&&b.kind==='comet'&&MOTS.light&&MOTS.light.spectrum)ARR.spec(nm,()=>MOTS.light.spectrum.open({id,name:nm}),()=>document.getElementById('bodySheet'),()=>MOTS.light.spectrum.close());else ARR.voice(id,nm)}catch(e){}
+if(ship.ap.id.includes(':')||(OBJ[ship.ap.id]&&OBJ[ship.ap.id].b&&!['planet','sun'].includes(OBJ[ship.ap.id].b.kind)))ship.ride=ship.ap.id;
       // (ORBIT, Martin 6 Nov) the ship goes into orbit round what it came to see
       if(!above)ship.orb={id:ship.ap.id,rel:ship.pos.clone().sub(T.pos),t0:performance.now()};ship.ap=null}
   }else{
@@ -3015,7 +3068,7 @@ function tourTick(){const t=ship.tour;if(!t){clearInterval(TOUR_T);TOUR_T=null;r
   // (TOUR-WAIT, Martin 26 Dec: "in the tours, can we allow the app to pause while the user clicks on an object to hear the object before
   // moving on") while a body's or a spacecraft's card is open, or its Spectrum is open, the tour waits (as the Stage's tourHold does); once it
   // is closed the tour goes on, with at least 5 s more where it is
-  {let card=false;try{const cp=$('craftPop'),L=window.MOTS&&MOTS.light;card=!!(bpop&&!bpop.hidden)||!!(cp&&!cp.hidden)||!!(L&&L.spectrum&&L.spectrum.isOpen&&L.spectrum.isOpen())}catch(x){}
+  {let card=false;try{const cp=$('craftPop'),L=window.MOTS&&MOTS.light;card=!!(bpop&&!bpop.hidden)||!!(cp&&!cp.hidden)||!!(L&&L.spectrum&&L.spectrum.isOpen&&L.spectrum.isOpen()&&!ARR.tucked())}catch(x){}
    if(card&&!t.paused){t.paused=true;t.cardHold=true}
    else if(!card&&t.cardHold){t.cardHold=false;t.paused=false;if(t.ride)try{rideCtlSync()}catch(x){}
      if(t.phase==='at'&&!t.ride){const dw=t.it&&t.it.lead?Math.min(6000,t.dwell):t.dwell;t.acc=Math.min(t.acc,Math.max(0,dw-5000))}
@@ -3453,7 +3506,9 @@ html.fly-wide .xh-br{left:calc(50% + var(--fly-dx,0px))}`;
     if(st.dest)top=Math.max(tmin,lim-lh);else if(below+lh<=lim)top=below;else if(above>=tmin){top=above;up=true}else if(below+lh<=H-10)top=below;else{top=Math.max(tmin,above);up=true}
     // (FLY-WIDE) sideways: the label keeps to the left column, under the header (the name under the aim) or low (the destination)
     if(FDX()){let low=H-10;['.hud.bc .readout','.drw-rail','#rbRow'].forEach(sel=>document.querySelectorAll(sel).forEach(e=>{if(!vis(e))return;const r=e.getBoundingClientRect();if(r.height&&r.top>H*.5&&r.left<lw+24)low=Math.min(low,r.top-8)}));
-      top=st.dest?Math.max(tmin,low-lh):tmin;up=false}
+      // the top of the column: below the header, its MENU tabs and any card open there
+      let t2=tmin;['.hud.tl','.drw-topg','.gcard','#galCap'].forEach(sel=>document.querySelectorAll(sel).forEach(e=>{if(!vis(e))return;const r=e.getBoundingClientRect();if(r.height&&r.left<lw+24&&r.top<H*.6)t2=Math.max(t2,r.bottom+6)}));
+      top=st.dest?Math.max(t2,low-lh):t2;up=false}
     el.style.top=Math.round(top)+'px';el.classList.toggle('up',up);
     if(!tab.closest('.drw-rail'))tab.style.top=Math.round(lim+10-(tab.offsetHeight||30))+'px'}
   // the body's own name in the sky steps aside while the label names it
@@ -5027,9 +5082,12 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 try{const t=+LS.get('mots.fly.throttle');if(t>0)ST.throttle=t;const x=+LS.get('mots.fly.exag');if(x>=1)ST.exag=x;if(LS.get('mots.fly.dm')==='0')ST.dm=false}catch(e){}
 // the Stars options (the navigation panel's Stars group), remembered: the stars' own volume, how a star sounds, whether it sings its name
 // on arrival, the starquake voice when parked beside a sun-like star, and the rotation chord's volume. Calm defaults.
-const OPT={vol:.75,mode:'tone',name:true,quake:false,dmVol:.6};
-try{const o=JSON.parse(LS.get('mots.fly.stars')||'{}');if(o&&typeof o==='object'){if(o.vol>=0&&o.vol<=1)OPT.vol=+o.vol;if(['tone','shim','pulse','lines','off'].includes(o.mode))OPT.mode=o.mode;if(typeof o.name==='boolean')OPT.name=o.name;if(typeof o.quake==='boolean')OPT.quake=o.quake;if(o.dmVol>=0&&o.dmVol<=1)OPT.dmVol=+o.dmVol}}catch(e){}
-const saveOpt=()=>LS.set('mots.fly.stars',JSON.stringify(OPT));
+// (Martin 26 Dec: the drone between galaxies, "can we reduce its volume?"; chose both) the rotation chord starts at 25 % (was 60 %)
+const OPT={vol:.75,mode:'tone',name:true,quake:false,dmVol:.25};
+try{const o=JSON.parse(LS.get('mots.fly.stars')||'{}');if(o&&typeof o==='object'){if(o.vol>=0&&o.vol<=1)OPT.vol=+o.vol;if(['tone','shim','pulse','lines','off'].includes(o.mode))OPT.mode=o.mode;if(typeof o.name==='boolean')OPT.name=o.name;if(typeof o.quake==='boolean')OPT.quake=o.quake;if(o.dmVol>=0&&o.dmVol<=1)OPT.dmVol=+o.dmVol;
+  // the old default, saved with the other star options by people who never moved this slider, becomes the new one (once)
+  if(OPT.dmVol===.6&&!o.dm26){OPT.dmVol=.25}}}catch(e){}
+const saveOpt=()=>LS.set('mots.fly.stars',JSON.stringify(Object.assign({dm26:1},OPT)));
 const QUAL=()=>{try{return window.MOTS&&MOTS.quality?MOTS.quality():''}catch(e){return ''}};
 const LOW=MOBILE||(typeof LOWPOWER!=='undefined'&&LOWPOWER);
 
@@ -5547,10 +5605,18 @@ function arrive(gp){ST.caps.push(gp.cap);ST.park=gp.anchor?gp:null;arriveShow(gp
   // (DEST-DOCK, Martin 30 Nov: "fly there and then orbit whatever object has been selected") the orbit starts whenever the ship is still at
   // it: a touch on the screen as it arrives (which ends the parking) no longer cancels it; only steering away, thrust or a new course does
   if(gp.anchor&&gp.look)setTimeout(()=>{if((ST.park===gp||ST.card===gp)&&!ST.orbit&&!ship.ap&&!ship.gap&&!keys.size&&!ship.cruise&&!lookDrag)startOrbit(gp)},3500)}
-function arriveShow(gp){if(gp.bh){bhArrive(gp);return}if(gp.dso){dsCard(gp);speakName(gp);return}
+function arriveShow(gp){arriveHear(gp);if(gp.bh){bhArrive(gp);return}if(gp.dso){dsCard(gp);speakName(gp);return}
   if(gp.row)ST.visited[gp.row.id!=null?gp.row.id:gp.name]=true;if(gp.id==='gc')ST.visited.gc=true;
   if(gp.gal&&gp.id!=='mag'){card(gp);if(gp.gal.id==='m31')speakAndromeda();else speakName(gp)}
   else if(gp.cap==='star'||gp.cap==='acen'||gp.cap==='sirius'||gp.id==='vela'||gp.id==='gc'||gp.id==='pulsar'||gp.id==='radio'){card(gp);speakName(gp)}else caption(gp.cap,gp)}
+// (ARRIVE-HEAR, Martin 26 Dec) on arrival: an object that sings is heard with the rest dipped (about −9 dB) for 10 s, named in a label
+// (fly3d.js ARR); a nebula or a cluster, which has no voice, plays its spectrum's lines out of sight, labelled as its spectrum
+function arriveHear(gp){const A=window.MOTS_ARR;if(!A||!gp||!gp.name)return;
+  try{if(gp.dso){if(gp.dso.t!=='gal')A.spec(gp.name,()=>openSheet('spec',{kind:'dso',row:gp.dso}),()=>sheetEl,closeSheet);return}
+    const b=cardBody(gp);if(!b&&!gp.gal&&gp.id!=='gc')return;
+    if(b&&b.row&&!gp.bh){AS.solo={body:b,row:b.row,until:performance.now()/1000+10,dip:.35};AS.dirty=true}
+    else AS.solo={body:null,row:'__none',until:performance.now()/1000+10,dip:.35};
+    A.voice(null,gp.id==='gc'?TX.sgra:gp.id==='vela'?TX.vela:gp.name)}catch(e){}}
 // the nearest galaxy not yet visited (the Milky Way and the current one excluded)
 function nextGalaxy(){const g=G(),L=shipGal();let best=null,bd=1e30;const cur=ST.card&&ST.card.gal;
   for(const r of g.galaxies()){if(r.id==='mw'||r===cur||ST.visited[r.id])continue;const p=g.galaxyPos(r,TMPG),d=Math.hypot(p.x-L.x,p.y-L.y,p.z-L.z);if(d<bd){bd=d;best=r}}
@@ -5823,6 +5889,8 @@ function audio(){if(!AC||!ST.ready)return;audioInit();const t=AC.currentTime,g=G
   if(AS.chordPending!==AS.chordOwner&&now>AS.chordXf+.4){AS.chordOwner=AS.chordPending;AS.chordKey='';AS.chordIn=now;GA.chord.forEach(sl=>{sl.pannedK=false});AS.dirty=true;refreshHear()}
   const chordXf=AS.chordPending!==AS.chordOwner?Math.max(0,1-(now-AS.chordXf)/.4):Math.min(1,(now-AS.chordIn)/.6),chordGain=(AS.chordOwner==='mw'?ST.gv:AS.chordScore)*chordXf;
   ensure(GA.chord,'chord',chordGain>0||AS.chordPending!==AS.chordOwner?NCHORD():0);
+  // (Martin 26 Dec) while the ship is under way the chord is a soft bed, a quarter of its level, swelling back over a few seconds on arrival
+  tgt(GA.chordG.gain,OPT.dmVol*(ship.gap||ship.ap||ship.cruise?.25:1)*(AS.solo&&AS.solo.dip&&!(AS.solo.body&&AS.solo.body.kind==='galaxy')?AS.solo.dip:1),1.5);
   const L=LPOS;
   // the starquake, while parked beside a sun-like star or giant with modes
   const parked=!ship.gap&&!ship.ap&&!ship.cruise&&!hold&&!keys.size,qs=ST.nearStar;
@@ -5936,7 +6004,7 @@ function panComp(sl,x,y,z,now){const L=LPOS,dx=x-L.x,dy=y-L.y,dz=z-L.z,d=Math.hy
   const th=sl.comp&&sl.comp.P_d?2*Math.PI*now/20:.18;CDIR.applyAxisAngle(UPV,th);setPos(sl.pan2,CDIR.x,CDIR.y,CDIR.z)}
 // "hear it alone": the chosen body at full voice for a few seconds, everything else far down
 function solo(body,secs){if(!body)return;const now=performance.now()/1000;AS.solo={body,row:body.row,until:now+(secs||6)};AS.pin=body.kind==='star'?body.row:null;AS.dirty=true;if(typeof resumeAudio==='function')resumeAudio();if(popEl&&!popEl.hidden){const b=popEl.querySelector('[data-a="solo"]');if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),(secs||6)*1000)}}}
-const soloMul=(row,now)=>{const s=AS.solo;if(!s||now>=s.until){if(s)AS.solo=null;return 1}return row===s.row?1.25:.06};
+const soloMul=(row,now)=>{const s=AS.solo;if(!s||now>=s.until){if(s)AS.solo=null;return 1}return row===s.row?(s.dip?1:1.25):(s.dip||.06)};
 
 /* ---------- clicking a star (or a pulsar, a radio source, a galaxy): a popover with its name, kind and distance and the buttons
    Go there · Jump · Hear it alone · Spectrum · Radio. A tap is a pointer that moved less than 8 px in half a second; the pick is
