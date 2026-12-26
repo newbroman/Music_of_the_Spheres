@@ -2980,6 +2980,14 @@ function tourTick(){const t=ship.tour;if(!t){clearInterval(TOUR_T);TOUR_T=null;r
   // the visitor takes over: a key, the thrust, a drag, cruising, or a course the tour did not set
   let drag=false;try{drag=!!lookDrag}catch(x){}
   if(keys.size||hold||ship.cruise||drag){tourEnd('user');return}
+  // (TOUR-WAIT, Martin 26 Dec: "in the tours, can we allow the app to pause while the user clicks on an object to hear the object before
+  // moving on") while a body's or a spacecraft's card is open, or its Spectrum is open, the tour waits (as the Stage's tourHold does); once it
+  // is closed the tour goes on, with at least 5 s more where it is
+  {let card=false;try{const cp=$('craftPop'),L=window.MOTS&&MOTS.light;card=!!(bpop&&!bpop.hidden)||!!(cp&&!cp.hidden)||!!(L&&L.spectrum&&L.spectrum.isOpen&&L.spectrum.isOpen())}catch(x){}
+   if(card&&!t.paused){t.paused=true;t.cardHold=true}
+   else if(!card&&t.cardHold){t.cardHold=false;t.paused=false;if(t.ride)try{rideCtlSync()}catch(x){}
+     if(t.phase==='at'&&!t.ride){const dw=t.it&&t.it.lead?Math.min(6000,t.dwell):t.dwell;t.acc=Math.min(t.acc,Math.max(0,dw-5000))}
+     if(t.ride&&t.phase==='at')t.acc=Math.min(t.acc||0,Math.max(0,RIDE_CARD-5000))}}
   if(t.ride){if(ship.ap||ship.gap||ship.orb){tourEnd('user');return}rideTick(t,now);return}
   if(t.phase==='go'&&t.it){if(t.it.deep?(ship.ap||(ship.gap&&ship.gap!==t.gp)):(ship.gap||(ship.ap&&ship.ap.id!==t.it.id&&ship.ap.id!==t.via))){tourEnd('user');return}}
   if(t.phase==='start'){if(now>=t.wait)tourNext(1);return}
