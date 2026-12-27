@@ -266,6 +266,27 @@ function hudShell(){
   setTimeout(layout,120);setTimeout(layout,700);
   // the course chips scroll sideways with a fade at the edge that has more
   document.querySelectorAll('.hud .chips').forEach(fade);
+  oneRow(tl,tr,nav);
+}
+// (Martin, 27 Dec) on a phone Home and the star share the row of Begin, Travel and "⋯" when all of them fit at full size (html.fly-1row);
+// in a longer language, on a narrow phone or with large text they keep their own row. A width that was once too narrow
+// stays on two rows until the width, the text size or the buttons change, so the row does not jump when Begin turns into Pause.
+function oneRow(tl,tr,nav){
+  const R=document.documentElement,mq=matchMedia('(max-width:620px)');let no='';
+  const shown=e=>e.getBoundingClientRect().width>0;
+  const fit=()=>{
+    if(!mq.matches){R.classList.remove('fly-1row');return}
+    const L=[...nav.querySelectorAll('.mots-home,.mots-star')].filter(shown),T=[...tr.children].filter(shown);if(!L.length||!T.length)return;
+    const key=[innerWidth,getComputedStyle(R).fontSize,L.length,T.length].join();if(key===no)return;
+    const t=T.map(e=>e.getBoundingClientRect()),top=Math.min(...t.map(r=>r.top)),one=t.every(r=>r.top-top<r.height/2);
+    // the pair's own width from the 12 px margin, then a gap like the ones between the buttons
+    const w=Math.max(...L.map(e=>e.getBoundingClientRect().right))-Math.min(...L.map(e=>e.getBoundingClientRect().left));
+    const ok=one&&12+w+5<=Math.min(...t.map(r=>r.left));if(!ok)no=key;
+    R.classList.toggle('fly-1row',ok)};
+  if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(tr);[...tr.children].forEach(e=>ro.observe(e))}
+  if(window.MutationObserver)new MutationObserver(fit).observe(nav,{childList:true,subtree:true});
+  addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{no='';fit()});
+  setTimeout(fit,0);setTimeout(fit,800);
 }
 const css=document.createElement('style');css.id='shellCss';
 css.textContent=`
@@ -402,6 +423,7 @@ header.top.shell > .mots-more{order:4}
 .hud.tl nav.site .strip{background:var(--glass,rgba(10,12,24,.78));border-color:var(--line,rgba(201,152,79,.4));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .hud.tl nav.site .strip a{min-height:2.4rem;padding:0 .7rem;font-size:.8rem;border-right-color:var(--line,rgba(201,152,79,.4))}
 .hud.tl nav.site .langmenu summary{min-height:2.4rem;padding:0 .6rem;background:var(--glass,rgba(10,12,24,.78));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-color:var(--line,rgba(201,152,79,.4));color:var(--vellum,#e9e1cc);font-size:.78rem}
+html.fly-1row .hud.tl{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px}html.fly-1row .hud.tl nav.site{align-self:flex-start}
 .hud.tr .mots-more{display:none}
 @media (pointer:coarse), (max-width:760px){
   .hud.tr .mots-more{display:inline-block}
@@ -2479,7 +2501,7 @@ nav.site.row4.fb-tight > .main{gap:.25rem}nav.site.row4.fb-tight .fb-pill{paddin
 nav.site.row4.fb-tight .mots-home,nav.site.row4.fb-tight .vcBtn,nav.site.row4.fb-tight .mots-star,nav.site.row4.fb-tight .mots-help,nav.site.row4.fb-tight .mots-set-btn{width:2.5rem;min-width:2.5rem;height:2.5rem;min-height:2.5rem;padding:0}
 nav.site.row4.fb-word .fb-pill .i{display:none}nav.site.row4.fb-word .fb-pill{padding:0 .5rem}
 nav.site.row4.fb-icon .fb-pill .l,nav.site.row4.fb-icon .fb-pill .m{display:none}nav.site.row4.fb-icon .fb-pill{padding:0;width:var(--tap,2.75rem)}
-a.mots-gp{color:var(--vellum-dim,#aea791);font-size:.85em;text-decoration:underline;text-underline-offset:2px}a.mots-gp:hover{color:var(--bronze,#c9984f)}
+a.mots-gp{color:var(--vellum-dim,#aea791);font-size:max(12px,.85em);text-decoration:underline;text-underline-offset:2px}a.mots-gp:hover{color:var(--bronze,#c9984f)}
 #motsCopy .gp-foot{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}.fb-help .gp-help{display:inline-block;margin:.45rem 0 0 .2rem}main.hm nav.links a.gp-home{font-size:.85em;opacity:.85}
 #fbSheet{position:fixed;inset:0;z-index:97;display:grid;place-items:end center;background:rgba(5,6,12,.72);font-family:var(--f-body,"Alegreya Sans"),system-ui,sans-serif}
 #fbSheet .sh{width:min(32rem,100%);box-sizing:border-box;background:#0d1022;border:1px solid rgba(201,152,79,.55);border-bottom:0;border-radius:16px 16px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:10px;color:#e9e1cc;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
@@ -2556,3 +2578,4 @@ html.beg-off,html.beg-off body{overflow:hidden!important}`;
 if(file==='help')ready(()=>{const box=document.querySelector('#pages .cards');if(!box)return;
   box.querySelectorAll('.card').forEach(c=>{if(c.id==='wx-card'||c.querySelector('a[href*="flight.html"],a[href*="synth.html"],a[href*="meditate.html"],a[href*="weather.html"]'))c.hidden=true})});
 })();
+
