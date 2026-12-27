@@ -1,5 +1,5 @@
 
-window.MOTS_LEVELS={"beginner":{"today":false,"thinkers":true,"world":true,"flight":false,"galaxy":false,"localgroup":false,"dance":true,"stage":false,"meditate":false,"weather":false,"synth":false,"talk":true,"expert":false,"blackholes":false,"cmb":false,"_worlds":["babylon","egypt","lu","bharata","ikhwan","slavic","welsh","maya","norse","sarngadeva","nguyentrai","java","dogon"],"_level":"beginner"},"intermediate":{"today":true,"thinkers":true,"world":true,"flight":true,"galaxy":false,"localgroup":false,"dance":true,"stage":true,"meditate":true,"weather":true,"synth":false,"talk":true,"expert":false,"blackholes":false,"cmb":false,"_worlds":["babylon","egypt","lu","bharata","ikhwan","slavic","welsh","maya","norse","sarngadeva","nguyentrai","java","dogon"],"_level":"intermediate"},"advanced":{"today":true,"thinkers":true,"world":true,"flight":true,"galaxy":true,"localgroup":true,"dance":true,"stage":true,"meditate":true,"weather":true,"synth":true,"talk":true,"expert":true,"blackholes":true,"cmb":true,"_worlds":["babylon","egypt","lu","bharata","ikhwan","slavic","welsh","maya","norse","sarngadeva","nguyentrai","java","dogon"],"_level":"advanced"}};(function(){var l=null;try{l=localStorage.getItem("mots.level")}catch(e){}if(!window.MOTS_LEVELS[l])l="beginner";window.MOTS_LEVEL=l;window.MOTS_FEATURES=window.MOTS_LEVELS[l];try{document.documentElement.classList.add("lv-"+l);var st=document.createElement("style");st.textContent="html:not(.lv-advanced) .x-expert{display:none!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}})();
+/*LANG-START*/window.MOTS_LEVELS={"beginner":{"today":false,"thinkers":true,"world":true,"flight":false,"galaxy":false,"localgroup":false,"dance":true,"stage":false,"meditate":false,"weather":false,"synth":false,"talk":true,"expert":false,"blackholes":false,"cmb":false,"_worlds":["babylon","egypt","lu","bharata","ikhwan","slavic","welsh","maya","norse","sarngadeva","nguyentrai","java","dogon"],"_level":"beginner"},"intermediate":{"today":true,"thinkers":true,"world":true,"flight":true,"galaxy":false,"localgroup":false,"dance":true,"stage":true,"meditate":true,"weather":true,"synth":false,"talk":true,"expert":false,"blackholes":false,"cmb":false,"_worlds":["babylon","egypt","lu","bharata","ikhwan","slavic","welsh","maya","norse","sarngadeva","nguyentrai","java","dogon"],"_level":"intermediate"},"advanced":{"today":true,"thinkers":true,"world":true,"flight":true,"galaxy":true,"localgroup":true,"dance":true,"stage":true,"meditate":true,"weather":true,"synth":true,"talk":true,"expert":true,"blackholes":true,"cmb":true,"_worlds":["babylon","egypt","lu","bharata","ikhwan","slavic","welsh","maya","norse","sarngadeva","nguyentrai","java","dogon"],"_level":"advanced"}};(function(){var l=null;try{l=localStorage.getItem("mots.level")}catch(e){}if(!window.MOTS_LEVELS[l])l="beginner";window.MOTS_LEVEL=l;window.MOTS_FEATURES=window.MOTS_LEVELS[l];try{document.documentElement.classList.add("lv-"+l);var st=document.createElement("style");st.textContent="html:not(.lv-advanced) .x-expert{display:none!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}})();
 /* ---------- ?debug: a small on-screen report for testing on a phone (browser, audio state, any errors) ---------- */
 (()=>{if(!/[?&]debug\b/.test(location.search))return;const errs=[];
   addEventListener('error',e=>errs.push((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||'')));
@@ -2014,7 +2014,10 @@ if(!inFrame)try{sessionStorage.setItem('mots.launched','1')}catch(e){}
   const show=()=>{if(document.body)bar();else addEventListener('DOMContentLoaded',bar)};
   if(bk==='thinkers')document.addEventListener('mots-chend',show);else show();
 })();
-if(!WORLD&&PAGE!=='help')return;
+// (Martin 26 Dec: "the black holes and the cosmic background radiation don't share the same menus as the rest of the app, so there's no
+// home button") the app-only pages Black holes and The oldest light get the Home button too (no star, deep links or "Carry on": not worlds)
+const APPW=['blackholes','cmb'].includes(PAGE);
+if(!WORLD&&PAGE!=='help'&&!APPW)return;
 
 /* ---- the deep link: the shared keys come off the address before the page's own scripts read it ---- */
 const MY=['vp','sys','hear','open','to','style','mix','preset','len','xm','own','tour'];
@@ -2243,7 +2246,25 @@ const SKYT={en:{h:'Sky while the music plays',auto:'Automatic',full:'Full',l15:'
  pt:{h:'Céu enquanto a música toca',auto:'Automático',full:'Completo',l15:'Mais leve',still:'Parado',note:'Desenhar o céu menos vezes deixa mais tempo para o som num computador ou celular lento. Automático desenha completo, a menos que este aparelho tenha precisado do caminho do som Estável.'},
  nn:{h:'Himmelen medan musikken spelar',auto:'Automatisk',full:'Full',l15:'Lettare',still:'Stille',note:'Når himmelen blir teikna sjeldnare, får ei treg datamaskin eller ein treg telefon meir tid til lyden. Automatisk teiknar han fullt, med mindre denne eininga trong den stødige lydvegen.'},
  nb:{h:'Himmelen mens musikken spiller',auto:'Automatisk',full:'Full',l15:'Lettere',still:'Stille',note:'Når himmelen tegnes sjeldnere, får en treg datamaskin eller telefon mer tid til lyden. Automatisk tegner den fullt, med mindre denne enheten trengte den stødige lydveien.'}};
-const PX=PATHT[cur]||PATHT.en,KX=SKYT[cur]||SKYT.en;
+/* (Martin 26 Dec: "The wireless speaker button, can we just add it as an option to the settings, 3-dot menu, and remove that speaker icon?")
+   Wi-Fi (DLNA) speakers, only in the app that has them (MotsNative.features() has "speakers"): a row that opens the app's own speaker list
+   (Speakers.kt), and which speaker plays. The words are stage.js's SPK_T (copied here, as this sheet is on every page). */
+const SPKT={en:['Wi-Fi speakers','Play the sound on a DLNA speaker or player on the same Wi-Fi. It plays a few seconds behind the phone.','Choose a Wi-Fi speaker','Playing on {n}'],
+ bg:['Wi-Fi колони','Пуснете звука на DLNA колона или плейър в същата Wi-Fi мрежа. Свири няколко секунди след телефона.','Изберете Wi-Fi колона','Свири на {n}'],
+ cy:['Seinyddion Wi-Fi','Chwaraewch y sain ar seinydd neu chwaraewr DLNA ar yr un Wi-Fi. Mae’n chwarae ychydig eiliadau y tu ôl i’r ffôn.','Dewis seinydd Wi-Fi','Yn chwarae ar {n}'],
+ de:['WLAN-Lautsprecher','Den Klang auf einem DLNA-Lautsprecher oder -Player im selben WLAN spielen. Er spielt ein paar Sekunden nach dem Handy.','WLAN-Lautsprecher wählen','Spielt auf {n}'],
+ es:['Altavoces Wi-Fi','Reproduce el sonido en un altavoz o reproductor DLNA de la misma red Wi-Fi. Suena unos segundos después que el móvil.','Elegir un altavoz Wi-Fi','Sonando en {n}'],
+ fr:['Enceintes Wi-Fi','Jouer le son sur une enceinte ou un lecteur DLNA du même Wi-Fi. Elle joue quelques secondes après le téléphone.','Choisir une enceinte Wi-Fi','Joue sur {n}'],
+ it:['Altoparlanti Wi-Fi','Riproduci il suono su un altoparlante o lettore DLNA della stessa rete Wi-Fi. Suona qualche secondo dopo il telefono.','Scegli un altoparlante Wi-Fi','In riproduzione su {n}'],
+ ja:['Wi-Fiスピーカー','同じWi-Fi上のDLNAスピーカーやプレーヤーで音を鳴らします。スマートフォンより数秒遅れます。','Wi-Fiスピーカーを選ぶ','{n}で再生中'],
+ nb:['Wi-Fi-høyttalere','Spill lyden på en DLNA-høyttaler eller -spiller på samme Wi-Fi. Den spiller noen sekunder etter telefonen.','Velg en Wi-Fi-høyttaler','Spiller på {n}'],
+ nn:['Wi-Fi-høgtalarar','Spel lyden på ein DLNA-høgtalar eller -spelar på same Wi-Fi. Han spelar nokre sekund etter telefonen.','Vel ein Wi-Fi-høgtalar','Spelar på {n}'],
+ pl:['Głośniki Wi-Fi','Odtwarzaj dźwięk na głośniku lub odtwarzaczu DLNA w tej samej sieci Wi-Fi. Gra kilka sekund później niż telefon.','Wybierz głośnik Wi-Fi','Gra na {n}'],
+ pt:['Alto-falantes Wi-Fi','Toque o som em um alto-falante ou player DLNA da mesma rede Wi-Fi. Ele toca alguns segundos depois do celular.','Escolher um alto-falante Wi-Fi','Tocando em {n}'],
+ vi:['Loa Wi-Fi','Phát âm thanh trên loa hoặc đầu phát DLNA trong cùng mạng Wi-Fi. Loa phát chậm hơn điện thoại vài giây.','Chọn loa Wi-Fi','Đang phát trên {n}'],
+ zh:['Wi-Fi 音箱','在同一 Wi-Fi 上的 DLNA 音箱或播放器上播放声音。会比手机晚几秒。','选择 Wi-Fi 音箱','正在 {n} 上播放']};
+const spkOn=()=>{try{return !!(window.MotsNative&&MotsNative.features&&String(MotsNative.features()).split(',').includes('speakers'))}catch(e){return false}};
+const PX=PATHT[cur]||PATHT.en,KX=SKYT[cur]||SKYT.en,WX=SPKT[cur]||SPKT.en;
 const pMode=()=>{const v=LS.get('mots.path');return v==='live'||v==='steady'?v:'auto'};
 // what Automatic is doing now: the dial knows; elsewhere, what it decided last on this device
 const pNow=()=>{try{if(window.MOTS&&MOTS.path&&MOTS.path()==='steady')return 'steady'}catch(e){}return LS.get('mots.path.auto')==='steady'&&LS.get('mots.path.bad')!=='1'?'steady':'live'};
@@ -2266,15 +2287,20 @@ function open(from){
    <p class="note" id="hSheetPNote"></p>
    <h3>${esc(KX.h)}</h3><div class="ks" role="group" aria-label="${esc(KX.h)}">${['auto','full','15','still'].map(k=>`<button type="button" data-k="${k}" aria-pressed="${kMode()===k}">${esc(k==='auto'?KX.auto:KX[KL[k]])}</button>`).join('')}</div>
    <p class="note" id="hSheetKNote"></p>
+   ${spkOn()?`<h3>${esc(WX[0])}</h3><button type="button" class="close spk">${esc(WX[2])}</button><p class="note" id="hSheetSpk">${esc(WX[1])}</p>`:''}
    ${L&&L.list&&L.list.length>1?`<h3>${esc(T.lang)}</h3><div class="langs">${L.list.map(([c,n])=>`<a href="${esc(c===L.cur?'#':relLang(c))}" lang="${c}" data-l="${c}"${c===L.cur?' aria-current="true"':''}>${esc(n)}</a>`).join('')}</div>`:''}
    ${window.MOTS_COMPAT&&MOTS_COMPAT.open?`<button type="button" class="close schk">${esc(T.soundcheck||'Sound check')}</button>`:''}
    <button type="button" class="close">${esc(T.close)}</button></div>`;
   document.body.appendChild(el);
   const shut=()=>{el.remove();document.removeEventListener('keydown',key);try{if(opener&&opener.focus)opener.focus()}catch(e){}};
   const key=e=>{if(e.key==='Escape')shut()};document.addEventListener('keydown',key);
-  el.addEventListener('click',e=>{if(e.target===el)shut()});el.querySelector('.close:not(.schk)').onclick=shut;
+  el.addEventListener('click',e=>{if(e.target===el)shut()});el.querySelector('.close:not(.schk):not(.spk)').onclick=shut;
   /* (SET-SCHK, Martin 5 Dec: "I can't load sound check from that page. Shouldn't sound check be in settings?") the Sound check from Settings on every page */
   {const sc=el.querySelector('.schk');if(sc)sc.onclick=()=>{shut();try{MOTS_COMPAT.open()}catch(e){}}}
+  /* the Wi-Fi speakers: the app's list opens over this sheet; the note says which speaker plays, if one does */
+  {const sb=el.querySelector('.spk'),sn=$('hSheetSpk');if(sb){sb.onclick=()=>{try{MotsNative.speakers()}catch(e){}};
+    const ss=()=>{let n='';try{n=MotsNative.speakerName()}catch(e){}sn.textContent=n?WX[3].replace('{n}',n):WX[1];sb.classList.toggle('on',!!n)};ss();
+    const t=setInterval(()=>{if(!document.body.contains(el)){clearInterval(t);return}ss()},1500)}}
   const sync=()=>{const now=qNow(),au=qAuto();el.querySelectorAll('.qs button').forEach(x=>x.setAttribute('aria-pressed',String(au?x.dataset.q==='auto':x.dataset.q===now)));
     const n=$('hSheetNote');if(n)n.textContent=qNote(Q,now);
     // the path and the sky: which is chosen, and on Automatic what it is doing now ("Automatic (→ Steady)")
@@ -2332,6 +2358,7 @@ nav.site.icons .mots-set-btn .l{display:none}nav.site.icons .mots-set-btn{paddin
 #hSheet.mots-set .langs a{display:flex;align-items:center;min-height:var(--tap,2.75rem);padding:0 10px;border-radius:8px;color:#e9e1cc;text-decoration:none}
 #hSheet.mots-set .langs a:hover{background:#1d2140;color:#e9d093}#hSheet.mots-set .langs a[aria-current]{color:#e9d093}#hSheet.mots-set .langs a[aria-current]::after{content:" ✓"}
 #hSheet.mots-set .close{margin-top:8px;border-color:#c9984f;color:#e9d093}
+#hSheet.mots-set .close.spk{margin-top:0;border-color:#3a4068;color:#e9e1cc}#hSheet.mots-set .close.spk.on{border-color:#e9d093;background:rgba(233,208,147,.14);color:#e9d093}
 `;
 (document.head||document.documentElement).appendChild(css);
 // the shell builds the row as the page loads (and rebuilds parts of it): keep the gear in it
@@ -2553,4 +2580,4 @@ html.beg-off,html.beg-off body{overflow:hidden!important}`;
 if(file==='help')ready(()=>{const box=document.querySelector('#pages .cards');if(!box)return;
   box.querySelectorAll('.card').forEach(c=>{if(c.id==='wx-card'||c.querySelector('a[href*="flight.html"],a[href*="synth.html"],a[href*="meditate.html"],a[href*="weather.html"]'))c.hidden=true})});
 })();
-
+/*LANG-END*/
