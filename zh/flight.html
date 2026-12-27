@@ -362,7 +362,7 @@ html.fly-asp .hud.tl .asp{display:inline}
 <script src="../js/zh/d2c3a0f30646.js"></script>
 <script src="../js/21c737e25b1d.js"></script>
 <script src="../js/3c51c7e15692.js"></script>
-<script src="../js/40e33ff3ce6f.js"></script>
+<script src="../js/295c0f486e83.js"></script>
 <script src="../js/zh/81b25a0dcf69.js"></script>
 <script src="../js/99e0d9f80d39.js"></script>
 <script src="../js/fc3d5b820c0c.js"></script>
@@ -370,7 +370,7 @@ html.fly-asp .hud.tl .asp{display:inline}
 <script src="../js/30ef98df20f0.js"></script>
 <script src="../js/b787e3377a7d.js"></script>
 <script src="../js/3ce602106ee4.js"></script>
-<script src="../js/dba6d05d0593.js"></script>
+<script src="../js/01d547086fe9.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -2792,6 +2792,18 @@ function placeLabel(id,pos,show){
   el.hidden=false;const cv=renderer.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight;el._x=(pv.x*.5+.5)*W;el._y=(-pv.y*.5+.5)*H;el.style.transform=`translate3d(${(el._x+10).toFixed(1)}px,${el._y.toFixed(1)}px,0) translateY(-50%)`;
   el.classList.toggle('target',!!(ship.ap&&ship.ap.id===id));
 }
+// (SKY-CLEAR) no sky label over the page's own words and buttons: a label that would touch the title, the date line, the home and star
+// buttons, the top buttons, a drawer's tab, the ribbon, the readout or the engines is not shown until the sky carries it clear.
+// Eight looks a second are enough; all the boxes are read together, before anything is changed.
+const HUDBOX='.hud.tl .t,.hud.tl .d,.hud.tl .z,.hud.tl .mots-home,.hud.tl .mots-star,.hud.tr > .btn,.hud.tr summary,.drw-tab,.drw-eye,#rbRow,#moonChips > *,#courseChips > *,.readout .near,.readout .sub,.thrust button,.zodkeys button';
+{const st=document.createElement('style');st.textContent='#labels > .lbl-under{visibility:hidden!important}';document.head.appendChild(st)}
+let hudT=0;
+function labelsClear(){const t=performance.now();if(t-hudT<120)return;hudT=t;const M=3,B=[],L=[];
+  document.querySelectorAll(HUDBOX).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height||r.bottom<0||r.top>innerHeight)return;
+    if(e.checkVisibility&&!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return;B.push(r)});
+  for(const e of $('labels').children){if(e.hidden)continue;const r=e.getBoundingClientRect();if(!r.width)continue;
+    L.push([e,e!==document.activeElement&&B.some(b=>r.left<b.right+M&&r.right>b.left-M&&r.top<b.bottom+M&&r.bottom>b.top-M)])}
+  L.forEach(([e,u])=>e.classList.toggle('lbl-under',u))}
 function updateLabels(){
   if(window.FLYG&&FLYG.labels())return;
   placeLabel('sun',new THREE.Vector3(),true);
@@ -3316,7 +3328,7 @@ function frame3(t){
   if(t-lastA>45){audioTick();lastA=t}
   if(t-lastU>250){lastU=t;computeAspects();$('dateTxt').textContent=dateStr(S.jd);{const zt=$('zodTxt'),zl=zodiacLine();if(zt.innerHTML!==zl){zt.innerHTML=zl;aspNote(zt)}}$('timeTxt').textContent=fmtSpeed(S.speed);readout(ns);resumeAudio()}
   // the names are placed in the same frame as the picture, from this frame's camera: placed between renders, or from the last frame's camera, they shook beside a planet seen close up
-  if((!MOBILE||t-lastR>=32)&&!(window.MOTS&&MOTS.skyHidden&&MOTS.skyHidden())){camera.updateMatrixWorld();updateLabels();if(window.FLYG)FLYG.render();else renderer.render(scene,camera);lastR=t}
+  if((!MOBILE||t-lastR>=32)&&!(window.MOTS&&MOTS.skyHidden&&MOTS.skyHidden())){camera.updateMatrixWorld();updateLabels();labelsClear();if(window.FLYG)FLYG.render();else renderer.render(scene,camera);lastR=t}
   requestAnimationFrame(frame3);
 }
 requestAnimationFrame(frame3);
